@@ -241,7 +241,7 @@ export function validateRegistration(input: RegistrationInput): string | null {
 // Conta da empresa gratuita (decisão do responsável em 2026-11-27): o cadastro da empresa deixa de pedir plano e
 // modalidade e não manda plan_id/subscription_mode. Só ligar junto com a migration do Back em que create_profile deixa
 // de criar assinatura para 'company' (aplicada em produção); antes disso o banco recusa o cadastro sem plano.
-export const companySignupWithoutPlan = false;
+export const companySignupWithoutPlan = true;
 export function signupAsksPlan(type: RegistrationInput["type"]): boolean {
   return type !== "worker" && !(companySignupWithoutPlan && type === "company");
 }
