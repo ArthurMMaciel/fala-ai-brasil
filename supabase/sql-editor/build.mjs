@@ -60,7 +60,8 @@ const BATCHES = [
       warn: 'depois deste passo, publique a versão nova da send-notifications; a aprovação de aviso à empresa não cadastrada passa a gerar envio automático.' },
   ] },
   // Lote 6: conta de empresa gratuita e sem plano (create_profile sem assinatura no ramo 'company'; 2026-11-27).
-  { out: 'lote6', plan: [
+  // Aplicado pelo responsável em 2026-11-28 (hash das instruções conferido pelo Back).
+  { out: 'lote6', applied: true, plan: [
     { file: '20261127140000_empresa_sem_plano.sql', after: '20261126130000' },
   ] },
 ];
