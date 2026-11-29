@@ -42,7 +42,7 @@ O responsável decidiu, em 2026-11-29, que a manifestação classificada vai soz
 ## Pendências do responsável
 
 0. Ordem: lotes 7 e 8 do Back aplicados antes do lote 9.
-1. ~~Teste tx em produção~~: **feito em 2026-11-29**, com liberação escrita do responsável nesta sessão. Resultado `aprovado: true`, `falhas: []`, 13 casos de teste; contagens de 14 tabelas iguais antes e depois, 20261129180000 não registrada, nenhuma tabela ou coluna nova. Refazer se a migration mudar.
+1. ~~Teste tx em produção~~: **feito em 2026-11-29**, com liberação escrita do responsável nesta sessão. Resultado `aprovado: true`, `falhas: []`, 13 casos de teste; contagens de 14 tabelas iguais antes e depois, 20261129180000 não registrada, nenhuma tabela ou coluna nova. Refeito na versão final (com `ai_automation_mode()`), depois dos lotes 7 e 8 aplicados, com nova liberação: aprovado, contagens iguais. Refazer se a migration mudar.
 2. Lote 9 no SQL Editor (aplicar e conferir).
 3. Secrets `OPENAI_API_KEY` e `AI_CRON_SECRET`, e Vault `ai_cron_secret`.
 4. Deploy da `ai-triage` e agendamento (LEIA-ME do lote 9).

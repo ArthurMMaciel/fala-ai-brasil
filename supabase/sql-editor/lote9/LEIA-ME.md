@@ -5,7 +5,7 @@ O formato é o mesmo dos lotes anteriores. Não há backup. Decisão e riscos: [
 - **O que muda:** tabela `rp_factors` (13 fatores do Guia do MTE, 2025, p. 7), fila e auditoria da IA, chave geral, coluna `company_responses.summary_source` e as funções da Edge Function `ai-triage` e da equipe.
 - **O que não muda ao aplicar:** a chave nasce em `off`. Sem ligar a chave, nada entra na fila, nada é enviado à OpenAI e nada é liberado sozinho. Trabalhador, empresa e equipe seguem como hoje.
 - **Trava:** exige o lote 8 do Back (20261129140000) aplicado e alguém na equipe (`private.platform_admins`). Não usa nada dos lotes 7 e 8; a ordem é só a combinada.
-- **Antes de rodar:** o teste em transação desfeita, `supabase/tests/tx/out/ia_tx.sql`. Aprovado em produção em 2026-11-29 na versão anterior da migration. **A migration mudou depois** (`ai_automation_mode()`): rodar de novo, com nova liberação escrita do responsável, antes de aplicar.
+- **Antes de rodar:** o teste em transação desfeita, `supabase/tests/tx/out/ia_tx.sql`. **Aprovado em produção em 2026-11-29 na versão final** (com `ai_automation_mode()`), depois de os lotes 7 e 8 terem sido aplicados, com liberação escrita do responsável: `falhas: []`, 13 casos, contagens iguais antes e depois (36 migrations registradas; 20261129180000 não registrada; nada novo no banco). Se a migration mudar, rodar de novo.
 - **Ordem:** depois dos lotes 7 e 8 do Back. A trava do `aplicar` exige a 20261129140000 (lote 8) registrada e recusa rodar antes.
 
 ## Passos (todos do responsável)
