@@ -69,7 +69,7 @@ export function buildMessage(from: string, fromName: string, to: string, subject
     `To: <${to}>`,
     `Subject: =?UTF-8?B?${b64(subject)}?=`,
     `Date: ${now.toUTCString()}`,
-    `Message-ID: <${id}@escutaai.invalid>`,
+    `Message-ID: <${id}@rhescutaai.invalid>`,
     'Auto-Submitted: auto-generated',
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
@@ -85,7 +85,7 @@ export class SmtpClient {
   private constructor(private conn: SmtpConn, private user: string) {}
 
   // Saudação, EHLO e AUTH LOGIN. Falha de autenticação vira SmtpAuthError (o lote para sem gastar tentativa).
-  static async open(conn: SmtpConn, user: string, password: string, heloName = 'escutaai.invalid'): Promise<SmtpClient> {
+  static async open(conn: SmtpConn, user: string, password: string, heloName = 'rhescutaai.invalid'): Promise<SmtpClient> {
     try {
       await command(conn, null, [220]);
       await command(conn, `EHLO ${heloName}`, [250]);

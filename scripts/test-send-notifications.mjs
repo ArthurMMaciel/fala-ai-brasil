@@ -49,7 +49,7 @@ test('SMTP: saudação, EHLO, AUTH LOGIN, envio e QUIT, na ordem', async () => {
   const c = await smtp.SmtpClient.open(s.conn, 'conta@gmail.invalid', 'senha-de-app');
   await c.send('pessoa@empresa.invalid', smtp.buildMessage('conta@gmail.invalid', 'RH Escuta.Aí', 'pessoa@empresa.invalid', 'Assunto', 'Corpo', new Date(0), 'id1'));
   await c.quit();
-  assert.equal(s.sent[0], 'EHLO escutaai.invalid');
+  assert.equal(s.sent[0], 'EHLO rhescutaai.invalid');
   assert.equal(s.sent[1], 'AUTH LOGIN');
   assert.equal(Buffer.from(s.sent[2], 'base64').toString(), 'conta@gmail.invalid');
   assert.equal(Buffer.from(s.sent[3], 'base64').toString(), 'senha-de-app');
@@ -98,12 +98,12 @@ const allTexts = () => [
 test('textos: frases e links por evento', () => {
   const w = send.message('worker_update', new Set(['update']));
   assert.equal(w.subject, 'Há uma novidade na sua manifestação na RH Escuta.Aí');
-  assert.match(w.body, /Há uma novidade na sua manifestação na RH Escuta.Aí\.\nPara ver, entre na plataforma: https:\/\/fala-ai-brasil\.vercel\.app\/#entrar\n/);
+  assert.match(w.body, /Há uma novidade na sua manifestação na RH Escuta.Aí\.\nPara ver, entre na plataforma: https:\/\/www\.rhescutaai\.com\.br\/#entrar\n/);
   assert.match(w.body, /Meu perfil/);
 
   const rel = send.message('company_update', new Set(['released']));
   assert.equal(rel.subject, 'Nova manifestação para a sua empresa na RH Escuta.Aí');
-  assert.match(rel.body, /Sua empresa acabou de receber uma nova manifestação na RH Escuta.Aí\.\nPara ver e responder, entre na plataforma: https:\/\/fala-ai-brasil\.vercel\.app\/#entrar-empresa\n/);
+  assert.match(rel.body, /Sua empresa acabou de receber uma nova manifestação na RH Escuta.Aí\.\nPara ver e responder, entre na plataforma: https:\/\/www\.rhescutaai\.com\.br\/#entrar-empresa\n/);
   assert.match(send.message('company_update', new Set(['response_returned'])).body, /A equipe da RH Escuta.Aí pediu um ajuste em uma resposta da sua empresa\.\nPara ver, entre/);
   assert.match(send.message('company_update', new Set(['closed'])).body, /Uma manifestação da sua empresa foi encerrada\.\nPara ver, entre/);
 
@@ -114,7 +114,8 @@ test('textos: frases e links por evento', () => {
 
   const n = send.message('company_notice', new Set(['notice']));
   assert.equal(n.subject, 'Existe uma manifestação sobre a sua empresa na RH Escuta.Aí');
-  assert.match(n.body, /https:\/\/fala-ai-brasil\.vercel\.app\/empresa\n/);
+  assert.match(n.body, /https:\/\/www\.rhescutaai\.com\.br\/empresa\n/);
+  for (const { body } of allTexts()) assert.doesNotMatch(body, /vercel\.app/);  // nenhum link no endereço antigo
   assert.match(n.body, /responda a este e-mail pedindo a exclusão/);
   assert.doesNotMatch(n.body, /Meu perfil|empresa verificada/);
   for (const { body } of allTexts().slice(1)) assert.doesNotMatch(body, /Meu perfil/);

@@ -32,7 +32,7 @@ export interface Deps {
   now(): number;
 }
 
-export const SITE_URL = 'https://fala-ai-brasil.vercel.app';
+export const SITE_URL = 'https://www.rhescutaai.com.br';  // domínio próprio (2026-11-29); o endereço sem www redireciona
 export const WORKER_LINK = `${SITE_URL}/#entrar`;
 export const COMPANY_LINK = `${SITE_URL}/#entrar-empresa`;
 export const NOTICE_LINK = `${SITE_URL}/empresa`;
