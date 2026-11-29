@@ -1,5 +1,7 @@
 # Lote 11 no SQL Editor de produção: tabela RP interna de 15 códigos (2026-11-29)
 
+**Aplicado pelo responsável em 2026-11-29: conferência 9/9 `ok = true`.** A migration saiu de `supabase/pending` para `supabase/migrations`. Não rodar de novo.
+
 O formato é o mesmo dos lotes anteriores. Não há backup.
 
 - **O que muda** (revisão da ADR-0029 aprovada pelo responsável em 2026-11-29):
