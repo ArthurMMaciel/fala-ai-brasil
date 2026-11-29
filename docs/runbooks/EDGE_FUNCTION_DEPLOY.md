@@ -75,7 +75,7 @@ Fontes: [limites](https://supabase.com/docs/guides/functions/limits) e [preço](
 5. Configurar a origem permitida (CORS). Não é segredo, mas fica guardada como secret da função. Sem ela, o navegador bloqueia a resposta e o site cai no preenchimento manual:
 
    ```bash
-   npx supabase secrets set ALLOWED_ORIGINS=https://www.rhescutaai.com.br,https://fala-ai-brasil.vercel.app --project-ref <ref-de-producao>
+   npx supabase secrets set ALLOWED_ORIGINS=https://www.rhescutaai.com.br,https://rhescutaai.com.br,https://fala-ai-brasil.vercel.app --project-ref <ref-de-producao>
    ```
 
    Se o site ganhar outro domínio, ele entra na mesma variável, separado por vírgula.
