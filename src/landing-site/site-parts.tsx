@@ -180,24 +180,28 @@ export function ContactForm({ pagina, perfil, organizacao = false, copy, variant
       <p style={{ color: 'var(--cinza)' }}>{c.text}</p>
       <input type="hidden" name="perfil" value={perfil} />
       {variant === 'empresa' && subject !== 'contact' ? <p className="form-assunto" role="status">Assunto: {contactSubjectLabels[subject]}. <button type="button" className="link" onClick={() => setSubject('contact')}>Trocar para contato</button></p> : null}
-      <div className="campos">
-        <div className="campo full"><label htmlFor="nome">{c.nome}</label><input id="nome" name="nome" required maxLength={120} autoComplete="name" /></div>
-        <div className="campo"><label htmlFor="email">{c.email}</label><input id="email" name="email" required maxLength={254} type="email" autoComplete="email" /></div>
-        <div className="campo"><label htmlFor="tel">Telefone com DDD</label><input id="tel" name="telefone" required type="tel" inputMode="tel" maxLength={15} placeholder="(00) 00000-0000" autoComplete="tel" onInput={event => { event.currentTarget.value = maskPhone(event.currentTarget.value); }} /></div>
-        {organizacao ? <div className="campo full"><label htmlFor="org">{c.organizacao}</label><input id="org" name="organizacao" maxLength={120} autoComplete="organization" required={variant === 'empresa'} /></div> : null}
-        {variant === 'empresa' ? <>
-          <div className="campo"><label htmlFor="cidade">Cidade</label><input id="cidade" name="cidade" required maxLength={80} autoComplete="address-level2" /></div>
-          <div className="campo"><label htmlFor="cargo">Cargo ou função</label><input id="cargo" name="cargo" required maxLength={80} autoComplete="organization-title" /></div>
-          <div className="campo full"><label htmlFor="colaboradores">Número de colaboradores (opcional)</label><select id="colaboradores" name="colaboradores" defaultValue=""><option value="">Prefiro não informar</option>{employeeRanges.map(range => <option key={range} value={range}>{range}</option>)}</select></div>
-        </> : null}
-        {variant === 'parceiro' ? <>
-          <div className="campo full"><label htmlFor="area">Área de especialização</label><input id="area" name="area" required maxLength={80} /></div>
-          <div className="campo"><label htmlFor="cidade">Cidade</label><input id="cidade" name="cidade" required maxLength={80} autoComplete="address-level2" /></div>
-          <div className="campo"><label htmlFor="uf">Estado (UF)</label><select id="uf" name="uf" required defaultValue=""><option value="" disabled>Escolha</option>{brazilianStates.map(uf => <option key={uf} value={uf}>{uf}</option>)}</select></div>
-          <div className="campo"><label htmlFor="modalidade">Modalidade de atendimento</label><select id="modalidade" name="modalidade" required defaultValue=""><option value="" disabled>Escolha</option>{Object.entries(serviceModeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
-          <div className="campo"><label htmlFor="plano">Plano de interesse</label><select id="plano" name="plano" required defaultValue=""><option value="" disabled>Escolha</option>{Object.entries(planInterestLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
-        </> : null}
-      </div>
+      {/* Ordem dos campos da revisão da Michele (Gestor, 2026-11-29). Empresa: organização, cidade, e-mail corporativo,
+          telefone, solicitante, cargo e nº de colaboradores. Parceiro: nome, e-mail, telefone, empresa, área, cidade e UF,
+          modalidade e plano. Demais páginas: nome, e-mail, telefone e organização. */}
+      {(() => {
+        const campos: Record<string, ReactNode> = {
+          nome: <div className="campo full" key="nome"><label htmlFor="nome">{c.nome}</label><input id="nome" name="nome" required maxLength={120} autoComplete="name" /></div>,
+          email: <div className="campo" key="email"><label htmlFor="email">{c.email}</label><input id="email" name="email" required maxLength={254} type="email" autoComplete="email" /></div>,
+          telefone: <div className="campo" key="telefone"><label htmlFor="tel">Telefone com DDD</label><input id="tel" name="telefone" required type="tel" inputMode="tel" maxLength={15} placeholder="(00) 00000-0000" autoComplete="tel" onInput={event => { event.currentTarget.value = maskPhone(event.currentTarget.value); }} /></div>,
+          organizacao: organizacao ? <div className="campo full" key="organizacao"><label htmlFor="org">{c.organizacao}</label><input id="org" name="organizacao" maxLength={120} autoComplete="organization" required={variant === 'empresa'} /></div> : null,
+          cidade: <div className={variant === 'empresa' ? 'campo full' : 'campo'} key="cidade"><label htmlFor="cidade">Cidade</label><input id="cidade" name="cidade" required maxLength={80} autoComplete="address-level2" /></div>,
+          cargo: <div className="campo" key="cargo"><label htmlFor="cargo">Cargo ou função</label><input id="cargo" name="cargo" required maxLength={80} autoComplete="organization-title" /></div>,
+          colaboradores: <div className="campo" key="colaboradores"><label htmlFor="colaboradores">Número de colaboradores (opcional)</label><select id="colaboradores" name="colaboradores" defaultValue=""><option value="">Prefiro não informar</option>{employeeRanges.map(range => <option key={range} value={range}>{range}</option>)}</select></div>,
+          area: <div className="campo full" key="area"><label htmlFor="area">Área de especialização</label><input id="area" name="area" required maxLength={80} /></div>,
+          uf: <div className="campo" key="uf"><label htmlFor="uf">Estado (UF)</label><select id="uf" name="uf" required defaultValue=""><option value="" disabled>Escolha</option>{brazilianStates.map(uf => <option key={uf} value={uf}>{uf}</option>)}</select></div>,
+          modalidade: <div className="campo" key="modalidade"><label htmlFor="modalidade">Modalidade de atendimento</label><select id="modalidade" name="modalidade" required defaultValue=""><option value="" disabled>Escolha</option>{Object.entries(serviceModeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>,
+          plano: <div className="campo" key="plano"><label htmlFor="plano">Plano de interesse</label><select id="plano" name="plano" required defaultValue=""><option value="" disabled>Escolha</option>{Object.entries(planInterestLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>,
+        };
+        const ordem = variant === 'empresa' ? ['organizacao', 'cidade', 'email', 'telefone', 'nome', 'cargo', 'colaboradores']
+          : variant === 'parceiro' ? ['nome', 'email', 'telefone', 'organizacao', 'area', 'cidade', 'uf', 'modalidade', 'plano']
+          : ['nome', 'email', 'telefone', 'organizacao'];
+        return <div className="campos">{ordem.map(key => campos[key])}</div>;
+      })()}
       <div className="form-nota"><svg {...iconProps}><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>{c.nota}</div>
       <p className="form-erro" role="alert" hidden={!error}>{error}</p>
       <button className="btn btn-pri" type="submit" disabled={sending}>{sending ? 'Enviando…' : c.botao}</button>

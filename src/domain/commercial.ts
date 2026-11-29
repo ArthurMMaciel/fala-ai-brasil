@@ -42,6 +42,11 @@ export function trialModeLabel(audience: CommercialAudience | string): string {
   return audience === "partner" ? `${partnerTrialDays} dias grátis · mensal depois` : subscriptionModes.trial;
 }
 
+export function subscriptionModesFor(audience: CommercialAudience | string, changing: boolean): SubscriptionMode[] {
+  if (audience === "partner") return changing ? ["monthly"] : ["trial"];
+  return (Object.keys(subscriptionModes) as SubscriptionMode[]).filter(mode => !changing || mode !== "trial");
+}
+
 export function annualAmount(monthlyCents: number): number {
   return Math.round(monthlyCents * 12 * 95 / 100);
 }

@@ -44,6 +44,9 @@ test('tela: variantes por página, assunto dos serviços e lista da equipe com o
   for (const name of ['cidade', 'cargo', 'colaboradores', 'area', 'uf', 'modalidade', 'plano']) assert.match(parts, new RegExp(`name="${name}"`), name);
   assert.match(readFileSync('src/landing-site/pages/empresa.tsx', 'utf8'), /variant="empresa"/);
   assert.match(readFileSync('src/landing-site/pages/parceiros.tsx', 'utf8'), /variant="parceiro"/);
+  // Ordem da Michele (Gestor, 2026-11-29).
+  assert.match(parts, /variant === 'empresa' \? \['organizacao', 'cidade', 'email', 'telefone', 'nome', 'cargo', 'colaboradores'\]/);
+  assert.match(parts, /variant === 'parceiro' \? \['nome', 'email', 'telefone', 'organizacao', 'area', 'cidade', 'uf', 'modalidade', 'plano'\]/);
   assert.match(readFileSync('src/services/contact-solicitations.ts', 'utf8'), /\.\.\.\(input\.extra \? contactExtraParams\(input\.extra\) : \{\}\)/);
   assert.match(readFileSync('src/portals/contact-solicitations-admin.tsx', 'utf8'), /contactDetails\(item\)/);
 });
