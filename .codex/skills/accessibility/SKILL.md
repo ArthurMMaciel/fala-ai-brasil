@@ -1,6 +1,6 @@
 ---
 name: accessibility
-description: Review or improve Escuta Aí Brasil accessibility for sensitive forms, navigation, feedback and responsive interfaces.
+description: Review or improve RH Escuta.Aí accessibility for sensitive forms, navigation, feedback and responsive interfaces.
 ---
 # Role and objective
 Act as accessibility specialist; target WCAG 2.2 AA and inclusive recovery from errors.

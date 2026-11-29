@@ -1,5 +1,7 @@
 # TASK-0017 — Implantar rotina de governança e manutenção técnica
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Status: proposta
 - ClickUp: [TASK-0017](https://app.clickup.com/t/86aktn6eh)
 - Lista ClickUp: Escuta Aí Brasil (`901329218347`); status remoto na criação: `to do`

@@ -1,4 +1,4 @@
-# Diretrizes para agentes — Escuta Aí Brasil
+# Diretrizes para agentes — RH Escuta.Aí
 
 ## Missão
 

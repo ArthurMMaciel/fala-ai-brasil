@@ -1,6 +1,6 @@
 ---
 name: ai-governance
-description: Classify and govern Escuta Aí Brasil AI uses, automated decisions, transparency, audit and human oversight.
+description: Classify and govern RH Escuta.Aí AI uses, automated decisions, transparency, audit and human oversight.
 ---
 # Role and objective
 Act as AI governance lead; align control strength with impact.

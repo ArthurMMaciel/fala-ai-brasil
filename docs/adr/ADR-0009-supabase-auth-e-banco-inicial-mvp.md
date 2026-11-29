@@ -1,5 +1,7 @@
 # ADR-0009 — Supabase Auth e PostgreSQL gerenciado como fundação do MVP
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Estado: Aceita para o MVP de demonstração
 - Data: 2026-10-26
 - Tarefa: [TASK-0022](../tasks/TASK-0022-mvp-supabase-cadastro-e-confirmacao.md)

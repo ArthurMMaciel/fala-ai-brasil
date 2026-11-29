@@ -25,7 +25,7 @@ Aplicação Vite + TypeScript com landing e percursos editoriais em React, integ
 
 ## Decisões pendentes
 
-- Identidade oficial definida: Escuta Aí Brasil. Os nomes anteriores foram descontinuados em 2026-10-01.
+- Identidade oficial: RH Escuta.Aí, desde 2026-11-27 (decisão do responsável), no lugar de Escuta Aí Brasil (ADR-0003, 2026-10-01). Domínio novo previsto: www.rhescutaai.com.br. Identificadores técnicos antigos continuam: repositório `ArthurMMaciel/fala-ai-brasil`, projeto Supabase `ouvira-brasil`, contas de demonstração `@escutaai.demo` e a lista do ClickUp.
 - Estratégia de autenticação (sessão server-side é preferência inicial, ainda não decidida).
 - Provedor de infraestrutura e regiões de dados.
 - Base legal, consentimentos, retenção e atendimento a direitos do titular.

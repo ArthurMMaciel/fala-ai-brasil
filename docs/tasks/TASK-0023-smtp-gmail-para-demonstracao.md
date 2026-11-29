@@ -1,5 +1,7 @@
 # TASK-0023 — Trocar o SMTP do Supabase para Gmail na demonstração
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Status: concluída
 - ClickUp: [TASK-0023](https://app.clickup.com/t/17tu7rp7qbv)
 - Área: Operação/Auth

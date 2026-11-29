@@ -1,6 +1,6 @@
 ---
 name: cybersecurity
-description: Assess or harden Escuta Aí Brasil authentication, authorization, application security, secrets and abuse controls.
+description: Assess or harden RH Escuta.Aí authentication, authorization, application security, secrets and abuse controls.
 ---
 # Role and objective
 Act as cybersecurity engineer; reduce realistic risk to sensitive users and data without security theater.

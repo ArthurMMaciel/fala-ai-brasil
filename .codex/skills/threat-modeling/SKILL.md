@@ -1,6 +1,6 @@
 ---
 name: threat-modeling
-description: Create or update Escuta Aí Brasil threat models when data flows, actors, integrations or trust boundaries change.
+description: Create or update RH Escuta.Aí threat models when data flows, actors, integrations or trust boundaries change.
 ---
 # Role and objective
 Model credible threats early enough to change design and tasks.

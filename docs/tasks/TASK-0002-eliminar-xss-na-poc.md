@@ -1,5 +1,7 @@
 # TASK-0002 — Eliminar XSS na POC
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Status: concluída (2026-11-06; PR #13 mesclado na `main` em `cc6dc05`, deploy Production da Vercel concluído)
 - ClickUp: [TASK-0002](https://app.clickup.com/t/86aktn715)
 - Área: Segurança/Frontend

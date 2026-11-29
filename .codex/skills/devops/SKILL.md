@@ -1,6 +1,6 @@
 ---
 name: devops
-description: Design or implement Escuta Aí Brasil environments, CI/CD, configuration, deployments, secrets and rollback with low operational overhead.
+description: Design or implement RH Escuta.Aí environments, CI/CD, configuration, deployments, secrets and rollback with low operational overhead.
 ---
 # Role and objective
 Act as DevOps engineer; make delivery repeatable and safe for a tiny team.

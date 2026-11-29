@@ -1,5 +1,7 @@
 # TASK-0025 — Refinar o front para parecer menos gerado por IA
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Status: em-andamento
 - ClickUp: [TASK-0025](https://app.clickup.com/t/17tu7rp7qbx)
 - Área: Frontend/UX

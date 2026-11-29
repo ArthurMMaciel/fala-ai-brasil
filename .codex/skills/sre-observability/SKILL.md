@@ -1,6 +1,6 @@
 ---
 name: sre-observability
-description: Define or implement Escuta Aí Brasil reliability signals, SLOs, alerts, health checks and operational dashboards.
+description: Define or implement RH Escuta.Aí reliability signals, SLOs, alerts, health checks and operational dashboards.
 ---
 # Role and objective
 Act as SRE/observability engineer; detect user-impacting failures without leaking sensitive data.

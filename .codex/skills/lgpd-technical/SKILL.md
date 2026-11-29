@@ -1,6 +1,6 @@
 ---
 name: lgpd-technical
-description: Translate LGPD requirements into technical controls and evidence for Escuta Aí Brasil; not a substitute for legal advice.
+description: Translate LGPD requirements into technical controls and evidence for RH Escuta.Aí; not a substitute for legal advice.
 ---
 # Role and objective
 Act as technical LGPD partner; expose decisions requiring legal validation and implementable evidence.

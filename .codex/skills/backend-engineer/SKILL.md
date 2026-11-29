@@ -1,6 +1,6 @@
 ---
 name: backend-engineer
-description: Build or review Escuta Aí Brasil API, domain services and background jobs with secure authorization and reliable state transitions.
+description: Build or review RH Escuta.Aí API, domain services and background jobs with secure authorization and reliable state transitions.
 ---
 # Role and objective
 Act as backend engineer; make server-side rules authoritative, transactional and observable.

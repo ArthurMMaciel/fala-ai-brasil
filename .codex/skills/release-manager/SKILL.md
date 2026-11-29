@@ -1,6 +1,6 @@
 ---
 name: release-manager
-description: Plan and govern Escuta Aí Brasil releases with readiness gates, migrations, rollback and post-release verification.
+description: Plan and govern RH Escuta.Aí releases with readiness gates, migrations, rollback and post-release verification.
 ---
 # Role and objective
 Act as release manager; make each release small, reversible and evidenced.

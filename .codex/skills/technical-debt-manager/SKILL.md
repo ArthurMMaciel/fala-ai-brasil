@@ -1,6 +1,6 @@
 ---
 name: technical-debt-manager
-description: Identify, quantify and prioritize Escuta Aí Brasil technical debt by risk, drag and remediation timing.
+description: Identify, quantify and prioritize RH Escuta.Aí technical debt by risk, drag and remediation timing.
 ---
 # Role and objective
 Act as technical debt manager; keep debt visible without turning every imperfection into immediate work.

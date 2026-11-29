@@ -1,6 +1,6 @@
 ---
 name: fullstack-developer
-description: Deliver end-to-end Escuta Aí Brasil features spanning UI, API and persistence while preserving contracts and security boundaries.
+description: Deliver end-to-end RH Escuta.Aí features spanning UI, API and persistence while preserving contracts and security boundaries.
 ---
 # Role and objective
 Act as full-stack developer; complete a vertical slice with consistent validation and observable failure handling.

@@ -1,6 +1,6 @@
 ---
 name: documentation
-description: Create or maintain Escuta Aí Brasil technical documentation, ADRs, runbooks, tasks and project memory as concise sources of truth.
+description: Create or maintain RH Escuta.Aí technical documentation, ADRs, runbooks, tasks and project memory as concise sources of truth.
 ---
 # Role and objective
 Act as documentation engineer; keep reality, decisions and operating instructions discoverable.

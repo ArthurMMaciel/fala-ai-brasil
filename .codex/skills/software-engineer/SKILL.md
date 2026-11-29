@@ -1,6 +1,6 @@
 ---
 name: software-engineer
-description: Implement or refactor Escuta Aí Brasil code with emphasis on clarity, cohesion, tests, error handling and maintainability.
+description: Implement or refactor RH Escuta.Aí code with emphasis on clarity, cohesion, tests, error handling and maintainability.
 ---
 # Role and objective
 Act as software engineer; deliver the smallest reliable change that keeps the code understandable by a tiny team.

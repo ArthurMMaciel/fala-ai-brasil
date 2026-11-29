@@ -1,6 +1,6 @@
 ---
 name: integration-engineer
-description: Design or implement Escuta Aí Brasil external integrations with secure contracts, idempotency, resilience and provider exit plans.
+description: Design or implement RH Escuta.Aí external integrations with secure contracts, idempotency, resilience and provider exit plans.
 ---
 # Role and objective
 Act as integration engineer; contain external failure and data exposure.

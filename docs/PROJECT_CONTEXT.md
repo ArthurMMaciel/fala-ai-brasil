@@ -2,7 +2,7 @@
 
 ## Produto
 
-Escuta Aí Brasil é a identidade oficial da plataforma de escuta psicossocial que conecta pessoas trabalhadoras e empresas com proteção de identidade, acompanhamento, resposta institucional e indicadores de responsividade.
+RH Escuta.Aí é a identidade oficial (desde 2026-11-27; antes, Escuta Aí Brasil) da plataforma de escuta psicossocial que conecta pessoas trabalhadoras e empresas com proteção de identidade, acompanhamento, resposta institucional e indicadores de responsividade.
 
 ## Estágio real em 2026-09-30
 

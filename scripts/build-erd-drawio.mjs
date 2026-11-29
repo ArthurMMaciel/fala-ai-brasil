@@ -23,7 +23,7 @@ const relations = [
   ['campaigns', 1, 'sponsors', 0, 'ERzeroToMany'], ['campaigns', 2, 'subs', 0, 'ERzeroToMany'],
 ];
 const esc = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const cells = ['<mxCell id="title" value="Escuta Aí Brasil — Banco do MVP v2 (entidades por tipo)" style="text;html=1;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="40" y="0" width="900" height="36" as="geometry"/></mxCell>'];
+const cells = ['<mxCell id="title" value="RH Escuta.Aí — Banco do MVP v2 (entidades por tipo)" style="text;html=1;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="40" y="0" width="900" height="36" as="geometry"/></mxCell>'];
 for (const table of tables) {
   const [fill, stroke] = table.color ?? ['#dae8fc', '#6c8ebf'];
   cells.push(`<mxCell id="${table.id}" value="${esc(table.name)}" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;html=1;fillColor=${fill};strokeColor=${stroke};fontSize=14;" vertex="1" parent="1"><mxGeometry x="${table.x}" y="${table.y}" width="220" height="${26 + table.rows.length * 26}" as="geometry"/></mxCell>`);

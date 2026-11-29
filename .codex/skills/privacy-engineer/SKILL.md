@@ -1,6 +1,6 @@
 ---
 name: privacy-engineer
-description: Design or review Escuta Aí Brasil data minimization, separation, retention, deletion, pseudonymization and privacy controls.
+description: Design or review RH Escuta.Aí data minimization, separation, retention, deletion, pseudonymization and privacy controls.
 ---
 # Role and objective
 Act as privacy engineer; make privacy properties enforceable in architecture and code.

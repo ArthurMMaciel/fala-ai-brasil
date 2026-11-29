@@ -1,5 +1,7 @@
 # TASK-0043 — PDF da manifestação (fase 1: impressão do navegador)
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Status: em-andamento (código na main em `7860eef` desde 2026-11-10; aguarda conferência humana do PDF)
 - ClickUp: [TASK-0043](https://app.clickup.com/t/17tu7rpcpde)
 - Área: Frontend/Privacidade

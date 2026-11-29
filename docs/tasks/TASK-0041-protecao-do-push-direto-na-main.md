@@ -1,5 +1,7 @@
 # TASK-0041 — Proteção do push direto na main
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Status: em-andamento
 - ClickUp: https://app.clickup.com/t/17tu7rpcgfb
 - Área: DevOps

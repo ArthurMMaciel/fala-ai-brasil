@@ -1,5 +1,7 @@
 # TASK-0026 — Mapear jornadas de entrada por persona
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Status: proposta
 - ClickUp: [TASK-0026](https://app.clickup.com/t/17tu7rp9zgb)
 - Área: Produto/UX

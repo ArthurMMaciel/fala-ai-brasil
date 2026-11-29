@@ -1,5 +1,7 @@
 # ADR-0020 — Avisos por e-mail pelo Gmail da plataforma
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Estado: **Aceita em parte** em 2026-11-23 (ver "Revisão de 2026-11-23"): escopo das notificações por mudança de situação e teste da porta 465. Os lembretes de 7 e 15 dias (D5) continuam como proposta. **Envio ligado em produção em 2026-11-24:** fila `20261123130000` aplicada, `send-notifications` publicada e agendamento a cada 5 minutos ativo (ver "Envio ligado em 2026-11-24"). **Revisão de 2026-11-26 aceita pelo responsável em 2026-11-27** (texto por evento, aviso automático depois da aprovação, flexibilização da D7); migration `20261126130000` aplicada em produção em 2026-11-27 (lote 5, passo 02).
 - Data: 2026-11-09
 - Tarefa: [TASK-0042](../tasks/TASK-0042-avisos-por-email.md)

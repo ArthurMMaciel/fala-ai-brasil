@@ -1,5 +1,7 @@
 # TASK-0001 — Restaurar versionamento Git
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Status: concluída
 - ClickUp: [TASK-0001](https://app.clickup.com/t/86aktn70z)
 - Conclusão: 2026-09-30

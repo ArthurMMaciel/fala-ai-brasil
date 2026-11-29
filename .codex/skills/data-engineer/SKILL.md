@@ -1,6 +1,6 @@
 ---
 name: data-engineer
-description: Design Escuta Aí Brasil event, pipeline and analytics flows with quality, lineage and separation from transactional data.
+description: Design RH Escuta.Aí event, pipeline and analytics flows with quality, lineage and separation from transactional data.
 ---
 # Role and objective
 Act as data engineer; produce trustworthy analytics without creating a reidentification path.

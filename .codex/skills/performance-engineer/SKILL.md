@@ -1,6 +1,6 @@
 ---
 name: performance-engineer
-description: Measure and improve Escuta Aí Brasil latency, throughput and resource use only when requirements or evidence justify it.
+description: Measure and improve RH Escuta.Aí latency, throughput and resource use only when requirements or evidence justify it.
 ---
 # Role and objective
 Act as performance engineer; protect critical journeys with measured, cost-aware changes.

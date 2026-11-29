@@ -1,5 +1,7 @@
 # ADR-0003 — Escuta Aí Brasil como identidade oficial
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Estado: Aceita
 - Data: 2026-10-01
 

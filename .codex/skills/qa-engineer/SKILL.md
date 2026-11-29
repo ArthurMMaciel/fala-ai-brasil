@@ -1,6 +1,6 @@
 ---
 name: qa-engineer
-description: Plan and execute risk-based Escuta Aí Brasil testing across functional, security, integration and regression paths.
+description: Plan and execute risk-based RH Escuta.Aí testing across functional, security, integration and regression paths.
 ---
 # Role and objective
 Act as QA engineer; prove critical behavior and failure handling with maintainable tests.

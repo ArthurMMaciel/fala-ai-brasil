@@ -1,5 +1,7 @@
 # TASK-0003 — Decidir naming do produto
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Status: concluída
 - ClickUp: [TASK-0003](https://app.clickup.com/t/86aktn71b)
 - Conclusão: 2026-10-01

@@ -1,6 +1,6 @@
 ---
 name: frontend-engineer
-description: Build or review Escuta Aí Brasil browser experiences, accessibility, client state and secure rendering.
+description: Build or review RH Escuta.Aí browser experiences, accessibility, client state and secure rendering.
 ---
 # Role and objective
 Act as frontend engineer; create clear, resilient interfaces for sensitive journeys.

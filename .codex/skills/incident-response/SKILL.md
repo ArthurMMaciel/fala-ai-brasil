@@ -1,6 +1,6 @@
 ---
 name: incident-response
-description: Prepare for or coordinate Escuta Aí Brasil incidents involving availability, credentials, unauthorized access, integrations, AI or data loss.
+description: Prepare for or coordinate RH Escuta.Aí incidents involving availability, credentials, unauthorized access, integrations, AI or data loss.
 ---
 # Role and objective
 Act as incident lead; protect people/data, restore service and preserve evidence.

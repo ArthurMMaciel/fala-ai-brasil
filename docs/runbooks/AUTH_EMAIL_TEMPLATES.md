@@ -39,7 +39,7 @@ Conferido no código em 2026-11-23:
 **Subject:**
 
 ```text
-Confirme seu cadastro na Escuta Aí Brasil
+Confirme seu cadastro na RH Escuta.Aí
 ```
 
 **Message body:**
@@ -48,14 +48,14 @@ Confirme seu cadastro na Escuta Aí Brasil
 <div style="font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.5; color: #1f2937; max-width: 560px;">
   <h2 style="color: #1e3a8a; margin: 0 0 16px;">Confirme seu cadastro</h2>
   <p>Olá.</p>
-  <p>Recebemos um pedido de cadastro na Escuta Aí Brasil com este endereço de e-mail. Para ativar a conta, confirme pelo botão abaixo.</p>
+  <p>Recebemos um pedido de cadastro na RH Escuta.Aí com este endereço de e-mail. Para ativar a conta, confirme pelo botão abaixo.</p>
   <p style="margin: 24px 0;">
     <a href="{{ .ConfirmationURL }}" style="background: #1e3a8a; color: #ffffff; padding: 12px 20px; border-radius: 6px; text-decoration: none; display: inline-block;">Confirmar meu e-mail</a>
   </p>
   <p>O link vale por tempo limitado e só pode ser usado uma vez. Se ele expirar, peça um novo na tela de entrada.</p>
   <p>Se você não fez este cadastro, ignore esta mensagem. Nenhuma conta será ativada sem a confirmação.</p>
   <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;">
-  <p style="font-size: 13px; color: #6b7280;">Escuta Aí Brasil. Mensagem automática; não responda a este e-mail.</p>
+  <p style="font-size: 13px; color: #6b7280;">RH Escuta.Aí. Mensagem automática; não responda a este e-mail.</p>
 </div>
 ```
 
@@ -64,7 +64,7 @@ Confirme seu cadastro na Escuta Aí Brasil
 **Subject:**
 
 ```text
-Redefinição de senha da Escuta Aí Brasil
+Redefinição de senha da RH Escuta.Aí
 ```
 
 **Message body:**
@@ -73,14 +73,14 @@ Redefinição de senha da Escuta Aí Brasil
 <div style="font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.5; color: #1f2937; max-width: 560px;">
   <h2 style="color: #1e3a8a; margin: 0 0 16px;">Redefinir sua senha</h2>
   <p>Olá.</p>
-  <p>Recebemos um pedido para redefinir a senha da conta ligada a este e-mail na Escuta Aí Brasil. Para escolher uma nova senha, use o botão abaixo.</p>
+  <p>Recebemos um pedido para redefinir a senha da conta ligada a este e-mail na RH Escuta.Aí. Para escolher uma nova senha, use o botão abaixo.</p>
   <p style="margin: 24px 0;">
     <a href="{{ .ConfirmationURL }}" style="background: #1e3a8a; color: #ffffff; padding: 12px 20px; border-radius: 6px; text-decoration: none; display: inline-block;">Criar nova senha</a>
   </p>
   <p>O link vale por tempo limitado e só pode ser usado uma vez.</p>
   <p>Se você não pediu a redefinição, ignore esta mensagem. Sua senha atual continua valendo.</p>
   <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;">
-  <p style="font-size: 13px; color: #6b7280;">Escuta Aí Brasil. Mensagem automática; não responda a este e-mail.</p>
+  <p style="font-size: 13px; color: #6b7280;">RH Escuta.Aí. Mensagem automática; não responda a este e-mail.</p>
 </div>
 ```
 
@@ -91,7 +91,7 @@ Com "Secure email change" ligado, o Supabase manda este modelo **para os dois en
 **Subject:**
 
 ```text
-Confirme a troca de e-mail na Escuta Aí Brasil
+Confirme a troca de e-mail na RH Escuta.Aí
 ```
 
 **Message body:**
@@ -100,7 +100,7 @@ Confirme a troca de e-mail na Escuta Aí Brasil
 <div style="font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.5; color: #1f2937; max-width: 560px;">
   <h2 style="color: #1e3a8a; margin: 0 0 16px;">Confirme a troca de e-mail</h2>
   <p>Olá.</p>
-  <p>Recebemos um pedido para trocar o e-mail de acesso de uma conta na Escuta Aí Brasil de <strong>{{ .Email }}</strong> para <strong>{{ .NewEmail }}</strong>.</p>
+  <p>Recebemos um pedido para trocar o e-mail de acesso de uma conta na RH Escuta.Aí de <strong>{{ .Email }}</strong> para <strong>{{ .NewEmail }}</strong>.</p>
   <p>Se o pedido foi seu, confirme pelo botão abaixo.</p>
   <p style="margin: 24px 0;">
     <a href="{{ .ConfirmationURL }}" style="background: #1e3a8a; color: #ffffff; padding: 12px 20px; border-radius: 6px; text-decoration: none; display: inline-block;">Confirmar a troca</a>
@@ -108,7 +108,7 @@ Confirme a troca de e-mail na Escuta Aí Brasil
   <p>O link vale por tempo limitado e só pode ser usado uma vez.</p>
   <p>Se você não pediu esta troca, não clique no link. Entre na plataforma e altere sua senha.</p>
   <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;">
-  <p style="font-size: 13px; color: #6b7280;">Escuta Aí Brasil. Mensagem automática; não responda a este e-mail.</p>
+  <p style="font-size: 13px; color: #6b7280;">RH Escuta.Aí. Mensagem automática; não responda a este e-mail.</p>
 </div>
 ```
 
@@ -117,7 +117,7 @@ Confirme a troca de e-mail na Escuta Aí Brasil
 **Subject:**
 
 ```text
-Seu link de acesso à Escuta Aí Brasil
+Seu link de acesso à RH Escuta.Aí
 ```
 
 **Message body:**
@@ -126,14 +126,14 @@ Seu link de acesso à Escuta Aí Brasil
 <div style="font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.5; color: #1f2937; max-width: 560px;">
   <h2 style="color: #1e3a8a; margin: 0 0 16px;">Seu link de acesso</h2>
   <p>Olá.</p>
-  <p>Recebemos um pedido de acesso à Escuta Aí Brasil com este endereço de e-mail. Para entrar, use o botão abaixo.</p>
+  <p>Recebemos um pedido de acesso à RH Escuta.Aí com este endereço de e-mail. Para entrar, use o botão abaixo.</p>
   <p style="margin: 24px 0;">
     <a href="{{ .ConfirmationURL }}" style="background: #1e3a8a; color: #ffffff; padding: 12px 20px; border-radius: 6px; text-decoration: none; display: inline-block;">Entrar</a>
   </p>
   <p>O link vale por tempo limitado e só pode ser usado uma vez.</p>
   <p>Se você não pediu este acesso, ignore esta mensagem.</p>
   <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;">
-  <p style="font-size: 13px; color: #6b7280;">Escuta Aí Brasil. Mensagem automática; não responda a este e-mail.</p>
+  <p style="font-size: 13px; color: #6b7280;">RH Escuta.Aí. Mensagem automática; não responda a este e-mail.</p>
 </div>
 ```
 
@@ -148,7 +148,7 @@ Seu link de acesso à Escuta Aí Brasil
    - **Site URL:** `https://fala-ai-brasil.vercel.app`. É o destino padrão quando o app não manda `redirectTo`. A [documentação](https://supabase.com/docs/guides/auth/redirect-urls) chama essa configuração de crítica para confirmação e redefinição de senha. Não pode ficar `http://localhost:3000`.
    - **Redirect URLs** (lista de permitidos): deve conter `https://fala-ai-brasil.vercel.app/**`. O app envia como destino `VITE_SITE_URL` ou a origem do site. Um destino fora da lista faz o Supabase cair na Site URL.
    - Não incluir os domínios de prévia da Vercel nem `localhost` em produção, salvo decisão do responsável.
-3. **Remetente:** Authentication > **SMTP**. Conferir que o nome do remetente aparece como "Escuta Aí Brasil", se esse campo existir, e não o nome pessoal. O endereço continua o Gmail do responsável (ADR-0009).
+3. **Remetente:** Authentication > **SMTP**. Conferir que o nome do remetente aparece como "RH Escuta.Aí", se esse campo existir, e não o nome pessoal. O endereço continua o Gmail do responsável (ADR-0009).
 
 ## Teste depois de colar
 

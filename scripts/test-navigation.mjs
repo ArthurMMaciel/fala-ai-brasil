@@ -100,7 +100,7 @@ test('sem conta, a marca nas telas de login e cadastro mostra a landing React, q
   const before = screen.staticOpened;
   for (let i = 0; i < 3; i++) {
     screen.api.route(i % 2 ? 'register' : 'login', { authAudience: 'company' });
-    assert.match(screen.html, /brand\/escuta-ai-brasil.svg/);
+    assert.match(screen.html, /brand\/rh-escuta-ai.svg/);
     screen.button('landing').click();
     assert.equal(screen.staticOpened, before + i + 1);
   }

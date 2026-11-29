@@ -1,4 +1,4 @@
-# Escuta Aí Brasil
+# RH Escuta.Aí
 
 > **Status:** POC local em evolução para MVP. Para o estado real, prioridades e governança, consulte [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md), [`docs/ROADMAP.md`](docs/ROADMAP.md) e [`docs/tasks/BACKLOG.md`](docs/tasks/BACKLOG.md).
 

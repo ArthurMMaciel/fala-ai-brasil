@@ -1,5 +1,7 @@
 # TASK-0010 — Backup, restore e resposta a incidente
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Status: proposta
 - ClickUp: [TASK-0010](https://app.clickup.com/t/86aktn72g)
 - Área: DevOps/SRE/Segurança

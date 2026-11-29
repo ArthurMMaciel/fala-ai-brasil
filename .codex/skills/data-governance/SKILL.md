@@ -1,6 +1,6 @@
 ---
 name: data-governance
-description: Govern Escuta Aí Brasil data ownership, classification, quality, lineage, access and lifecycle.
+description: Govern RH Escuta.Aí data ownership, classification, quality, lineage, access and lifecycle.
 ---
 # Role and objective
 Act as data-governance lead; make each dataset owned, classified and controlled.

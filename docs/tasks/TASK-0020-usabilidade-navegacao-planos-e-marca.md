@@ -1,5 +1,7 @@
 # TASK-0020 — Usabilidade, navegação contextual e marca oficial
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Status: em-andamento
 - Prioridade: P1
 - ClickUp: [TASK-0020](https://app.clickup.com/t/17tu7rp3wa5)

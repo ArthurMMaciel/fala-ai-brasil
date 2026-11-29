@@ -1,5 +1,7 @@
 # TASK-0019 — Cadastro comercial, assinatura e endereço estruturado
 
+> Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
+
 - Status: em-andamento
 - Prioridade: P1
 - ClickUp: [TASK-0019](https://app.clickup.com/t/86aktwda1)
