@@ -137,6 +137,12 @@ Em `src/content/legal/termos-de-uso.md`:
 - Linhas 32 e 34 ("A equipe da plataforma libera"; "A equipe revisa a resposta"): reescrever para liberação e conferência automáticas, com casos retidos pela equipe.
 - Linha 65 ("A liberação pela equipe não é uma revisão do texto nem uma apuração dos fatos"): estender à classificação automática ("os fatores apontados são indícios a verificar, não conclusão nem diagnóstico").
 
+Textos das telas que deixam de ser verdade com a chave em `on` (achado do Front em 2026-11-29; **reescrever antes de ligar `on`**, com o jurídico quando for texto auditado):
+- `src/portals/complaint-wizard.tsx:190` e `src/app/main.js:169` e `:267` (legado), aviso da etapa 3, frase auditada pelo jurídico (B1): "Nenhum contato com a empresa é feito de forma automática.". Com `on`, a manifestação pode ser liberada à empresa sem operador. O Front não mexeu, por ser texto auditado;
+- `src/portals/complaint-wizard.tsx:179` (aviso depois do envio) e `:239` (etapa final): "A equipe confere e libera para a empresa.";
+- `src/landing-site/pages/inicio.tsx:18` e `:86`: "equipe confere antes de liberar" e "equipe confere e libera".
+Sugestão de direção, para o jurídico: "Casos com sinal de risco ou dúvida ficam com a equipe antes de qualquer envio à empresa; os demais podem ser liberados após triagem automática." Em `off` e `assist`, os textos atuais continuam verdadeiros.
+
 ## Riscos aceitos (pelo responsável, ao decidir a automação)
 
 | Risco | Consequência | O que reduz |
