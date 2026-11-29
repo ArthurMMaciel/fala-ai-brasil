@@ -10,7 +10,7 @@ O formato é o mesmo dos lotes anteriores. Não há backup.
   - `get_complaint_rp_factors` ganha a coluna `mte_factors`.
 - **Depende do lote 10** (20261129200000). A trava recusa rodar sem ele, sem ninguém em `private.platform_admins` ou se já houver classificação gravada.
 - **Com a chave em `off`, nada muda para o usuário.** Antes de ligar a chave, a `ai-triage` publicada precisa estar nas instruções `rp-2026-11-29.2` (o código atual do repositório). Se a função antiga (`rp-2026-11-29.1`) rodar depois deste lote, os códigos que ela devolver são lidos com o significado novo.
-- **Antes de rodar:** o teste em transação desfeita, `supabase/tests/tx/out/rp15_tx.sql`, com liberação escrita do responsável. Ele inclui o lote 10 (pulado se já aplicado). **Ainda não executado.**
+- **Antes de rodar:** o teste em transação desfeita, `supabase/tests/tx/out/rp15_tx.sql`, com liberação escrita do responsável. Ele inclui o lote 10 (pulado se já aplicado). **Aprovado em produção em 2026-11-29**, com liberação escrita do responsável, com o lote 10 já aplicado: `falhas: []`, desfechos dos 8 casos como esperado; contagens iguais antes e depois (38 migrations, 20261129210000 não registrada, `rp_factors` com 13, `mte_factors` ausente, chave em `off`, nada novo nas tabelas da IA).
 
 | Passo | O que | Onde | Esperado |
 |---|---|---|---|

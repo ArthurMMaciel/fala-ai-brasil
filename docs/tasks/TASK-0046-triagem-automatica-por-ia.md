@@ -22,7 +22,7 @@ O responsável decidiu, em 2026-11-29, que a manifestação classificada vai soz
 6. SQL Editor: `supabase/sql-editor/lote9/` (aplicar, conferir, chave e LEIA-ME); rollback em `supabase/tests/rollback/20261129180000_rollback.sql`.
 7. Estimativa de custo na ADR-0029.
 8. Risco imediato (decisão do responsável, 2026-11-29): `complaints.immediate_risk` e `set_complaint_immediate_risk`; só "não" permite triagem automática.
-9. Tabela RP interna de 15 códigos ligada ao Guia MTE 2025 (revisão da ADR-0029 aprovada pelo responsável em 2026-11-29): migration `20261129210000` (lote 11, em `supabase/pending`, **não aplicada**), `mte_factors`, `rp_factor_mte`, `get_complaint_rp_factors` com `mte_factors`; trava de risco sem código RP, com a categoria `evento_traumatico`; instruções `rp-2026-11-29.2`. Testes: `scripts/test-ai-triage.mjs` (26) e `supabase/tests/tx/rp15_checks.sql` (gerado em `out/rp15_tx.sql`, **não executado**); rollback `supabase/tests/rollback/20261129210000_rollback.sql`; SQL Editor `supabase/sql-editor/lote11/`.
+9. Tabela RP interna de 15 códigos ligada ao Guia MTE 2025 (revisão da ADR-0029 aprovada pelo responsável em 2026-11-29): migration `20261129210000` (lote 11, em `supabase/pending`, **não aplicada**), `mte_factors`, `rp_factor_mte`, `get_complaint_rp_factors` com `mte_factors`; trava de risco sem código RP, com a categoria `evento_traumatico`; instruções `rp-2026-11-29.2`. Testes: `scripts/test-ai-triage.mjs` (26) e `supabase/tests/tx/rp15_checks.sql` (gerado em `out/rp15_tx.sql`; **Aprovado em produção em 2026-11-29**, com liberação escrita do responsável, com o lote 10 já aplicado: `falhas: []`, desfechos dos 8 casos como esperado; contagens iguais antes e depois (38 migrations, 20261129210000 não registrada, `rp_factors` com 13, `mte_factors` ausente, chave em `off`, nada novo nas tabelas da IA).); rollback `supabase/tests/rollback/20261129210000_rollback.sql`; SQL Editor `supabase/sql-editor/lote11/`.
 
 ## Fora de escopo
 
@@ -49,7 +49,7 @@ O responsável decidiu, em 2026-11-29, que a manifestação classificada vai soz
 4. Deploy da `ai-triage` e agendamento (LEIA-ME do lote 9).
 5. Ligar `assist` e depois `on`.
 6. Decisões que restam na ADR-0029: `employment_link`/`link_duration`, ameaça de demissão, base legal e DPA, alerta de risco imediato. (`immediate_risk` decidido em 2026-11-29. Numeração RP: tabela interna de 15 códigos, aprovada em 2026-11-29; os relatórios-exemplo da Michele já seguem essa numeração.)
-7. Lote 11: teste tx (`out/rp15_tx.sql`) com liberação escrita, depois do lote 10 aplicado; aplicar e conferir; publicar a `ai-triage` em `rp-2026-11-29.2` antes de ligar a chave. Validar as ligações ao MTE marcadas "julgamento nosso" na ADR-0029.
+7. Lote 11: ~~teste tx~~ aprovado em 2026-11-29; aplicar e conferir; publicar a `ai-triage` em `rp-2026-11-29.2` antes de ligar a chave. Validar as ligações ao MTE marcadas "julgamento nosso" na ADR-0029.
 
 ## Rollback
 
