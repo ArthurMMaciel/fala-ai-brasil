@@ -19,6 +19,7 @@ Evoluir a plataforma com pragmatismo, segurança, privacidade e rastreabilidade.
 - Não misturar relato original com versão compartilhável. O acesso ao original deve ser excepcional e auditável.
 - Empresa não acessa identidade do manifestante nem dados de outra organização.
 - Casos de alto risco não geram contato externo automático.
+- Exceção registrada (ADR-0029, 2026-11-29): com a chave da IA em `on`, a manifestação e a resposta da empresa podem ser liberadas sem operador, só pelas funções `ai_apply_*` do banco e só com as salvaguardas da ADR (risco alto, falha da IA, dúvida ou reprovação ficam com a equipe; auditoria imutável). Base legal, DPA com a OpenAI e aviso de privacidade continuam pendentes: não ligar `on` com relatos reais antes disso sem nova decisão do responsável. Mudar as instruções da IA ou as salvaguardas exige revisão da ADR-0029.
 - Não registrar conteúdo sensível, tokens ou credenciais em logs.
 - Secrets ficam fora do código e do Git.
 - Mudanças de autenticação, autorização, tenancy, retenção, IA ou arquitetura exigem ADR.

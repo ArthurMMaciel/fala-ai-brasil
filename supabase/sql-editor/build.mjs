@@ -73,6 +73,12 @@ const BATCHES = [
   { out: 'lote8', applied: true, plan: [
     { file: '20261129140000_pesquisa_ambiente_de_trabalho.sql', after: '20261129130000' },
   ] },
+  // Lote 9: triagem por IA (ADR-0029). Nasce com a chave em 'off'. Sobe depois dos lotes 7 e 8: a trava exige a
+  // 20261129140000 (lote 8) e recusa rodar antes dela.
+  { out: 'lote9', plan: [
+    { file: '20261129180000_ia_triagem_automatica.sql', after: '20261129140000', guard: ADMIN_GUARD,
+      warn: 'a chave da IA nasce desligada; ligar só depois do secret, da função e do agendamento (LEIA-ME do lote 9).' },
+  ] },
 ];
 
 function source(file) {
