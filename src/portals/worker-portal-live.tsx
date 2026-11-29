@@ -57,7 +57,7 @@ const nextStepText: Partial<Record<ComplaintStatusDb, string>> = {
 };
 
 function NextStep({ latest, company, onOpen, onNew }: { latest?: WorkerComplaint; company?: DirectoryCompany; onOpen: (item: WorkerComplaint) => void; onNew: () => void }) {
- if (!latest) return <section className="worker-dashboard-note worker-next-step"><h3>Comece por aqui</h3><p>Conte o que aconteceu no trabalho. Você revisa a versão que a empresa vai ler antes de enviar.</p><button className="btn primary" onClick={onNew}>Relatar uma situação</button></section>;
+ if (!latest) return <section className="worker-dashboard-note worker-next-step"><h3>Comece por aqui</h3><p>Conte o que aconteceu no trabalho. Antes de enviar, você relê o seu relato; a equipe confere e libera para a empresa.</p><button className="btn primary" onClick={onNew}>Relatar uma situação</button></section>;
  return <section className="worker-dashboard-note worker-next-step" aria-labelledby="worker-next-title"><h3 id="worker-next-title">Sua manifestação mais recente</h3>
   <div className="worker-next-row"><div><strong>{latest.title}</strong><small>{company?.name ?? '—'} · {latest.protocol}</small></div><Status status={latest.status} /></div>
   <p>{nextStepText[latest.status] ?? 'Acompanhe o andamento pelo detalhe da manifestação.'}</p>

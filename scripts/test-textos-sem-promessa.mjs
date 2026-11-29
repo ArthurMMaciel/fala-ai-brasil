@@ -87,7 +87,7 @@ test('ADR-0027: envio direto, só "Liberar" na Operação e textos públicos sem
   const worker = readFileSync('src/portals/worker-portal-live.tsx', 'utf8');
   assert.match(worker, /adjustment_requested: 'Ajuste solicitado'/, 'casos antigos continuam com o rótulo');
   const publicText = ['src/landing-site/pages/inicio.tsx', 'src/landing-site/pages/empresa.tsx', 'src/portals/portal-live.tsx', 'src/portals/worker-portal-live.tsx', 'src/domain/site-pages.ts'].map(file => readFileSync(file, 'utf8')).join('\n');
-  assert.doesNotMatch(publicText, /Fica protegido|<li>O relato original<\/li>|escolhe o que compartilhar|Escolha o que pode ser compartilhado|decida o que pode ser compartilhado|liberad[ao]s? pelos? trabalhador|versão compartilhável revisada|nunca vê seu relato original/i);
+  assert.doesNotMatch(publicText, /Fica protegido|<li>O relato original<\/li>|escolhe o que compartilhar|Escolha o que pode ser compartilhado|decida o que pode ser compartilhado|liberad[ao]s? pelos? trabalhador|versão compartilhável revisada|nunca vê seu relato original|revisa a versão que a empresa vai ler/i);
   assert.doesNotMatch(readFileSync('src/landing-site/pages/inicio.tsx', 'utf8'), /ContactForm/);
 });
 
