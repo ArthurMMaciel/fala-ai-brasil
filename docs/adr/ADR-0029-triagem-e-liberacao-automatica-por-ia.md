@@ -51,6 +51,7 @@ Retenções adicionais, que não estavam na lista do Gestor:
 - fora de escopo, sem nenhum fator RP reconhecido ou com código de fator inválido seguram;
 - confiança abaixo de `min_confidence` segura;
 - caso que a equipe já decidiu antes do resultado: a IA não faz nada (`superseded`).
+- manifestação anônima (ADR-0030, aprovada pelo responsável em 2026-11-29) **nunca** é liberada pela IA, mesmo com a chave em `on`: vai sempre para a fila da equipe. Implementação do Back no lote 12 (`20261129220000`), em duas camadas: caso anônimo não entra na fila da IA, e `ai_apply_complaint` recusa `mode = 'anonymous'`. Parte da versão de `ai_apply_complaint` do lote 11; o diff passa pela revisão da sessão da IA.
 
 ## Tabela de fatores RP (revisão de 2026-11-29)
 
