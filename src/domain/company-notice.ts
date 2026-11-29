@@ -4,9 +4,10 @@ import { brandName } from './brand';
 // ADR-0023: relato contra empresa não cadastrada e aviso à empresa, sem conteúdo, aprovado e enviado à mão pela equipe.
 // Textos marcados "em revisão jurídica" até o advogado (prazo 24/11). Mudar aqui muda todas as telas.
 export const noticeTextsInReview = true;
-// Endereço do site no e-mail de aviso, como TEXTO (sem https:// nem link). Decisão do responsável em 2026-11-19;
-// domínio próprio desde 2026-11-29. Alguns leitores de e-mail transformam texto em link por conta própria.
-export const platformAddress = 'www.rhescutaai.com.br';
+// Endereço do site no e-mail de aviso, como TEXTO (sem https:// nem link). Decisão do responsável em 2026-11-19.
+// Domínio próprio (www.rhescutaai.com.br) desde 2026-11-29, mas "www." e ".com.br" viram link no Gmail, o que a
+// ADR-0023 evita: a forma de escrever o domínio novo aqui depende de decisão do responsável. Alguns leitores de e-mail transformam texto em link por conta própria.
+export const platformAddress = 'fala-ai-brasil.vercel.app';
 export const noticeTexts = {
   field: 'E-mail da empresa para o aviso (opcional)',
   help: 'Prefira um canal institucional, como RH, ouvidoria ou o contato do site. Não indique o e-mail pessoal de alguém.',
