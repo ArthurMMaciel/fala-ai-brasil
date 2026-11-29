@@ -69,6 +69,10 @@ const BATCHES = [
     { file: '20261129120000_formulario_contato_campos.sql', after: '20261127140000' },
     { file: '20261129130000_planos_parceiro.sql', after: '20261129120000' },
   ] },
+  // Lote 8: pesquisa de ambiente de trabalho (ADR-0028, modelo aprovado em 2026-11-29).
+  { out: 'lote8', plan: [
+    { file: '20261129140000_pesquisa_ambiente_de_trabalho.sql', after: '20261129130000' },
+  ] },
 ];
 
 function source(file) {
