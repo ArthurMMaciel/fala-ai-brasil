@@ -76,4 +76,7 @@ test('telas: trabalhador, empresa, Operação e leituras tolerantes ao banco sem
   assert.match(data, /withRisk\.error && missingColumn\(withRisk\.error\)/);
   assert.match(data, /responses\.error && missingColumn\(responses\.error\)/);
   assert.match(readFileSync('src/services/ai-triage.ts', 'utf8'), /PGRST202/);
+  // model_returned é o nome do modelo devolvido pela OpenAI (texto), não um booleano (aviso da IA, 2026-11-29).
+  assert.match(readFileSync('src/services/ai-triage.ts', 'utf8'), /modelReturned: str\(row\.model_returned\)/);
+  assert.doesNotMatch(readFileSync('src/portals/ai-triage-ui.tsx', 'utf8'), /modelReturned === false/);
 });

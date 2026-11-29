@@ -115,9 +115,8 @@ export function OpsAiTriage({ complaintId }: { complaintId: string }) {
   return <section className="worker-detail-section ai-triage"><h3>Triagem da IA</h3>
     {items.map((item, index) => <div key={index} className="ai-triage-item">
       {item.highRiskReason && <p className="notice warn small"><strong>Possível risco alto:</strong> {item.highRiskReason}</p>}
-      {item.modelReturned === false && <p className="muted small">O modelo não respondeu nesta tentativa.</p>}
       {item.factors.length ? <ul className="rp-factor-list">{item.factors.map(factor => <li key={factor.code}><strong>{factor.code} · {factor.name}</strong>{factor.reportedSituation && <p className="small">{factor.reportedSituation}</p>}{factor.toVerify && <p className="small muted">A verificar: {factor.toVerify}</p>}</li>)}</ul> : <p className="muted small">Sem fatores apontados.</p>}
-      {item.promptVersion && <p className="muted small">Versão das instruções: {item.promptVersion}</p>}
+      {(item.modelReturned || item.promptVersion) && <p className="muted small">{[item.modelReturned && `Modelo: ${item.modelReturned}`, item.promptVersion && `Versão das instruções: ${item.promptVersion}`].filter(Boolean).join(" · ")}</p>}
     </div>)}
   </section>;
 }

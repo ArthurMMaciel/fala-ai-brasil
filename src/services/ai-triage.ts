@@ -82,14 +82,14 @@ export async function loadAiQueue(): Promise<Result<AiQueueItem[]>> {
   })) };
 }
 
-export interface AiTriageItem { factors: { code: string; name: string; reportedSituation: string; toVerify: string }[]; highRiskReason: string | null; modelReturned: boolean | null; promptVersion: string | null; raw: Record<string, unknown> }
+export interface AiTriageItem { factors: { code: string; name: string; reportedSituation: string; toVerify: string }[]; highRiskReason: string | null; modelReturned: string | null; promptVersion: string | null; raw: Record<string, unknown> }
 export async function loadAiTriage(complaintId: string): Promise<Result<AiTriageItem[]>> {
   const { data, error } = await supabase().rpc('ops_ai_triage', { p_complaint: complaintId });
   if (isMissing(error)) return { missing: true };
   if (error) throw new Error('Não foi possível carregar a triagem da IA.');
   return { missing: false, value: (data ?? []).map((row: Record<string, unknown>) => ({
     factors: (Array.isArray(row.factors) ? row.factors : []).map((factor: Record<string, unknown>) => ({ code: String(factor.code), name: String(factor.name), reportedSituation: String(factor.reported_situation ?? ''), toVerify: String(factor.to_verify ?? '') })),
-    highRiskReason: str(row.high_risk_reason), modelReturned: row.model_returned === undefined || row.model_returned === null ? null : row.model_returned === true, promptVersion: str(row.prompt_version), raw: row,
+    highRiskReason: str(row.high_risk_reason), modelReturned: str(row.model_returned), promptVersion: str(row.prompt_version), raw: row,
   })) };
 }
 
