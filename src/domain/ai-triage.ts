@@ -83,5 +83,5 @@ export function riskCategoryLabel(category: string): string {
 }
 export const mteFactorsLabel = 'Fator do Guia MTE';
 export const immediateRiskQueueLabel = 'Risco imediato informado pelo trabalhador';
-export const rpFactorsTitle = 'Indícios a verificar (fatores de risco psicossociais, Guia MTE 2025)';
+export const rpFactorsTitle = 'Indícios a verificar (fatores de risco psicossociais, com referência ao Guia MTE 2025)';
 export const aiSummaryLabel = 'Descrição gerada automaticamente';
