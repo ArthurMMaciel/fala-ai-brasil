@@ -6,8 +6,9 @@ import { brazilianStates, formatPhone, isValidCnpj, isValidPhone, maskCnpj, mask
 import { companyContactPhoneEnabled, involvementLabels, noticeConsentMissing, noticeConsentQuestion, noticeContactPayload, noticeContactsPayload, noticeTexts, noticeTextsInReview, registeredContactTexts, validateManualCompany, validateNoticeContacts, contactFilled, contactsConsentText, emptyExtraContact, maxNoticeContacts, multipleNoticeContactsEnabled, type ExtraNoticeContact, type Involvement, type NoticeConsent, type NoticeContactInput } from '../domain/company-notice';
 import { brandName } from '../domain/brand';
 import { SurveyOffer } from './workplace-survey';
-import { aiTriageUiEnabled, immediateRiskFromAnswer, immediateRiskOptions, immediateRiskQuestion, immediateRiskTeamNotice, womenHotline } from '../domain/ai-triage';
+import { aiTriageUiEnabled, flowText, riskNoticeLast, immediateRiskFromAnswer, immediateRiskOptions, immediateRiskQuestion, immediateRiskTeamNotice, womenHotline } from '../domain/ai-triage';
 import { setComplaintImmediateRisk } from '../services/ai-triage';
+import { useAiMode } from './use-ai-mode';
 
 // Assistente de nova manifestação em 9 etapas (conteúdo da POC, restaurado em 2026-10-30).
 // ADR-0027 (2026-11-27): a empresa lê o texto que o trabalhador escreveu. Na revisão, o relato fica em modo leitura,
@@ -116,6 +117,7 @@ function CompanyStep({ companies, onChoose, onPending, onCancel }: { companies: 
 }
 
 export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, onCreated }: { companies: DirectoryCompany[]; initialCompanyId?: string; onCancel: () => void; onCreated: () => void }) {
+ const aiMode = useAiMode();
  const initial = companies.find(item => item.id === initialCompanyId);
  const [chosen, setChosen] = useState<ChosenCompany | null>(initial ? { id: initial.id, name: initial.name, city: initial.city, state: initial.state } : null);
  const [pending, setPending] = useState<PendingCompany | null>(null);
@@ -137,7 +139,7 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
 
  if (!chosen && !pending) return <CompanyStep companies={companies} onCancel={onCancel} onChoose={company => { setChosen(company); setStep(0); }} onPending={company => { setPending(company); setStep(0); }} />;
  const companyName = chosen?.name ?? pending?.name ?? '';
- if (createdId) return <><div className="worker-portal-heading"><div><span className="editorial-eyebrow">Nova manifestação</span><h2>Manifestação enviada</h2><p className="muted">Empresa: <strong>{companyName}</strong>. A equipe confere e libera para a empresa. Você acompanha tudo em Minhas manifestações.</p></div></div>
+ if (createdId) return <><div className="worker-portal-heading"><div><span className="editorial-eyebrow">Nova manifestação</span><h2>Manifestação enviada</h2><p className="muted">Empresa: <strong>{companyName}</strong>. {flowText(aiMode)} Você acompanha tudo em Minhas manifestações.</p></div></div>
   <section className="wizard-box"><SurveyOffer complaintId={createdId} companyName={companyName} /><div className="nav-actions"><button className="btn primary" type="button" onClick={onCreated}>Ver minhas manifestações</button></div></section></>;
  // O e-mail do aviso é oferecido para toda empresa não achada entre as cadastradas, inclusive uma pré-cadastrada que já existe.
  // Contato na empresa em toda manifestação (decisão do responsável, 2026-11-19): aviso para a não cadastrada,
@@ -185,7 +187,7 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
   const result = await createWorkerComplaint({ ...company, category: draft.category, title: draft.title, original: draft.original, shared: draft.original, incidentPeriod: draft.incidentPeriod.slice(0, 80), recurrence: draft.recurrence.slice(0, 80), expectedOutcomes: draft.expectedOutcomes, ...(multipleNoticeContactsEnabled ? { noticeContacts: noticeContactsPayload(notice, extraContacts, registered), noticeContact: null } : { noticeContact: noticeContactPayload(notice, registered) }), noticeConsent: registered ? null : noticeConsent === 'yes' }, true);
   setBusy(false);
   if (!result.ok) return showToast('error', result.message);
-  showToast('success', 'Manifestação enviada. A equipe confere e libera para a empresa.');
+  showToast('success', `Manifestação enviada. ${flowText(aiMode)}`);
   const risk = immediateRiskFromAnswer(answers[riskAnswerKey]);
   if (aiTriageUiEnabled && risk !== null && typeof result.value === 'string' && result.value) {
    const first = await setComplaintImmediateRisk(result.value, risk);
@@ -202,7 +204,7 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
   const current = contextSteps[step];
   body = <><span className="eyebrow">Contexto desta manifestação</span><h2>{current.title}</h2><p className="muted">{current.intro} Responda pensando especificamente na empresa selecionada e na situação que você vai relatar.</p>
    {current.fields.map(([label, options], index) => <div className="field" key={label}><label>{label}{multiple(step, index) && <span className="muted small"> (selecione uma ou mais)</span>}</label><OptionGrid label={label} options={options} value={answers[`${step}-${index}`]} onSelect={option => select(index, option)} />
-    {step === 2 && index === 2 && immediateRiskFromAnswer(answers[riskAnswerKey]) === true && <div className="notice warn small" role="alert">Se houver risco imediato para você ou outra pessoa, procure agora ajuda: CVV 188 (apoio emocional, 24 horas), SAMU 192 ou Polícia Militar 190. A {brandName} não é canal de emergência e não acompanha casos em tempo real. Nenhum contato com a empresa é feito de forma automática. {womenHotline}<br /><strong>{immediateRiskTeamNotice}</strong></div>}</div>)}
+    {step === 2 && index === 2 && immediateRiskFromAnswer(answers[riskAnswerKey]) === true && <div className="notice warn small" role="alert">Se houver risco imediato para você ou outra pessoa, procure agora ajuda: CVV 188 (apoio emocional, 24 horas), SAMU 192 ou Polícia Militar 190. A {brandName} não é canal de emergência e não acompanha casos em tempo real. {riskNoticeLast(aiMode)} {womenHotline}<br /><strong>{immediateRiskTeamNotice}</strong></div>}</div>)}
    {errorLine}<div className="nav-actions">{back}<button className="btn primary" type="button" onClick={next}>Continuar</button></div></>;
  } else if (key === 'theme') {
   body = <><h2>O que melhor descreve o que aconteceu?</h2><OptionGrid label="Tema" options={themes} value={draft.category} onSelect={option => { set('category', option); setError(''); }} />
@@ -251,7 +253,7 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
   const contact = noticeContactPayload(notice, registered);
   const contacts = multipleNoticeContactsEnabled ? noticeContactsPayload(notice, extraContacts, registered) : contact ? [contact] : [];
   const contactLabel = (item: { email?: string; phone?: string }) => [item.email, item.phone ? formatPhone(item.phone) : ''].filter(Boolean).join(' · ');
-  body = <><h2>Revise seu relato</h2><p className="muted">Confira o texto antes de enviar. A equipe confere e libera para a empresa.</p>
+  body = <><h2>Revise seu relato</h2><p className="muted">Confira o texto antes de enviar. {flowText(aiMode)}</p>
    {editing ? <div className="text-panel review-edit">
      <label className="field">Título curto<input value={editing.title} maxLength={140} onChange={event => { setEditing({ ...editing, title: event.target.value }); setError(''); }} /></label>
      <label className="field">Relato<textarea rows={8} maxLength={5000} value={editing.original} onChange={event => { setEditing({ ...editing, original: event.target.value }); setError(''); }} /></label>

@@ -16,6 +16,22 @@ export const immediateRiskTeamNotice = 'Sua manifestação será vista pela equi
 export const immediateRiskButton = 'Estou em risco agora';
 
 export type AiAutomation = 'off' | 'assist' | 'on';
+
+// Textos que acompanham a chave (decisão do responsável, repassada pelo Gestor em 2026-11-29). Em off e assist ficam os
+// de hoje; em on, os novos, marcados "em revisão jurídica" na ADR-0029. Se a leitura do modo falhar, vale off.
+export const automaticTextsInReview = true;
+export const isAutomaticMode = (mode: AiAutomation) => mode === 'on';
+export const flowTexts = {
+  manual: 'A equipe confere e libera para a empresa.',
+  automatic: 'Uma análise automática confere o texto e libera para a empresa. Casos de risco ficam com a equipe.',
+};
+export const flowText = (mode: AiAutomation) => (isAutomaticMode(mode) ? flowTexts.automatic : flowTexts.manual);
+// Última frase do aviso de risco da etapa 3 (a frase da auditoria B1 continua igual antes dela).
+export const riskNoticeLastSentence = {
+  manual: 'Nenhum contato com a empresa é feito de forma automática.',
+  automatic: 'Se você indicar risco imediato, sua manifestação não vai automaticamente à empresa: nossa equipe analisa antes.',
+};
+export const riskNoticeLast = (mode: AiAutomation) => (isAutomaticMode(mode) ? riskNoticeLastSentence.automatic : riskNoticeLastSentence.manual);
 export const automationLabels: Record<AiAutomation, string> = { off: 'Desligada', assist: 'Assistida (só sugere)', on: 'Ligada (libera sozinha)' };
 export const automationHelp: Record<AiAutomation, string> = {
   off: 'A IA não classifica nem libera. Tudo fica com a equipe.',

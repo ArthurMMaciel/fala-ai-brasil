@@ -22,6 +22,25 @@ test('risco imediato: pergunta da etapa 3, "Não tenho certeza" gravado como sim
   assert.match(wizard, /const first = await setComplaintImmediateRisk\(result\.value, risk\);\s*if \(!first\.ok && !first\.missing\) await setComplaintImmediateRisk\(result\.value, risk\);/, 'tenta mais uma vez e não refaz o envio');
 });
 
+// Textos que acompanham a chave (Gestor, 2026-11-29): off e assist com os de hoje; on com os novos. Falha = off.
+test('textos por modo: off e assist mantêm os de hoje, on mostra os novos; leitura com falha vale off', () => {
+  assert.equal(ai.flowText('off'), 'A equipe confere e libera para a empresa.');
+  assert.equal(ai.flowText('assist'), 'A equipe confere e libera para a empresa.');
+  assert.equal(ai.flowText('on'), 'Uma análise automática confere o texto e libera para a empresa. Casos de risco ficam com a equipe.');
+  assert.equal(ai.riskNoticeLast('assist'), 'Nenhum contato com a empresa é feito de forma automática.');
+  assert.equal(ai.riskNoticeLast('on'), 'Se você indicar risco imediato, sua manifestação não vai automaticamente à empresa: nossa equipe analisa antes.');
+  assert.equal(ai.automaticTextsInReview, true);
+  const service = readFileSync('src/services/ai-triage.ts', 'utf8');
+  assert.match(service, /rpc\('ai_automation_mode'\)/);
+  assert.match(service, /catch \{ return 'off'; \}/);
+  assert.match(readFileSync('src/portals/use-ai-mode.ts', 'utf8'), /useState<AiAutomation>\('off'\)/, 'começa com os textos de hoje');
+  const wizard = readFileSync('src/portals/complaint-wizard.tsx', 'utf8');
+  assert.match(wizard, /\{riskNoticeLast\(aiMode\)\} \{womenHotline\}/);
+  assert.doesNotMatch(wizard, /Nenhum contato com a empresa é feito de forma automática/, 'a frase vem do domínio');
+  for (const file of ['src/portals/complaint-wizard.tsx', 'src/portals/worker-portal-live.tsx', 'src/landing-site/pages/inicio.tsx']) assert.doesNotMatch(readFileSync(file, 'utf8'), /A equipe confere e libera para a empresa\./, file);
+  assert.match(readFileSync('src/landing-site/pages/inicio.tsx', 'utf8'), /isAutomaticMode\(aiMode\) \? 'Casos de risco ficam com a equipe' : 'A equipe confere antes de liberar'/);
+});
+
 test('chave da IA: estados, motivo de 10 a 500 e confiança de 0 a 1', () => {
   assert.deepEqual(Object.keys(ai.automationLabels), ['off', 'assist', 'on']);
   assert.match(ai.validateAutomationChange('on', 'curto', ''), /motivo/);

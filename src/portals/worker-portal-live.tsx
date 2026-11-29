@@ -14,6 +14,8 @@ import { formatPhone } from '../domain/account-rules';
 import { brandName } from '../domain/brand';
 import { SurveyOffer } from './workplace-survey';
 import { ImmediateRiskWorker } from './ai-triage-ui';
+import { useAiMode } from './use-ai-mode';
+import { flowText, flowTexts, isAutomaticMode } from '../domain/ai-triage';
 
 // Portal do trabalhador com dados reais (modelo v3). ADR-0027: a empresa lê o texto que o trabalhador escreveu, depois
 // que a equipe libera. Casos antigos com versão separada ou em "ajuste solicitado" continuam aparecendo como eram.
@@ -59,7 +61,8 @@ const nextStepText: Partial<Record<ComplaintStatusDb, string>> = {
 };
 
 function NextStep({ latest, company, onOpen, onNew }: { latest?: WorkerComplaint; company?: DirectoryCompany; onOpen: (item: WorkerComplaint) => void; onNew: () => void }) {
- if (!latest) return <section className="worker-dashboard-note worker-next-step"><h3>Comece por aqui</h3><p>Conte o que aconteceu no trabalho. Antes de enviar, você relê o seu relato; a equipe confere e libera para a empresa.</p><button className="btn primary" onClick={onNew}>Relatar uma situação</button></section>;
+ const aiMode = useAiMode();
+ if (!latest) return <section className="worker-dashboard-note worker-next-step"><h3>Comece por aqui</h3><p>Conte o que aconteceu no trabalho. Antes de enviar, você relê o seu relato. {flowText(aiMode)}</p><button className="btn primary" onClick={onNew}>Relatar uma situação</button></section>;
  return <section className="worker-dashboard-note worker-next-step" aria-labelledby="worker-next-title"><h3 id="worker-next-title">Sua manifestação mais recente</h3>
   <div className="worker-next-row"><div><strong>{latest.title}</strong><small>{company?.name ?? '—'} · {latest.protocol}</small></div><Status status={latest.status} /></div>
   <p>{nextStepText[latest.status] ?? 'Acompanhe o andamento pelo detalhe da manifestação.'}</p>
@@ -67,6 +70,7 @@ function NextStep({ latest, company, onOpen, onNew }: { latest?: WorkerComplaint
 }
 
 function Dashboard({ complaints, companies, onList, onNew, onCompanies, onOpen }: { complaints: WorkerComplaint[]; companies: Map<string, DirectoryCompany>; onList: () => void; onNew: () => void; onCompanies: () => void; onOpen: (item: WorkerComplaint) => void }) {
+ const aiMode = useAiMode();
  const latest = useMemo(() => [...complaints].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0], [complaints]);
  const [period, setPeriod] = useState<Period>('monthly');
  const now = new Date();
@@ -94,7 +98,7 @@ function Dashboard({ complaints, companies, onList, onNew, onCompanies, onOpen }
   <div className="worker-funnel">{[['Em acompanhamento', count(['received', 'in_review', 'adjustment_requested', 'held', 'shared', 'answer_in_review', 'answered'])], ['Em revisão', count(['in_review', 'adjustment_requested', 'held', 'answer_in_review'])], ['Aguardando empresa', count(['shared'])], ['Respondidas', count(['answered'])], ['Finalizadas', count(['closed'])]].map(([label, value]) => <article key={String(label)}><span>{label}</span><strong>{value}</strong></article>)}</div>
   <section className="worker-dashboard-section"><div className="worker-section-heading"><div><h3>Manifestações criadas</h3><p className="muted">Quantas manifestações você registrou no período.</p></div><div className="worker-chart-controls"><label>Período<select value={period} onChange={event => setPeriod(event.target.value as Period)}><option value="weekly">Últimos 7 dias</option><option value="monthly">Este mês</option><option value="yearly">Este ano</option></select></label></div></div>
    {values.some(Boolean) ? <div className={`worker-columns-chart worker-columns-${period}`} aria-label="Manifestações criadas no período">{values.map((value, index) => <div className="worker-column" key={`${labels[index]}-${index}`}><strong>{value}</strong><i style={{ height: `${Math.max(value / max * 100, value ? 16 : 4)}%` }} /><span>{labels[index]}</span></div>)}</div> : <p className="muted worker-chart-empty">Nenhuma manifestação criada neste período.</p>}</section>
-  <section className="worker-dashboard-note"><h3>O que acontece depois que eu envio?</h3><p>A equipe confere o seu relato e libera para a empresa. A empresa lê o texto que você escreveu, sem o seu nome, e você acompanha cada resposta por aqui.</p></section>
+  <section className="worker-dashboard-note"><h3>O que acontece depois que eu envio?</h3><p>{isAutomaticMode(aiMode) ? flowTexts.automatic : 'A equipe confere o seu relato e libera para a empresa.'} A empresa lê o texto que você escreveu, sem o seu nome, e você acompanha cada resposta por aqui.</p></section>
  </>;
 }
 
@@ -120,6 +124,7 @@ function MyComplaintContact({ complaintId }: { complaintId: string }) {
 }
 
 function Detail({ complaint, company, onBack, onChanged }: { complaint: WorkerComplaint; company?: DirectoryCompany; onBack: () => void; onChanged: () => void }) {
+ const aiMode = useAiMode();
  const [detail, setDetail] = useState<WorkerComplaintDetail | null>(null);
  const [shareText, setShareText] = useState('');
  const [busy, setBusy] = useState(false);
@@ -151,7 +156,7 @@ function Detail({ complaint, company, onBack, onChanged }: { complaint: WorkerCo
   if (shareText.trim().length < 10) return showToast('error', 'Revise o texto para a empresa (mínimo de 10 caracteres).');
   setBusy(true); const result = await shareWorkerComplaint(complaint.id, shareText); setBusy(false);
   if (!result.ok) return showToast('error', result.message);
-  showToast('success', 'Manifestação enviada. A equipe confere e libera para a empresa.'); onChanged();
+  showToast('success', `Manifestação enviada. ${flowText(aiMode)}`); onChanged();
  }
  async function close() {
   setBusy(true); const result = await closeWorkerComplaint(complaint.id, preRelease ? null : feedback || null); setBusy(false);
@@ -176,7 +181,7 @@ function Detail({ complaint, company, onBack, onChanged }: { complaint: WorkerCo
   {host}
   {!detail ? <p className="muted">Carregando detalhes…</p> : <div className="worker-detail-grid"><div>
    <section className="worker-detail-section"><h3>Resumo</h3><dl><div><dt>Empresa</dt><dd>{company?.name ?? '—'}</dd></div><div><dt>Assunto</dt><dd>{complaint.category}</dd></div><div><dt>Quando aconteceu</dt><dd>{complaint.incidentPeriod ?? '—'}</dd></div><div><dt>Recorrência</dt><dd>{complaint.recurrence ?? '—'}</dd></div></dl></section>
-   {sameText ? <section className="worker-detail-section"><h3>Seu relato</h3><p className="muted small">{preRelease ? 'A equipe confere e libera para a empresa. Até lá, a empresa não vê nada.' : 'A empresa recebeu este texto, sem o seu nome.'}</p><p className="worker-original">{detail.original}</p></section>
+   {sameText ? <section className="worker-detail-section"><h3>Seu relato</h3><p className="muted small">{preRelease ? `${flowText(aiMode)} Até lá, a empresa não vê nada.` : 'A empresa recebeu este texto, sem o seu nome.'}</p><p className="worker-original">{detail.original}</p></section>
     : <section className="worker-detail-section"><h3>Seu relato original</h3><p className="muted small">Só você vê este texto.</p><p className="worker-original">{detail.original}</p></section>}
    {(complaint.status === 'received' || complaint.status === 'adjustment_requested') ? <section className="worker-detail-section"><h3>{complaint.status === 'adjustment_requested' ? 'Ajustar o texto para a empresa' : 'Enviar à empresa'}</h3>
      {complaint.status === 'adjustment_requested' && adjustmentNote && <div className="commercial-callout">{adjustmentNote}</div>}

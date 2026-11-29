@@ -9,6 +9,22 @@ type Result<T> = { missing: true } | { missing: false; value: T };
 const str = (value: unknown) => (value === null || value === undefined ? null : String(value));
 const num = (value: unknown) => (value === null || value === undefined ? null : Number(value));
 
+// Modo da chave para textos públicos (função pública só com o modo, combinada com a ia-automacao). Uma leitura por
+// carregamento; sem a função ou com qualquer erro, vale 'off' (os textos de hoje).
+let publicModePromise: Promise<AiAutomation> | null = null;
+export function loadPublicAiMode(): Promise<AiAutomation> {
+  if (!publicModePromise) {
+    publicModePromise = (async () => {
+      try {
+        const { data, error } = await supabase().rpc('ai_automation_mode');
+        const value = Array.isArray(data) ? data[0]?.automation ?? data[0] : data;
+        return !error && (value === 'off' || value === 'assist' || value === 'on') ? value : 'off';
+      } catch { return 'off'; }
+    })();
+  }
+  return publicModePromise;
+}
+
 // Trabalhador: grava a resposta de risco imediato (sim não volta a não; a função recusa com P0001).
 export async function setComplaintImmediateRisk(id: string, risk: boolean): Promise<{ ok: true } | { ok: false; missing: boolean; message: string }> {
   const { error } = await supabase().rpc('set_complaint_immediate_risk', { p_id: id, p_risk: risk });
