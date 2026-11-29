@@ -40,6 +40,13 @@ Encarregado pelo tratamento de dados pessoais: [A DEFINIR: nome ou função e ca
 - Quando uma manifestação cita uma empresa que não tem conta, guardamos os dados cadastrais da empresa e, quando disponível, o e-mail público de cadastro do CNPJ.
 - Se a pessoa que recebeu um aviso pedir para não receber outros, guardamos apenas um código derivado do e-mail (hash), para cumprir o pedido.
 
+### Formulário de contato
+
+- Todos: nome, e-mail, telefone, organização (se informada) e o assunto (contato, pedido de relatório ou pedido de proposta).
+- Empresa: cidade, UF, cargo de quem entra em contato e, se informada, a faixa de número de colaboradores.
+- Parceiro: área de especialização, cidade, UF, modalidade de atendimento (presencial, remoto ou ambos) e o plano de interesse.
+- Usamos esses dados só para responder ao pedido. [A DEFINIR com o jurídico: prazo de guarda dos pedidos de contato].
+
 ## Para que usamos os dados
 
 - Criar e manter a sua conta e confirmar o seu acesso.

@@ -64,6 +64,11 @@ const BATCHES = [
   { out: 'lote6', applied: true, plan: [
     { file: '20261127140000_empresa_sem_plano.sql', after: '20261126130000' },
   ] },
+  // Lote 7: campos do formulário de contato e planos de parceiro (modelos aprovados em 2026-11-29).
+  { out: 'lote7', plan: [
+    { file: '20261129120000_formulario_contato_campos.sql', after: '20261127140000' },
+    { file: '20261129130000_planos_parceiro.sql', after: '20261129120000' },
+  ] },
 ];
 
 function source(file) {
