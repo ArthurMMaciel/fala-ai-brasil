@@ -63,6 +63,8 @@ export const kindLabels: Record<string, string> = { classify_complaint: 'Manifes
 export function localFlagLabel(flag: string): string {
   if (flag === 'risk_immediate') return 'Risco imediato informado';
   if (flag === 'no_risk_answer') return 'Sem resposta sobre risco imediato';
+  // Lote 12 (ADR-0030): manifestação anônima nunca é liberada pela IA (Gestor, 2026-11-29).
+  if (flag === 'anonymous_case') return 'Manifestação anônima: só a equipe';
   if (flag.startsWith('pii_')) return 'Dado pessoal no texto';
   if (flag.startsWith('risk_')) return 'Sinal de risco no texto';
   return flag;

@@ -56,6 +56,7 @@ test('rótulos da fila: desfechos, sinais locais e destaque do risco imediato', 
   assert.equal(ai.outcomeLabels.error, 'Falha da IA');
   assert.equal(Object.keys(ai.outcomeLabels).length, 9);
   assert.deepEqual(ai.localFlagLabels(['risk_immediate', 'no_risk_answer', 'pii_email', 'pii_phone', 'risk_violence']), ['Risco imediato informado', 'Sem resposta sobre risco imediato', 'Dado pessoal no texto', 'Sinal de risco no texto']);
+  assert.equal(ai.localFlagLabel('anonymous_case'), 'Manifestação anônima: só a equipe');
   assert.equal(ai.immediateRiskQueueLabel, 'Risco imediato informado pelo trabalhador');
   assert.equal(ai.rpFactorsTitle, 'Indícios a verificar (fatores de risco psicossociais, Guia MTE 2025)');
   assert.equal(ai.aiSummaryLabel, 'Descrição gerada automaticamente');
