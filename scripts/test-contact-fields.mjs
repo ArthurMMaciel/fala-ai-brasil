@@ -35,6 +35,10 @@ test('parâmetros da RPC com os nomes do contrato, só os preenchidos, UF em mai
   assert.deepEqual(fields.contactExtraParams(company), { p_subject: 'report_request', p_city: 'São Paulo', p_job_title: 'Gerente de RH', p_employee_range: '100-499' });
   assert.deepEqual(fields.contactExtraParams(partner), { p_city: 'Curitiba', p_state: 'PR', p_specialty: 'Psicologia organizacional', p_service_mode: 'both', p_plan_interest: 'partner-highlight' });
   assert.deepEqual(fields.contactExtraParams({ employeeRange: '' }), {});
+  assert.deepEqual(Object.keys(fields.contactSubjectLabels), ['contact', 'report_request', 'proposal_request', 'specialists_hub', 'continuous_management']);
+  assert.equal(fields.validateContactExtra('company', 'TESTE Empresa', { ...company, subject: 'continuous_management' }), null);
+  const page = readFileSync('src/landing-site/pages/empresa.tsx', 'utf8');
+  for (const subject of ['report_request', 'proposal_request', 'specialists_hub', 'continuous_management']) assert.match(page, new RegExp(`data-contact-subject="${subject}"`), subject);
   assert.deepEqual(Object.keys(fields.planInterestLabels), ['partner-presence', 'partner-highlight']);
   assert.deepEqual([...fields.employeeRanges], ['1-9', '10-49', '50-99', '100-499', '500+']);
 });

@@ -2,8 +2,8 @@ import { brazilianStates } from './account-rules';
 
 // Campos novos do formulário de contato (lote 7 do Back, aprovado pelo responsável em 2026-11-29; revisão da Michele).
 // O banco aceita sem eles; a obrigatoriedade é da tela. Campo de outro perfil faz a RPC recusar (22023).
-export type ContactSubject = 'contact' | 'report_request' | 'proposal_request';
-export const contactSubjectLabels: Record<ContactSubject, string> = { contact: 'Contato', report_request: 'Solicitação de relatório', proposal_request: 'Solicitação de proposta' };
+export type ContactSubject = 'contact' | 'report_request' | 'proposal_request' | 'specialists_hub' | 'continuous_management';
+export const contactSubjectLabels: Record<ContactSubject, string> = { contact: 'Contato', report_request: 'Solicitação de relatório', proposal_request: 'Solicitação de proposta', specialists_hub: 'Hub de serviços especializados', continuous_management: 'Gestão continuada de riscos psicossociais' };
 export const employeeRanges = ['1-9', '10-49', '50-99', '100-499', '500+'] as const;
 export type EmployeeRange = typeof employeeRanges[number];
 export const serviceModeLabels = { in_person: 'Presencial', remote: 'Remoto', both: 'Presencial e remoto' } as const;
