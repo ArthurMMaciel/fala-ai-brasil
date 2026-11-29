@@ -61,6 +61,20 @@ test('rótulos da fila: desfechos, sinais locais e destaque do risco imediato', 
   assert.equal(ai.aiSummaryLabel, 'Descrição gerada automaticamente');
 });
 
+test('lote 11: rótulos das categorias de risco e fator do Guia MTE ao lado do código RP', () => {
+  assert.deepEqual(Object.keys(ai.riskCategoryLabels), ['ameaca', 'risco_de_vida', 'violencia', 'assedio_sexual', 'autolesao', 'evento_traumatico']);
+  assert.equal(ai.riskCategoryLabel('evento_traumatico'), 'Evento traumático (acidente grave, morte, assalto)');
+  assert.equal(ai.riskCategoryLabel('assedio_sexual'), 'Assédio sexual');
+  assert.equal(ai.riskCategoryLabel('categoria_nova'), 'categoria_nova');
+  assert.equal(ai.riskCategoryLabel('toString'), 'toString');
+  const service = readFileSync('src/services/ai-triage.ts', 'utf8');
+  assert.ok(service.includes('mteFactors: list(row.mte_factors)'));
+  const ui = readFileSync('src/portals/ai-triage-ui.tsx', 'utf8');
+  assert.ok(ui.includes(`factor.mteFactors.length > 0 && <p className="muted small">{mteFactorsLabel}: {factor.mteFactors.join('; ')}</p>`));
+  assert.ok(ui.includes('row.riskCategories.map(riskCategoryLabel)'));
+  assert.doesNotMatch(ui + service, /RP\d{2}/, 'nenhum código RP fixo no front');
+});
+
 test('telas: trabalhador, empresa, Operação e leituras tolerantes ao banco sem o lote 9', () => {
   const ui = readFileSync('src/portals/ai-triage-ui.tsx', 'utf8');
   assert.doesNotMatch(ui.slice(ui.indexOf('export function RpFactorsSection'), ui.indexOf('export function OpsAiSettings')), /confidence|priority|high_risk|risco alto/i, 'empresa sem risco, prioridade ou confiança');

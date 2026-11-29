@@ -71,6 +71,15 @@ export function localFlagLabel(flag: string): string {
 export function localFlagLabels(flags: string[]): string[] {
   return [...new Set(flags.map(localFlagLabel))];
 }
+// Categorias de risco alto (lote 11, lista final repassada pelo Gestor em 2026-11-29). Código desconhecido aparece como veio.
+export const riskCategoryLabels: Record<string, string> = {
+  ameaca: 'Ameaça', risco_de_vida: 'Risco de vida', violencia: 'Violência', assedio_sexual: 'Assédio sexual', autolesao: 'Autolesão',
+  evento_traumatico: 'Evento traumático (acidente grave, morte, assalto)',
+};
+export function riskCategoryLabel(category: string): string {
+  return Object.prototype.hasOwnProperty.call(riskCategoryLabels, category) ? riskCategoryLabels[category] : category;
+}
+export const mteFactorsLabel = 'Fator do Guia MTE';
 export const immediateRiskQueueLabel = 'Risco imediato informado pelo trabalhador';
 export const rpFactorsTitle = 'Indícios a verificar (fatores de risco psicossociais, Guia MTE 2025)';
 export const aiSummaryLabel = 'Descrição gerada automaticamente';

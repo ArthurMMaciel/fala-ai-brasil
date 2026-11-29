@@ -33,12 +33,12 @@ export async function setComplaintImmediateRisk(id: string, risk: boolean): Prom
 }
 
 // Empresa: indícios dos fatores de risco psicossociais, só depois da liberação.
-export interface RpFactor { code: string; name: string; reportedSituation: string; toVerify: string; classifiedAt: string | null }
+export interface RpFactor { code: string; name: string; reportedSituation: string; toVerify: string; classifiedAt: string | null; mteFactors: string[] }
 export async function loadComplaintRpFactors(id: string): Promise<Result<RpFactor[]>> {
   const { data, error } = await supabase().rpc('get_complaint_rp_factors', { p_id: id });
   if (isMissing(error)) return { missing: true };
   if (error) throw new Error('Não foi possível carregar os indícios.');
-  return { missing: false, value: (data ?? []).map((row: Record<string, unknown>) => ({ code: String(row.code), name: String(row.name), reportedSituation: String(row.reported_situation ?? ''), toVerify: String(row.to_verify ?? ''), classifiedAt: str(row.classified_at) })) };
+  return { missing: false, value: (data ?? []).map((row: Record<string, unknown>) => ({ code: String(row.code), name: String(row.name), reportedSituation: String(row.reported_situation ?? ''), toVerify: String(row.to_verify ?? ''), classifiedAt: str(row.classified_at), mteFactors: list(row.mte_factors) })) };
 }
 
 // Operação.

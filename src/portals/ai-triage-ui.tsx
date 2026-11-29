@@ -3,7 +3,7 @@ import { showToast } from '../app/toast';
 import { confirmAction } from '../app/confirm-dialog';
 import {
   aiTriageUiEnabled, automationHelp, automationLabels, automationReasonMax, immediateRiskButton, immediateRiskQueueLabel, immediateRiskTeamNotice, kindLabels,
-  automationLogLabels, localFlagLabels, outcomeLabels, priorityLabels, rpFactorsTitle, validateAutomationChange, womenHotline, type AiAutomation,
+  automationLogLabels, localFlagLabels, mteFactorsLabel, outcomeLabels, priorityLabels, riskCategoryLabel, rpFactorsTitle, validateAutomationChange, womenHotline, type AiAutomation,
 } from '../domain/ai-triage';
 import { emergencyLine } from '../domain/print-document';
 import {
@@ -36,7 +36,7 @@ export function RpFactorsSection({ complaintId }: { complaintId: string }) {
   useEffect(() => { if (!aiTriageUiEnabled) return; let active = true; loadComplaintRpFactors(complaintId).then(result => { if (active) setFactors(result.missing ? [] : result.value); }).catch(() => { if (active) setFactors([]); }); return () => { active = false; }; }, [complaintId]);
   if (!factors || !factors.length) return null;
   return <section className="commercial-panel rp-factors"><h2>{rpFactorsTitle}</h2><p className="muted small">Classificação automática do texto liberado, para orientar a apuração. Não é diagnóstico nem conclusão.</p>
-    <ul className="rp-factor-list">{factors.map(factor => <li key={factor.code}><strong>{factor.code} · {factor.name}</strong>{factor.reportedSituation && <p><span className="muted small">Situação relatada: </span>{factor.reportedSituation}</p>}{factor.toVerify && <p><span className="muted small">A verificar: </span>{factor.toVerify}</p>}</li>)}</ul></section>;
+    <ul className="rp-factor-list">{factors.map(factor => <li key={factor.code}><strong>{factor.code} · {factor.name}</strong>{factor.mteFactors.length > 0 && <p className="muted small">{mteFactorsLabel}: {factor.mteFactors.join('; ')}</p>}{factor.reportedSituation && <p><span className="muted small">Situação relatada: </span>{factor.reportedSituation}</p>}{factor.toVerify && <p><span className="muted small">A verificar: </span>{factor.toVerify}</p>}</li>)}</ul></section>;
 }
 
 // Operação: chave geral, com motivo e confirmação, e a trilha.
@@ -99,7 +99,7 @@ export function OpsAiQueue({ onOpenComplaint }: { onOpenComplaint: (id: string) 
       <td><strong>{row.protocol}</strong>{row.immediateRisk && <span className="worker-status retida">{immediateRiskQueueLabel}</span>}{!row.immediateRisk && row.highRisk && <span className="worker-status retida">Possível risco alto</span>}</td>
       <td>{kindLabels[row.kind] ?? row.kind}{row.priority && <small>Prioridade: {priorityLabels[row.priority] ?? row.priority}</small>}</td>
       <td>{outcomeLabels[row.outcome] ?? row.outcome}{row.errorCode && <small>Erro: {row.errorCode}</small>}</td>
-      <td>{[...localFlagLabels(row.localFlags), ...row.riskCategories, ...row.issueCodes].map(label => <small key={label}>{label}</small>)}</td>
+      <td>{[...localFlagLabels(row.localFlags), ...row.riskCategories.map(riskCategoryLabel), ...row.issueCodes].map(label => <small key={label}>{label}</small>)}</td>
       <td className="num">{row.confidence === null ? '—' : row.confidence.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</td>
       <td>{when(row.decidedAt)}</td>
       <td>{row.complaintId && <button className="btn" type="button" onClick={() => onOpenComplaint(row.complaintId as string)}>Abrir caso</button>}</td>
