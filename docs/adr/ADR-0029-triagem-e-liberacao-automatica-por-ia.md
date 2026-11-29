@@ -96,7 +96,7 @@ Como ficou no banco (mesma migration, sem mudar `create_complaint`, que é do fl
 - a resposta da empresa num caso com "sim" nunca sai sozinha;
 - se a resposta mudar de "não" para "sim" durante a classificação, o banco confere de novo ao aplicar e segura.
 
-**Alerta à equipe (pedido do Gestor em 2026-11-29; proposto ao Back, ainda não implementado):** e-mail interno a cada pessoa de `private.platform_admins` quando o trabalhador marca "sim", só com o protocolo e "risco imediato marcado", sem texto do relato, empresa ou identidade. Depende da fila de avisos e da `send-notifications` (ADR-0020), que são do Back, por isso fica fora do lote 9, que não muda. Desenho proposto, num lote do Back depois do 9:
+**Alerta à equipe (pedido do Gestor em 2026-11-29; implementado pelo Back na migration `20261129200000`, lote 10, commit 1ff7a29, com teste tx aprovado sobre a 20261129180000; não aplicado):** e-mail interno a cada pessoa de `private.platform_admins` quando o trabalhador marca "sim", só com o protocolo e "risco imediato marcado", sem texto do relato, empresa ou identidade. Depende da fila de avisos e da `send-notifications` (ADR-0020), que são do Back, por isso fica fora do lote 9, que não muda. Desenho proposto, num lote do Back depois do 9:
 - tipo `team_alert` na fila, motivo `immediate_risk`, com `complaint_id`;
 - gatilho `AFTER UPDATE OF immediate_risk` em `complaints`;
 - `notification_claim` com `p_include_team_alerts` (padrão false) e a coluna `protocol`;
