@@ -8,10 +8,11 @@ import { IntelligencePage } from './pages/intelligence';
 import { NotFoundPage } from './pages/404';
 import { ParceirosPage } from './pages/parceiros';
 import { PatrocinioPage } from './pages/patrocinio';
+import { AcompanharPage, AnonimoPage } from './pages/anonimo';
 import './landing.css';
 
 const pageComponents: Record<SitePageId, ComponentType> = {
-  inicio: InicioPage, empresa: EmpresaPage, parceiros: ParceirosPage, patrocinio: PatrocinioPage, intelligence: IntelligencePage, '404': NotFoundPage,
+  inicio: InicioPage, empresa: EmpresaPage, parceiros: ParceirosPage, patrocinio: PatrocinioPage, intelligence: IntelligencePage, anonimo: AnonimoPage, acompanhar: AcompanharPage, '404': NotFoundPage,
 };
 
 const setMeta = (name: string, content: string | null) => {

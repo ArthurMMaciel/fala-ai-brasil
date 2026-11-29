@@ -17,6 +17,7 @@ import { formatPhone } from '../domain/account-rules';
 import { brandName } from '../domain/brand';
 import { OpsSurveyComments } from './workplace-survey';
 import { OpsAiQueue, OpsAiSettings, OpsAiTriage } from './ai-triage-ui';
+import { OpsAnonymousBadge } from './anonymous-ops';
 import { aiTriageUiEnabled } from '../domain/ai-triage';
 
 // Área da equipe (ADR-0010): revisão antes da liberação, acesso ao original só com justificativa, números agregados.
@@ -169,7 +170,7 @@ function ComplaintDetail({ complaint, delivery, onBack, onChanged, onGo }: { com
      <><p className="muted small">Fica fechado por padrão. Abrir exige justificativa e fica registrado na trilha de auditoria.</p><button className="btn" onClick={() => setOriginalOpen(true)}>Ver relato original</button></>}
    </section>
    <OpsAiTriage complaintId={complaint.id} />
-  </div><aside className="worker-detail-aside"><ComplaintContact complaintId={complaint.id} /><section className="worker-detail-section"><h3>Trilha</h3>
+  </div><aside className="worker-detail-aside"><OpsAnonymousBadge complaintId={complaint.id} /><ComplaintContact complaintId={complaint.id} /><section className="worker-detail-section"><h3>Trilha</h3>
    {timeline === null ? <p className="muted">Carregando…</p> : <ol className="worker-timeline">{timeline.map((item, index) => <li key={index}><strong>{item.kind === 'response' ? 'Resposta da empresa' : item.kind === 'review' ? 'Decisão da equipe' : item.kind === 'response_review' ? 'Revisão da resposta' : item.kind === 'access' ? 'Acesso ao original' : statusLabel(eventLabels, item.status ?? 'received')}</strong><span>{when(item.createdAt)}</span><p>{item.content}</p></li>)}</ol>}
   </section></aside></div></>;
 }

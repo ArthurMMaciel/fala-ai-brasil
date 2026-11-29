@@ -12,7 +12,9 @@ import { decideSurveyComment, listPendingSurveyComments, loadCompanySurveyCommen
 // Pesquisa "Escuta sobre o Ambiente de Trabalho" (ADR-0028). O modal é opcional e só manda o id da manifestação, para
 // o banco achar a empresa; a resposta não fica ligada à manifestação nem ao trabalhador.
 
-export function SurveyModal({ complaintId, companyName, onClose, onSent }: { complaintId: string; companyName: string; onClose: () => void; onSent: () => void }) {
+export type SurveySubmitFn = (answers: SurveyAnswers) => Promise<{ ok: true } | { ok: false; message: string }>;
+
+export function SurveyModal({ complaintId, companyName, onClose, onSent, submit }: { complaintId: string; companyName: string; onClose: () => void; onSent: () => void; submit?: SurveySubmitFn }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [answers, setAnswers] = useState<SurveyAnswers>(emptySurvey());
   const [error, setError] = useState('');
@@ -24,7 +26,7 @@ export function SurveyModal({ complaintId, companyName, onClose, onSent }: { com
     event.preventDefault();
     const problem = validateSurvey(answers);
     if (problem) return setError(problem);
-    setBusy(true); const result = await submitWorkplaceSurvey(complaintId, answers); setBusy(false);
+    setBusy(true); const result = await (submit ? submit(answers) : submitWorkplaceSurvey(complaintId, answers)); setBusy(false);
     if (!result.ok) return setError(result.message);
     showToast('success', 'Pesquisa enviada. Obrigado pela participação.');
     onSent();
@@ -66,16 +68,16 @@ export function SurveyModal({ complaintId, companyName, onClose, onSent }: { com
 }
 
 // Oferta da pesquisa numa manifestação do próprio trabalhador. Sem a função no banco, não aparece nada.
-export function SurveyOffer({ complaintId, companyName, intro = true }: { complaintId: string; companyName: string; intro?: boolean }) {
-  const [state, setState] = useState<'loading' | 'missing' | 'open' | 'answered'>('loading');
+export function SurveyOffer({ complaintId, companyName, intro = true, answered, submit }: { complaintId: string; companyName: string; intro?: boolean; answered?: boolean; submit?: SurveySubmitFn }) {
+  const [state, setState] = useState<'loading' | 'missing' | 'open' | 'answered'>(answered === undefined ? 'loading' : answered ? 'answered' : 'open');
   const [modal, setModal] = useState(false);
-  useEffect(() => { let active = true; mySurveyAnswered(complaintId).then(result => { if (active) setState(result.missing ? 'missing' : result.answered ? 'answered' : 'open'); }).catch(() => { if (active) setState('missing'); }); return () => { active = false; }; }, [complaintId]);
+  useEffect(() => { if (answered !== undefined) return; let active = true; mySurveyAnswered(complaintId).then(result => { if (active) setState(result.missing ? 'missing' : result.answered ? 'answered' : 'open'); }).catch(() => { if (active) setState('missing'); }); return () => { active = false; }; }, [complaintId, answered]);
   if (state === 'loading' || state === 'missing') return null;
   if (state === 'answered') return <section className="worker-detail-section survey-offer"><h3>{surveyTitle}</h3><p className="muted small">Pesquisa respondida. Obrigado pela participação.</p></section>;
   return <section className="worker-detail-section survey-offer"><h3>{surveyTitle}</h3>
     {intro && <p className="muted small">Opcional. Suas respostas entram só em resultados agrupados da empresa, sem ligação com esta manifestação.</p>}
     <button type="button" className="btn" onClick={() => setModal(true)}>{surveyButtonLabel}</button>
-    {modal && <SurveyModal complaintId={complaintId} companyName={companyName} onClose={() => setModal(false)} onSent={() => { setModal(false); setState('answered'); }} />}
+    {modal && <SurveyModal complaintId={complaintId} companyName={companyName} submit={submit} onClose={() => setModal(false)} onSent={() => { setModal(false); setState('answered'); }} />}
   </section>;
 }
 

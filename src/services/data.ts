@@ -66,13 +66,17 @@ export async function loadWorkerComplaintDetail(id: string): Promise<WorkerCompl
   const responseRows = responses.error && missingColumn(responses.error)
     ? (await db.from("company_responses").select("id, content, created_at, review_status, worker_summary, released_at, summary_corrected_at").eq("complaint_id", id)).data
     : responses.data;
-  const timeline: TimelineItem[] = [
-    ...(events.data ?? []).map(row => ({ id: row.id, kind: "event" as const, status: row.status, actor: row.actor, content: row.note, createdAt: row.created_at })),
+  return { original: original.data?.original_content ?? "", shared: shared.data?.shared_content ?? null, timeline: workerTimeline(events.data ?? [], (responseRows ?? []) as Record<string, any>[]) };
+}
+
+// Linha do tempo do trabalhador: eventos e respostas liberadas, em ordem. Também usada no acompanhamento anônimo.
+export function workerTimeline(events: Record<string, any>[], responses: Record<string, any>[]): TimelineItem[] {
+  return [
+    ...events.map(row => ({ id: row.id, kind: "event" as const, status: row.status, actor: row.actor, content: row.note, createdAt: row.created_at })),
     // Só respostas liberadas ao trabalhador (ADR-0013); antes da 20261109180000 todas chegam como released.
     // Para o trabalhador, a resposta entra na linha do tempo quando a equipe libera.
-    ...((responseRows ?? []) as Record<string, any>[]).filter(row => !row.review_status || row.review_status === "released").map(row => ({ id: row.id, kind: "response" as const, status: null, actor: "company" as const, content: row.content, createdAt: row.released_at ?? row.created_at, workerSummary: row.worker_summary ?? null, releasedAt: row.released_at ?? null, summaryCorrectedAt: row.summary_corrected_at ?? null, summarySource: row.summary_source === "ai" ? "ai" as const : row.summary_source === "team" ? "team" as const : null })),
+    ...responses.filter(row => !row.review_status || row.review_status === "released").map(row => ({ id: row.id, kind: "response" as const, status: null, actor: "company" as const, content: row.content, createdAt: row.released_at ?? row.created_at, workerSummary: row.worker_summary ?? null, releasedAt: row.released_at ?? null, summaryCorrectedAt: row.summary_corrected_at ?? null, summarySource: row.summary_source === "ai" ? "ai" as const : row.summary_source === "team" ? "team" as const : null })),
   ].sort(compareTimeline);
-  return { original: original.data?.original_content ?? "", shared: shared.data?.shared_content ?? null, timeline };
 }
 
 export interface NewComplaintInput {
@@ -95,11 +99,13 @@ export function complaintCompanyPayload(input: Pick<NewComplaintInput, "companyI
   return { company_cnpj: normalizeCnpj(input.companyCnpj ?? ""), ...manual };
 }
 
+// Corpo "p" do create_complaint. O envio anônimo (ADR-0030) manda o mesmo corpo à Edge Function anon-complaint.
+export function complaintPayload(input: NewComplaintInput, share: boolean): Record<string, unknown> {
+  return { ...complaintCompanyPayload(input), category: input.category, title: input.title.trim(), original_content: input.original.trim(), shared_content: share ? input.shared.trim() : null, incident_period: input.incidentPeriod, recurrence: input.recurrence, expected_outcomes: input.expectedOutcomes, ...(share && input.noticeContacts?.length ? { notice_contacts: input.noticeContacts } : share && input.noticeContact ? { notice_contact: input.noticeContact } : {}), ...(share && typeof input.noticeConsent === "boolean" ? { [noticeConsentKey]: input.noticeConsent } : {}) };
+}
+
 export async function createWorkerComplaint(input: NewComplaintInput, share: boolean): Promise<AuthResult<string>> {
-  const { data, error } = await supabase().rpc("create_complaint", {
-    p: { ...complaintCompanyPayload(input), category: input.category, title: input.title.trim(), original_content: input.original.trim(), shared_content: share ? input.shared.trim() : null, incident_period: input.incidentPeriod, recurrence: input.recurrence, expected_outcomes: input.expectedOutcomes, ...(share && input.noticeContacts?.length ? { notice_contacts: input.noticeContacts } : share && input.noticeContact ? { notice_contact: input.noticeContact } : {}), ...(share && typeof input.noticeConsent === "boolean" ? { [noticeConsentKey]: input.noticeConsent } : {}) },
-    p_share: share,
-  });
+  const { data, error } = await supabase().rpc("create_complaint", { p: complaintPayload(input, share), p_share: share });
   return error ? { ok: false, message: rpcError(error, "Não foi possível registrar a manifestação. Tente novamente.") } : { ok: true, value: data as string };
 }
 

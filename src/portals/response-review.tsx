@@ -14,7 +14,9 @@ import { loadAiResponseCheck } from '../services/ai-triage';
 const ratingLabels: Record<ComplaintFeedback, string> = { yes: 'Sim, ajudou', partial: 'Em parte', no: 'Não ajudou' };
 const dateLabel = (value: string) => new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value));
 
-function RateResponse({ responseId, onRated }: { responseId: string; onRated: () => void }) {
+export type RateFn = (responseId: string, rating: ComplaintFeedback, comment: string) => Promise<{ ok: true } | { ok: false; message: string }>;
+
+function RateResponse({ responseId, onRated, rate = rateResponse }: { responseId: string; onRated: () => void; rate?: RateFn }) {
  const [rating, setRating] = useState<ComplaintFeedback | ''>('');
  const [comment, setComment] = useState('');
  const [busy, setBusy] = useState(false);
@@ -23,7 +25,7 @@ function RateResponse({ responseId, onRated }: { responseId: string; onRated: ()
   if (!rating) return showToast('error', 'Escolha uma avaliação.');
   const problem = validateRatingComment(comment);
   if (problem) return showToast('error', problem);
-  setBusy(true); const result = await rateResponse(responseId, rating, comment); setBusy(false);
+  setBusy(true); const result = await rate(responseId, rating, comment); setBusy(false);
   if (!result.ok) return showToast('error', result.message);
   showToast('success', 'Avaliação registrada. Obrigado.'); onRated();
  }
@@ -37,7 +39,7 @@ function RateResponse({ responseId, onRated }: { responseId: string; onRated: ()
 }
 
 /** Respostas liberadas ao trabalhador: descrição da equipe em destaque e, abaixo, o texto original da empresa. */
-export function WorkerResponses({ responses, ratings, onRated }: { responses: TimelineItem[]; ratings: ResponseRating[]; onRated: () => void }) {
+export function WorkerResponses({ responses, ratings, onRated, rate }: { responses: TimelineItem[]; ratings: ResponseRating[]; onRated: () => void; rate?: RateFn }) {
  if (!responses.length) return null;
  return <section className="worker-detail-section worker-responses"><h3>{responses.length > 1 ? 'Respostas da empresa' : 'Resposta da empresa'}</h3>
   {responses.map(response => {
@@ -47,7 +49,7 @@ export function WorkerResponses({ responses, ratings, onRated }: { responses: Ti
     <p className="muted small">{dateLabel(response.releasedAt ?? response.createdAt)}</p>
     {response.workerSummary && <div className="commercial-callout worker-response-summary"><strong>{response.summarySource === 'ai' ? aiSummaryLabel : `Descrição da equipe ${brandName}`}</strong><p>{response.workerSummary}</p>{corrected && <small>{corrected}</small>}</div>}
     <div className="worker-response-original"><strong>{response.workerSummary ? 'Resposta original da empresa' : 'Resposta da empresa'}</strong><p className="worker-original">{response.content}</p></div>
-    {response.id && (rated ? <p className="muted small">Sua avaliação: <strong>{ratingLabels[rated.rating]}</strong></p> : <RateResponse responseId={response.id} onRated={onRated} />)}
+    {response.id && (rated ? <p className="muted small">Sua avaliação: <strong>{ratingLabels[rated.rating]}</strong></p> : <RateResponse responseId={response.id} onRated={onRated} rate={rate} />)}
    </article>;
   })}
  </section>;

@@ -661,3 +661,20 @@ body.confirm-open { overflow: hidden; }
 .legacy-editorial .notice-contact .btn { margin-top: 10px; }
 .legacy-editorial .notice-contact-list { margin: 4px 0 8px; padding-left: 18px; }
 .legacy-editorial .notice-contact-list li { margin: 2px 0; }
+/* Manifestação anônima, sem conta (ADR-0030): páginas /anonimo e /acompanhar, só com anonymousReportEnabled. */
+.anon-page { padding: 32px 16px 56px; }
+.anon-shell { max-width: 880px; margin: 0 auto; }
+.legacy-editorial .anon-losses { margin: 8px 0 16px; padding-left: 20px; }
+.legacy-editorial .anon-losses li { margin: 8px 0; line-height: 1.5; }
+.legacy-editorial .anon-emergency { margin: 12px 0 20px; }
+.legacy-editorial .anon-credentials { display: grid; gap: 12px; margin: 20px 0; padding: 18px 20px; border: 1px solid #e2e5ec; border-radius: 14px; background: var(--sys-surface, #fff); }
+.legacy-editorial .anon-credentials dt { color: var(--muted); font-size: 13px; }
+.legacy-editorial .anon-credentials dd { margin: 2px 0 0; }
+.legacy-editorial .anon-credentials code { font: 600 18px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--ink); word-break: break-all; user-select: all; }
+.legacy-editorial .anon-credentials .anon-key-value { font-size: 22px; letter-spacing: .06em; }
+.legacy-editorial .anon-access-form { display: grid; gap: 4px; max-width: 520px; }
+.legacy-editorial .anon-access-form input { text-transform: uppercase; letter-spacing: .04em; }
+.legacy-editorial a.btn.disabled { opacity: .5; pointer-events: none; }
+.legacy-editorial .anon-ops-badge { margin-bottom: 12px; }
+.anon-links { margin: 14px 0 0; font-size: 14px; }
+@media (max-width: 560px) { .legacy-editorial .anon-credentials .anon-key-value { font-size: 18px; } }

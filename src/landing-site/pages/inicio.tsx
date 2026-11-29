@@ -1,7 +1,7 @@
 // Gerado a partir de inicio.html (landing oficial); textos, imagens e classes iguais aos da página estática.
 import { Caminhos, Marquee } from '../site-parts';
 import { brandName } from '../../domain/brand';
-import { visibleReportModes } from '../../domain/report-modes';
+import { anonymousReportEnabled, visibleReportModes } from '../../domain/report-modes';
 import { useAiMode } from '../../portals/use-ai-mode';
 import { flowText, isAutomaticMode } from '../../domain/ai-triage';
 
@@ -71,6 +71,8 @@ export function InicioPage() {
       </ul>
       <dl className="modalidades">{visibleReportModes().map(mode => <div key={mode.title}><dt>{mode.title}</dt><dd>{mode.text}</dd></div>)}</dl>
       <a className="btn btn-pri" href="/#cadastrar">Criar conta gratuita</a>
+      {/* ADR-0030: entradas da anônima, só com a chave ligada. */}
+      {anonymousReportEnabled && <p className="anon-links"><a href="/anonimo">Fazer manifestação anônima, sem conta</a> · <a href="/acompanhar">Acompanhar manifestação anônima</a></p>}
     </div>
     <div className="gratis-art rv">
       <span className="eyebrow">Seu acesso</span>

@@ -11,7 +11,8 @@ const entry = await import(asUrl(compile('src/domain/entry-routes.ts').replace(/
 const contact = await import(asUrl(compile('src/domain/landing-contact.ts')));
 const entryUrl = asUrl(compile('src/domain/entry-routes.ts').replace(/from ['"]\.\/commercial['"]/, `from '${commercialUrl}'`));
 const brandUrl = asUrl(compile('src/domain/brand.ts'));
-const site = await import(asUrl(compile('src/domain/site-pages.ts').replace(/from ['"]\.\/entry-routes['"]/, `from '${entryUrl}'`).replace(/from ['"]\.\/brand['"]/, `from '${brandUrl}'`)));
+const reportModesUrl = asUrl(compile('src/domain/report-modes.ts').replace(/from ['"]\.\/brand['"]/, `from '${brandUrl}'`));
+const site = await import(asUrl(compile('src/domain/site-pages.ts').replace(/from ['"]\.\/entry-routes['"]/, `from '${entryUrl}'`).replace(/from ['"]\.\/brand['"]/, `from '${brandUrl}'`).replace(/from ['"]\.\/report-modes['"]/, `from '${reportModesUrl}'`)));
 const plain = value => JSON.parse(JSON.stringify(value));
 const pages = ['inicio', 'empresa', 'parceiros', 'patrocinio', 'intelligence', '404'];
 const pageSource = page => readFileSync(`src/landing-site/pages/${page}.tsx`, 'utf8').replace(/^\/\/.*$/gm, '');
@@ -93,6 +94,10 @@ test('rotas da landing: caminho de cada página, 404, SEO e retorno de confirma�
   assert.equal(site.sitePageFromPath('/empresa.html'), 'empresa');
   assert.equal(site.sitePageFromPath('/inicio.html'), 'inicio');
   assert.equal(site.sitePageFromPath('/qualquer-coisa'), '404');
+  // ADR-0030: com anonymousReportEnabled desligada, os endereços da anônima não existem (404).
+  assert.equal(site.sitePageFromPath('/anonimo'), '404');
+  assert.equal(site.sitePageFromPath('/acompanhar/'), '404');
+  assert.equal(site.isVisibleSitePage('anonimo'), false);
   for (const page of Object.values(site.sitePages)) assert.match(page.title, /^RH Escuta\.Aí \| /, page.id);
   for (const page of Object.values(site.sitePages)) if (page.id !== '404') assert.ok(page.description, page.id);
   assert.equal(site.showsLandingImmediately({ search: '', hash: '' }, []), true);

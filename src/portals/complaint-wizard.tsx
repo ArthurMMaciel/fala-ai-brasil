@@ -9,6 +9,8 @@ import { SurveyOffer } from './workplace-survey';
 import { aiTriageUiEnabled, flowText, riskNoticeLast, immediateRiskFromAnswer, immediateRiskOptions, immediateRiskQuestion, immediateRiskTeamNotice, womenHotline } from '../domain/ai-triage';
 import { setComplaintImmediateRisk } from '../services/ai-triage';
 import { useAiMode } from './use-ai-mode';
+import { anonSetImmediateRisk, createAnonymousComplaint, type AnonCredentials } from '../services/anonymous-report';
+import { anonymousRiskNoContact } from '../domain/anonymous-report';
 
 // Assistente de nova manifestação em 9 etapas (conteúdo da POC, restaurado em 2026-10-30).
 // ADR-0027 (2026-11-27): a empresa lê o texto que o trabalhador escreveu. Na revisão, o relato fica em modo leitura,
@@ -17,6 +19,9 @@ import { useAiMode } from './use-ai-mode';
 // Relato, versão compartilhável e expectativas vão ao banco; respostas de contexto e contatos
 // indicados ficam só nesta sessão até a aprovação do modelo de dados (ADR-0009).
 // ADR-0023: a empresa é escolhida pelo CNPJ; fora da base, entra só no envio, com e-mail opcional para o aviso.
+// ADR-0030 (modo anônimo, sem conta): sem consulta ao cadastro (as buscas exigem conta), a empresa vai por CNPJ, nome,
+// município e UF; o envio vai pela Edge Function anon-complaint e a tela final é a da chave. O caso anônimo nunca é
+// liberado pela IA, então os textos do fluxo são sempre os de revisão pela equipe.
 type Answer = string | string[];
 
 export const directSendWarning = 'A empresa vai ler exatamente este texto, sem o seu nome. Antes de enviar, tire nomes, datas, setores e qualquer detalhe que identifique você ou outras pessoas.';
@@ -70,7 +75,7 @@ function LegacyCompanySearch({ companies, onChoose }: { companies: DirectoryComp
    : <p className="muted">Nenhuma empresa encontrada. Nesta versão, só empresas cadastradas podem receber manifestações.</p>}</>;
 }
 
-function CompanyStep({ companies, onChoose, onPending, onCancel }: { companies: DirectoryCompany[]; onChoose: (company: ChosenCompany) => void; onPending: (company: PendingCompany) => void; onCancel: () => void }) {
+function CompanyStep({ companies, onChoose, onPending, onCancel, anonymous = false }: { companies: DirectoryCompany[]; onChoose: (company: ChosenCompany) => void; onPending: (company: PendingCompany) => void; onCancel: () => void; anonymous?: boolean }) {
  const [cnpj, setCnpj] = useState('');
  const [phase, setPhase] = useState<CompanyPhase>('input');
  const [found, setFound] = useState<ChosenCompany | null>(null);
@@ -79,7 +84,9 @@ function CompanyStep({ companies, onChoose, onPending, onCancel }: { companies: 
  async function search(event: React.FormEvent) {
   event.preventDefault();
   if (!isValidCnpj(cnpj)) return setError('Confira o CNPJ: são 14 caracteres com os dígitos verificadores.');
-  setError(''); setPhase('searching');
+  setError('');
+  if (anonymous) return setPhase('manual');
+  setPhase('searching');
   const result = await findCompanyByCnpj(cnpj);
   if (result.missing) return setPhase('legacy');
   if (!result.ok) { setPhase('input'); return showToast('error', result.message); }
@@ -101,7 +108,7 @@ function CompanyStep({ companies, onChoose, onPending, onCancel }: { companies: 
    <button className="btn primary" onClick={() => phase === 'found' ? onChoose(found) : onPending({ cnpj, name: found.name, city: found.city, state: found.state, source: 'lookup' })}>É sobre esta empresa</button></article></div>
   {phase === 'lookup' && <p className="muted small">Os dados desta empresa só são usados quando você enviar a manifestação.</p>}
   <div className="nav-actions"><button className="btn" type="button" onClick={reset}>Buscar outro CNPJ</button></div></>;
- else if (phase === 'manual') body = <div className="cnpj-search"><p className="muted">Não encontramos os dados deste CNPJ automaticamente. Preencha o nome e a cidade da empresa; a equipe confere na Receita Federal antes de qualquer aviso.</p>
+ else if (phase === 'manual') body = <div className="cnpj-search"><p className="muted">{anonymous ? 'Na manifestação anônima não consultamos o cadastro. Preencha o nome, o município e a UF da empresa; a equipe confere na Receita Federal antes de qualquer aviso.' : 'Não encontramos os dados deste CNPJ automaticamente. Preencha o nome e a cidade da empresa; a equipe confere na Receita Federal antes de qualquer aviso.'}</p>
   <label className="field">Nome da empresa<input value={manual.name} maxLength={160} onChange={event => { setManual({ ...manual, name: event.target.value }); setError(''); }} placeholder="Razão social ou nome conhecido" /></label>
   <div className="grid two"><label className="field">Município<input value={manual.city} maxLength={80} onChange={event => { setManual({ ...manual, city: event.target.value }); setError(''); }} /></label>
    <label className="field">UF<select value={manual.state} onChange={event => { setManual({ ...manual, state: event.target.value }); setError(''); }}><option value="">Selecione</option>{brazilianStates.map(uf => <option key={uf} value={uf}>{uf}</option>)}</select></label></div>
@@ -112,12 +119,14 @@ function CompanyStep({ companies, onChoose, onPending, onCancel }: { companies: 
   <p className="muted small">Você encontra o CNPJ no contracheque, no contrato ou no site da empresa.</p>
   {errorLine}</form>;
  return <><button className="text-action worker-back" onClick={onCancel}>← Voltar</button>
-  <div className="worker-portal-heading"><div><span className="editorial-eyebrow">Nova manifestação</span><h2>{phase === 'legacy' ? 'Pesquisar empresa' : 'Qual é o CNPJ da empresa?'}</h2><p className="muted">{phase === 'legacy' ? 'Digite o nome ou a cidade da empresa relacionada ao relato.' : 'Digite o CNPJ da empresa relacionada ao relato.'}</p></div></div>
+  <div className="worker-portal-heading"><div><span className="editorial-eyebrow">{anonymous ? 'Manifestação anônima' : 'Nova manifestação'}</span><h2>{phase === 'legacy' ? 'Pesquisar empresa' : 'Qual é o CNPJ da empresa?'}</h2><p className="muted">{phase === 'legacy' ? 'Digite o nome ou a cidade da empresa relacionada ao relato.' : 'Digite o CNPJ da empresa relacionada ao relato.'}</p></div></div>
   {body}</>;
 }
 
-export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, onCreated }: { companies: DirectoryCompany[]; initialCompanyId?: string; onCancel: () => void; onCreated: () => void }) {
- const aiMode = useAiMode();
+export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, onCreated, onAnonymousCreated }: { companies: DirectoryCompany[]; initialCompanyId?: string; onCancel: () => void; onCreated: () => void; onAnonymousCreated?: (credentials: AnonCredentials, companyName: string) => void }) {
+ const anonymous = Boolean(onAnonymousCreated);
+ const liveMode = useAiMode();
+ const aiMode = anonymous ? 'off' : liveMode;
  const initial = companies.find(item => item.id === initialCompanyId);
  const [chosen, setChosen] = useState<ChosenCompany | null>(initial ? { id: initial.id, name: initial.name, city: initial.city, state: initial.state } : null);
  const [pending, setPending] = useState<PendingCompany | null>(null);
@@ -137,7 +146,7 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
  const set = (key: keyof typeof draft, value: string | string[]) => setDraft(current => ({ ...current, [key]: value }));
  const go = (next: number) => { setError(''); setStep(next); window.scrollTo({ top: 0 }); };
 
- if (!chosen && !pending) return <CompanyStep companies={companies} onCancel={onCancel} onChoose={company => { setChosen(company); setStep(0); }} onPending={company => { setPending(company); setStep(0); }} />;
+ if (!chosen && !pending) return <CompanyStep companies={companies} anonymous={anonymous} onCancel={onCancel} onChoose={company => { setChosen(company); setStep(0); }} onPending={company => { setPending(company); setStep(0); }} />;
  const companyName = chosen?.name ?? pending?.name ?? '';
  if (createdId) return <><div className="worker-portal-heading"><div><span className="editorial-eyebrow">Nova manifestação</span><h2>Manifestação enviada</h2><p className="muted">Empresa: <strong>{companyName}</strong>. {flowText(aiMode)} Você acompanha tudo em Minhas manifestações.</p></div></div>
   <section className="wizard-box"><SurveyOffer complaintId={createdId} companyName={companyName} /><div className="nav-actions"><button className="btn primary" type="button" onClick={onCreated}>Ver minhas manifestações</button></div></section></>;
@@ -181,6 +190,7 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
   if (editing) return setError('Salve ou cancele a alteração do relato antes de enviar.');
   if (draft.original.trim().length < 10) return setError('Conte o que aconteceu com pelo menos 10 caracteres.');
   setBusy(true);
+  if (anonymous) return submitAnonymous();
   // Contrato final da ADR-0023: cadastrada vai por company_id; fora da base, por CNPJ, e o create_complaint cria a empresa.
   // company_manual vai sempre que a cnpj-lookup não respondeu found.
   const company = chosen ? { companyId: chosen.id } : { companyId: '', companyCnpj: pending?.cnpj ?? '', companyManual: pending?.source === 'manual' ? { name: pending.name, city: pending.city, state: pending.state } : null };
@@ -195,6 +205,19 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
   }
   if (typeof result.value === 'string' && result.value) setCreatedId(result.value); else onCreated();
  }
+ // Anônima: a empresa sempre por CNPJ com nome, município e UF; a chave volta uma vez e vai direto para a tela da chave.
+ async function submitAnonymous() {
+  if (!pending) { setBusy(false); return setError('Informe a empresa antes de enviar.'); }
+  const result = await createAnonymousComplaint({ companyId: '', companyCnpj: pending.cnpj, companyManual: { name: pending.name, city: pending.city, state: pending.state }, category: draft.category, title: draft.title, original: draft.original, shared: draft.original, incidentPeriod: draft.incidentPeriod.slice(0, 80), recurrence: draft.recurrence.slice(0, 80), expectedOutcomes: draft.expectedOutcomes, ...(multipleNoticeContactsEnabled ? { noticeContacts: noticeContactsPayload(notice, extraContacts, false), noticeContact: null } : { noticeContact: noticeContactPayload(notice, false) }), noticeConsent: noticeConsent === 'yes' });
+  if (!result.ok) { setBusy(false); return showToast('error', result.message); }
+  const risk = immediateRiskFromAnswer(answers[riskAnswerKey]);
+  if (aiTriageUiEnabled && risk !== null) {
+   const first = await anonSetImmediateRisk(result.value, risk);
+   if (!first.ok && !first.missing) await anonSetImmediateRisk(result.value, risk);
+  }
+  setBusy(false);
+  onAnonymousCreated?.(result.value, pending.name);
+ }
 
  const errorLine = error && <p className="field-error" role="alert">{error}</p>;
  const back = <button className="btn" type="button" onClick={() => { if (step > 0) return go(step - 1); setChosen(null); setPending(null); }}>Voltar</button>;
@@ -204,7 +227,7 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
   const current = contextSteps[step];
   body = <><span className="eyebrow">Contexto desta manifestação</span><h2>{current.title}</h2><p className="muted">{current.intro} Responda pensando especificamente na empresa selecionada e na situação que você vai relatar.</p>
    {current.fields.map(([label, options], index) => <div className="field" key={label}><label>{label}{multiple(step, index) && <span className="muted small"> (selecione uma ou mais)</span>}</label><OptionGrid label={label} options={options} value={answers[`${step}-${index}`]} onSelect={option => select(index, option)} />
-    {step === 2 && index === 2 && immediateRiskFromAnswer(answers[riskAnswerKey]) === true && <div className="notice warn small" role="alert">Se houver risco imediato para você ou outra pessoa, procure agora ajuda: CVV 188 (apoio emocional, 24 horas), SAMU 192 ou Polícia Militar 190. A {brandName} não é canal de emergência e não acompanha casos em tempo real. {riskNoticeLast(aiMode)} {womenHotline}<br /><strong>{immediateRiskTeamNotice}</strong></div>}</div>)}
+    {step === 2 && index === 2 && immediateRiskFromAnswer(answers[riskAnswerKey]) === true && <div className="notice warn small" role="alert">Se houver risco imediato para você ou outra pessoa, procure agora ajuda: CVV 188 (apoio emocional, 24 horas), SAMU 192 ou Polícia Militar 190. A {brandName} não é canal de emergência e não acompanha casos em tempo real. {riskNoticeLast(aiMode)} {womenHotline}<br /><strong>{immediateRiskTeamNotice}</strong>{anonymous && <><br /><strong>{anonymousRiskNoContact}</strong></>}</div>}</div>)}
    {errorLine}<div className="nav-actions">{back}<button className="btn primary" type="button" onClick={next}>Continuar</button></div></>;
  } else if (key === 'theme') {
   body = <><h2>O que melhor descreve o que aconteceu?</h2><OptionGrid label="Tema" options={themes} value={draft.category} onSelect={option => { set('category', option); setError(''); }} />
@@ -219,7 +242,7 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
  } else if (key === 'notice') {
   const update = (next: Partial<NoticeContactInput>) => { setNotice(current => ({ ...current, ...next })); setError(''); };
   const filled = Boolean(notice.email.trim() || (companyContactPhoneEnabled && (notice.phone ?? '').replace(/\D/g, '')));
-  body = <><h2>{registered ? 'Contato na empresa' : 'Aviso à empresa'}</h2><p className="muted">{registered ? registeredContactTexts.intro : `Esta empresa ainda não usa a ${brandName}. Diga se autoriza a equipe a avisar a empresa de que existe um relato. Se quiser, indique também um contato da empresa, como o RH. Sem contato, a equipe pode usar o e-mail público da empresa na Receita Federal, só com a sua autorização.`}</p>
+  body = <><h2>{registered ? 'Contato na empresa' : 'Aviso à empresa'}</h2><p className="muted">{registered ? registeredContactTexts.intro : anonymous ? `Na manifestação anônima não consultamos se esta empresa já usa a ${brandName}. Se ainda não usar, diga se autoriza a equipe a avisá-la de que existe um relato. Se quiser, indique também um contato da empresa, como o RH. Sem contato, a equipe pode usar o e-mail público da empresa na Receita Federal, só com a sua autorização.` : `Esta empresa ainda não usa a ${brandName}. Diga se autoriza a equipe a avisar a empresa de que existe um relato. Se quiser, indique também um contato da empresa, como o RH. Sem contato, a equipe pode usar o e-mail público da empresa na Receita Federal, só com a sua autorização.`}</p>
    {noticeTextsInReview && <p className="legal-review-banner">Texto em revisão jurídica.</p>}
    {!registered && <fieldset className="response-rating"><legend>{noticeConsentQuestion}</legend>
     <label className="check-row"><input type="radio" name="notice-consent" value="yes" checked={noticeConsent === 'yes'} onChange={() => { setNoticeConsent('yes'); setError(''); }} /> <span>Sim</span></label>
@@ -271,7 +294,7 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
  }
  const stepTitle = key === 'context' ? contextSteps[step].title : titles[key];
  return <><button className="text-action worker-back" onClick={onCancel}>← Voltar</button>
-  <div className="worker-portal-heading"><div><span className="editorial-eyebrow">Nova manifestação</span><h2>Nova manifestação</h2><p className="muted">Empresa selecionada: <strong>{companyName}</strong>.</p></div></div>
+  <div className="worker-portal-heading"><div><span className="editorial-eyebrow">{anonymous ? 'Manifestação anônima' : 'Nova manifestação'}</span><h2>{anonymous ? 'Manifestação anônima' : 'Nova manifestação'}</h2><p className="muted">Empresa selecionada: <strong>{companyName}</strong>.</p></div></div>
   {/* Design P1.5: um indicador de progresso só (texto na barra) e o aviso de emergência em faixa discreta, em todas as etapas. */}
   <section className="wizard-box"><div className="wizard-progress"><p className="wizard-progress-label">Etapa {step + 1} de {total} · {stepTitle}</p><div className="progress" aria-hidden="true"><span style={{ width: `${(step + 1) / total * 100}%` }} /></div></div>
    <p className="wizard-emergency" role="note">Em caso de risco imediato, procure ajuda: CVV 188, SAMU 192 ou Polícia Militar 190. A {brandName} não é um canal de emergência.</p>{body}</section></>;

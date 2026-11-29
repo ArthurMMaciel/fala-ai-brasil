@@ -16,6 +16,8 @@ import { SurveyOffer } from './workplace-survey';
 import { ImmediateRiskWorker } from './ai-triage-ui';
 import { useAiMode } from './use-ai-mode';
 import { flowText, flowTexts, isAutomaticMode } from '../domain/ai-triage';
+import { anonymousRiskNoContact } from '../domain/anonymous-report';
+import { anonCloseComplaint, anonRateResponse, anonSetImmediateRisk, anonShareComplaint, anonSubmitSurvey, type AnonCredentials, type AnonymousCase } from '../services/anonymous-report';
 
 // Portal do trabalhador com dados reais (modelo v3). ADR-0027: a empresa lê o texto que o trabalhador escreveu, depois
 // que a equipe libera. Casos antigos com versão separada ou em "ajuste solicitado" continuam aparecendo como eram.
@@ -123,7 +125,10 @@ function MyComplaintContact({ complaintId }: { complaintId: string }) {
    {contact.possiblyInvolved && <li><span className="muted small">Você indicou</span><strong>que a pessoa pode estar envolvida: a equipe não usa este contato.</strong></li>}</ul>)}</section>;
 }
 
-function Detail({ complaint, company, onBack, onChanged }: { complaint: WorkerComplaint; company?: DirectoryCompany; onBack: () => void; onChanged: () => void }) {
+// Acompanhamento anônimo (ADR-0030): a mesma tela, com dados de anon_get_complaint e ações por protocolo e chave.
+export interface AnonymousDetailAccess { credentials: AnonCredentials; data: AnonymousCase }
+
+export function Detail({ complaint, company, onBack, onChanged, anon }: { complaint: WorkerComplaint; company?: DirectoryCompany; onBack: () => void; onChanged: () => void; anon?: AnonymousDetailAccess }) {
  const aiMode = useAiMode();
  const [detail, setDetail] = useState<WorkerComplaintDetail | null>(null);
  const [shareText, setShareText] = useState('');
@@ -131,9 +136,9 @@ function Detail({ complaint, company, onBack, onChanged }: { complaint: WorkerCo
  const [feedback, setFeedback] = useState<ComplaintFeedback | ''>('');
  const [ratings, setRatings] = useState<ResponseRating[]>([]);
  const [ratingsVersion, setRatingsVersion] = useState(0);
- useEffect(() => { let active = true; loadWorkerComplaintDetail(complaint.id).then(value => { if (active) { setDetail(value); setShareText(complaint.status === 'adjustment_requested' ? value.shared ?? value.original : value.original); } }); return () => { active = false; }; }, [complaint.id, complaint.status]);
+ useEffect(() => { let active = true; (anon ? Promise.resolve(anon.data.detail) : loadWorkerComplaintDetail(complaint.id)).then(value => { if (active) { setDetail(value); setShareText(complaint.status === 'adjustment_requested' ? value.shared ?? value.original : value.original); } }); return () => { active = false; }; }, [complaint.id, complaint.status, anon]);
  // Avaliações por resposta (ADR-0013); sem a migration a RPC falha e a lista fica vazia.
- useEffect(() => { let active = true; loadMyResponseRatings(complaint.id).then(value => { if (active) setRatings(value); }).catch(() => undefined); return () => { active = false; }; }, [complaint.id, ratingsVersion]);
+ useEffect(() => { if (anon) { setRatings(anon.data.ratings); return; } let active = true; loadMyResponseRatings(complaint.id).then(value => { if (active) setRatings(value); }).catch(() => undefined); return () => { active = false; }; }, [complaint.id, ratingsVersion, anon]);
  const responses = detail?.timeline.filter(item => item.kind === 'response') ?? [];
  const preRelease = ['received', 'in_review', 'adjustment_requested', 'held'].includes(complaint.status);
  // PDF (TASK-0043): o relato original só entra se a pessoa marcar; o padrão é sem.
@@ -154,19 +159,20 @@ function Detail({ complaint, company, onBack, onChanged }: { complaint: WorkerCo
  const adjustmentNote = detail?.timeline.filter(item => item.status === 'adjustment_requested').slice(-1)[0]?.content;
  async function share() {
   if (shareText.trim().length < 10) return showToast('error', 'Revise o texto para a empresa (mínimo de 10 caracteres).');
-  setBusy(true); const result = await shareWorkerComplaint(complaint.id, shareText); setBusy(false);
+  setBusy(true); const result = await (anon ? anonShareComplaint(anon.credentials, shareText) : shareWorkerComplaint(complaint.id, shareText)); setBusy(false);
   if (!result.ok) return showToast('error', result.message);
   showToast('success', `Manifestação enviada. ${flowText(aiMode)}`); onChanged();
  }
  async function close() {
-  setBusy(true); const result = await closeWorkerComplaint(complaint.id, preRelease ? null : feedback || null); setBusy(false);
+  const chosen = preRelease ? null : feedback || null;
+  setBusy(true); const result = await (anon ? anonCloseComplaint(anon.credentials, chosen) : closeWorkerComplaint(complaint.id, chosen)); setBusy(false);
   if (!result.ok) return showToast('error', result.message);
   showToast('success', preRelease ? 'Manifestação retirada. Ela não chegará à empresa.' : 'Acompanhamento encerrado. Obrigado pelo retorno.'); onChanged();
  }
  const open = !['closed', 'canceled'].includes(complaint.status);
  // ADR-0027: com o mesmo texto nas duas colunas, mostra um bloco só. Texto diferente = caso antigo com versão separada.
  const sameText = Boolean(detail?.shared) && detail?.shared?.trim() === detail?.original.trim();
- return <><button className="text-action worker-back" onClick={onBack}>← Voltar para manifestações</button>
+ return <><button className="text-action worker-back" onClick={onBack}>{anon ? 'Sair do acompanhamento' : '← Voltar para manifestações'}</button>
   <div className="worker-detail-heading"><div><span className="editorial-eyebrow">Manifestação {complaint.protocol}</span><h2>{complaint.title}</h2><p className="muted">{company?.name ?? '—'} · criada em {dateLabel(complaint.createdAt)}</p></div><div className="worker-detail-heading-actions"><Status status={complaint.status} /><button className="btn" type="button" disabled={!detail} onClick={() => { setWithOriginal(false); pdfDialog.current?.showModal(); }}>Baixar PDF</button></div></div>
   <dialog ref={pdfDialog} className="pdf-dialog" aria-labelledby="pdf-dialog-title"><form method="dialog" onSubmit={event => { event.preventDefault(); generatePdf(); }}>
    <h3 id="pdf-dialog-title">Baixar PDF</h3>
@@ -187,12 +193,12 @@ function Detail({ complaint, company, onBack, onChanged }: { complaint: WorkerCo
      {complaint.status === 'adjustment_requested' && adjustmentNote && <div className="commercial-callout">{adjustmentNote}</div>}
      <div className="notice warn small" role="note">{directSendWarning}</div><textarea className="worker-share-text" rows={6} value={shareText} onChange={event => setShareText(event.target.value)} aria-label="Texto para a empresa" /><button className="btn primary" disabled={busy} onClick={share}>Enviar manifestação</button></section>
     : detail.shared && !sameText && <section className="worker-detail-section"><h3>{preRelease ? 'Versão em revisão' : 'Versão que a empresa recebeu'}</h3>{preRelease && <p className="muted small">A equipe confere esta versão antes de liberar à empresa. Até lá, a empresa não vê nada.</p>}<p className="worker-original">{detail.shared}</p></section>}
-   <WorkerResponses responses={responses} ratings={ratings} onRated={() => setRatingsVersion(value => value + 1)} />
-   <SurveyOffer complaintId={complaint.id} companyName={company?.name ?? 'a empresa'} />
+   <WorkerResponses responses={responses} ratings={ratings} onRated={() => anon ? onChanged() : setRatingsVersion(value => value + 1)} rate={anon ? (responseId, rating, comment) => anonRateResponse(anon.credentials, responseId, rating, comment) : undefined} />
+   <SurveyOffer complaintId={complaint.id} companyName={company?.name ?? 'a empresa'} answered={anon?.data.surveyAnswered} submit={anon ? answers => anonSubmitSurvey(anon.credentials, answers) : undefined} />
    {complaint.expectedOutcomes.length > 0 && <section className="worker-detail-section"><h3>O que você espera</h3><ul>{complaint.expectedOutcomes.map(item => <li key={item}>{item}</li>)}</ul></section>}
   </div><aside className="worker-detail-aside">
-   <ImmediateRiskWorker complaintId={complaint.id} immediateRisk={complaint.immediateRisk} open={open} onChanged={onChanged} />
-   <MyComplaintContact complaintId={complaint.id} />
+   <ImmediateRiskWorker complaintId={complaint.id} immediateRisk={complaint.immediateRisk} open={open} onChanged={onChanged} inform={anon ? risk => anonSetImmediateRisk(anon.credentials, risk) : undefined} note={anon ? anonymousRiskNoContact : undefined} />
+   {!anon && <MyComplaintContact complaintId={complaint.id} />}
    <section className="worker-detail-section"><h3>Acompanhamento</h3><ol className="worker-timeline">{detail.timeline.map((item, index) => <li key={index} className={item.kind === 'response' ? 'worker-timeline-response' : ''}><strong>{item.kind === 'response' ? 'Resposta da empresa' : statusLabel(eventLabels, item.status ?? 'received')}</strong><span>{dateLabel(item.kind === 'response' ? item.releasedAt ?? item.createdAt : item.createdAt)}</span><p>{item.kind === 'response' ? item.workerSummary ?? item.content : item.content}</p></li>)}</ol></section>
    {open && <section className="worker-detail-section worker-actions"><h3>{preRelease ? 'Retirar manifestação' : 'Encerrar acompanhamento'}</h3>{!preRelease && <label>A resposta ajudou?<select value={feedback} onChange={event => setFeedback(event.target.value as ComplaintFeedback | '')}><option value="">Prefiro não avaliar</option>{Object.entries(feedbackLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>}<button className="btn" disabled={busy} onClick={close}>{preRelease ? 'Retirar manifestação' : 'Encerrar acompanhamento'}</button></section>}
    {complaint.feedback && <section className="worker-detail-section"><h3>Sua avaliação</h3><p>{feedbackLabels[complaint.feedback]}</p></section>}

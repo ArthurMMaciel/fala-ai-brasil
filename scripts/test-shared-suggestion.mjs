@@ -38,6 +38,8 @@ test('resumo, rótulo e tela: sem promessa de anonimato; nada sai do navegador',
   const wizard = readFileSync('src/portals/complaint-wizard.tsx', 'utf8');
   // ADR-0027: o assistente não oferece mais a sugestão (a empresa lê o próprio relato). O domínio fica para a IA futura.
   assert.doesNotMatch(wizard, /Sugerir versão revisada|suggestSharedVersion/);
-  assert.doesNotMatch(`${domain}\n${wizard}`, /anônim|anonim/i);
+  assert.doesNotMatch(domain, /anônim|anonim/i);
+  // ADR-0030 (2026-11-29): o assistente ganhou o modo anônimo aprovado, mas continua sem prometer anonimato.
+  assert.doesNotMatch(wizard, /anonimato|totalmente anônim|100% anônim|anônim[oa] garantid/i);
   assert.equal(s.suggestSharedVersion('').text, '');
 });

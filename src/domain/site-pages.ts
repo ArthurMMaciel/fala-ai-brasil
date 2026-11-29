@@ -2,9 +2,13 @@
 // O conteúdo veio das páginas estáticas (inicio, empresa, parceiros, patrocinio, intelligence e 404), que saíram do build.
 import { isVisibleAudience } from './entry-routes';
 import { brandName } from './brand';
+import { anonymousReportEnabled } from './report-modes';
 
-export type SitePageId = 'inicio' | 'empresa' | 'parceiros' | 'patrocinio' | 'intelligence' | '404';
-type ContentPageId = Exclude<SitePageId, '404'>;
+export type SitePageId = 'inicio' | 'empresa' | 'parceiros' | 'patrocinio' | 'intelligence' | 'anonimo' | 'acompanhar' | '404';
+// Manifestação anônima (ADR-0030): envio e acompanhamento sem conta. Só existem com anonymousReportEnabled.
+type AnonymousPageId = 'anonimo' | 'acompanhar';
+type ContentPageId = Exclude<SitePageId, '404' | AnonymousPageId>;
+const anonymousPages: AnonymousPageId[] = ['anonimo', 'acompanhar'];
 
 export type SitePage = {
   id: SitePageId;
@@ -28,13 +32,19 @@ export const sitePages: Record<SitePageId, SitePage> = {
   parceiros: { id: 'parceiros', path: '/parceiros', title: `${brandName} | Para parceiros do Hub`, description: 'Apresente sua especialidade e participe de uma rede dedicada ao contexto psicossocial do trabalho.', bodyClass: 'p-parceiros', entrar: '/#entrar-parceiro', cadastrar: '/#cadastrar-parceiro', cta: planos, contato: '#contato' },
   patrocinio: { id: 'patrocinio', path: '/patrocinio', title: `${brandName} | Patrocínio`, description: 'Contribua para conteúdos, encontros e estudos públicos sobre o trabalho e suas relações.', bodyClass: 'p-patrocinio', entrar: '/#entrar-patrocinador', cadastrar: '/#cadastrar-patrocinador', cta: planos, contato: '#contato' },
   intelligence: { id: 'intelligence', path: '/intelligence', title: `${brandName} | Intelligence`, description: 'Estudos e leituras agregadas para apoiar perguntas melhores sobre o ambiente de trabalho.', bodyClass: 'p-intelligence', entrar: '/#entrar-intelligence', cadastrar: '/#cadastrar-intelligence', cta: planos, contato: '#contato' },
+  anonimo: { id: 'anonimo', path: '/anonimo', title: `${brandName} | Manifestação anônima`, description: 'Relate uma situação do trabalho sem criar conta e acompanhe com protocolo e chave.', bodyClass: 'p-trab', entrar: '/#entrar', cadastrar: '/#cadastrar', cta: relatar, contato: '' },
+  acompanhar: { id: 'acompanhar', path: '/acompanhar', title: `${brandName} | Acompanhar manifestação anônima`, description: 'Acompanhe uma manifestação anônima com o protocolo e a chave.', bodyClass: 'p-trab', entrar: '/#entrar', cadastrar: '/#cadastrar', cta: relatar, contato: '' },
   '404': { id: '404', path: null, title: `${brandName} | Página não encontrada`, description: null, bodyClass: 'p-trab', entrar: '/#entrar', cadastrar: '/#cadastrar', cta: relatar, contato: '' },
 };
 
 // Público de cada página. Página de público oculto (hiddenAudiences em entry-routes, a mesma lista do cadastro)
 // sai do menu, do rodapé, dos caminhos e do formulário de contato, e o endereço dela leva ao início.
 const pageAudience: Record<ContentPageId, string> = { inicio: 'worker', empresa: 'company', parceiros: 'partner', intelligence: 'intelligence', patrocinio: 'sponsor' };
-export function isVisibleSitePage(id: SitePageId): boolean { return id === '404' || isVisibleAudience(pageAudience[id]); }
+export function isVisibleSitePage(id: SitePageId): boolean {
+  if (id === '404') return true;
+  if ((anonymousPages as SitePageId[]).includes(id)) return anonymousReportEnabled;
+  return isVisibleAudience(pageAudience[id as ContentPageId]);
+}
 
 // Menu, rodapé e "caminhos" listam as páginas visíveis nesta ordem.
 export const siteMenu: { id: ContentPageId; label: string }[] = ([
@@ -61,6 +71,8 @@ export function sitePageFromPath(pathname: string): SitePageId {
   if (clean === '/' || clean === '/inicio') return 'inicio';
   const found = (Object.values(sitePages) as SitePage[]).find(page => page.path === clean);
   if (!found) return '404';
+  // Anônima desligada: o endereço não existe (404), sem indicar que a página está prevista.
+  if ((anonymousPages as SitePageId[]).includes(found.id)) return isVisibleSitePage(found.id) ? found.id : '404';
   return isVisibleSitePage(found.id) ? found.id : 'inicio';
 }
 

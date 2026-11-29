@@ -15,19 +15,21 @@ import {
 const when = (value: string | null) => (value ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value)) : '—');
 
 // Trabalhador: "Estou em risco agora" no detalhe. Sim não volta a não (o banco recusa).
-export function ImmediateRiskWorker({ complaintId, immediateRisk, open, onChanged }: { complaintId: string; immediateRisk: boolean | undefined; open: boolean; onChanged: () => void }) {
+export type ImmediateRiskFn = (risk: boolean) => Promise<{ ok: true } | { ok: false; missing: boolean; message: string }>;
+
+export function ImmediateRiskWorker({ complaintId, immediateRisk, open, onChanged, inform: save, note }: { complaintId: string; immediateRisk: boolean | undefined; open: boolean; onChanged: () => void; inform?: ImmediateRiskFn; note?: string }) {
   const [busy, setBusy] = useState(false);
   const [missing, setMissing] = useState(false);
   if (!aiTriageUiEnabled || immediateRisk === undefined || missing) return null;
-  if (immediateRisk) return <section className="worker-detail-section risk-informed" role="note"><h3>Risco imediato informado</h3><p className="small">{immediateRiskTeamNotice}</p><p className="small">{emergencyLine} {womenHotline}</p></section>;
+  if (immediateRisk) return <section className="worker-detail-section risk-informed" role="note"><h3>Risco imediato informado</h3><p className="small">{immediateRiskTeamNotice}</p>{note && <p className="small"><strong>{note}</strong></p>}<p className="small">{emergencyLine} {womenHotline}</p></section>;
   if (!open) return null;
   async function inform() {
-    if (!(await confirmAction({ title: 'Informar risco imediato?', text: `${immediateRiskTeamNotice} Em perigo agora, procure ajuda: CVV 188, SAMU 192, Polícia Militar 190. ${womenHotline}`, confirmLabel: immediateRiskButton }))) return;
-    setBusy(true); const result = await setComplaintImmediateRisk(complaintId, true); setBusy(false);
+    if (!(await confirmAction({ title: 'Informar risco imediato?', text: `${immediateRiskTeamNotice}${note ? ` ${note}` : ''} Em perigo agora, procure ajuda: CVV 188, SAMU 192, Polícia Militar 190. ${womenHotline}`, confirmLabel: immediateRiskButton }))) return;
+    setBusy(true); const result = await (save ? save(true) : setComplaintImmediateRisk(complaintId, true)); setBusy(false);
     if (!result.ok) { if (result.missing) { setMissing(true); return; } return showToast('error', result.message); }
     showToast('success', 'Risco imediato registrado. A equipe vê este caso primeiro.'); onChanged();
   }
-  return <section className="worker-detail-section"><h3>Risco imediato</h3><p className="muted small">Se a situação mudou e há risco à sua segurança ou à de alguém, avise. {immediateRiskTeamNotice}</p><button className="btn" type="button" disabled={busy} onClick={inform}>{immediateRiskButton}</button></section>;
+  return <section className="worker-detail-section"><h3>Risco imediato</h3><p className="muted small">Se a situação mudou e há risco à sua segurança ou à de alguém, avise. {immediateRiskTeamNotice}</p>{note && <p className="muted small"><strong>{note}</strong></p>}<button className="btn" type="button" disabled={busy} onClick={inform}>{immediateRiskButton}</button></section>;
 }
 
 // Empresa: indícios dos fatores de risco psicossociais (só depois da liberação). Sem risco, prioridade ou confiança.
