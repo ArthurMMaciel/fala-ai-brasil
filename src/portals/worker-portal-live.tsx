@@ -13,6 +13,7 @@ import { loadComplaintContacts, type ComplaintContactItem } from '../services/no
 import { formatPhone } from '../domain/account-rules';
 import { brandName } from '../domain/brand';
 import { SurveyOffer } from './workplace-survey';
+import { ImmediateRiskWorker } from './ai-triage-ui';
 
 // Portal do trabalhador com dados reais (modelo v3). ADR-0027: a empresa lê o texto que o trabalhador escreveu, depois
 // que a equipe libera. Casos antigos com versão separada ou em "ajuste solicitado" continuam aparecendo como eram.
@@ -185,6 +186,7 @@ function Detail({ complaint, company, onBack, onChanged }: { complaint: WorkerCo
    <SurveyOffer complaintId={complaint.id} companyName={company?.name ?? 'a empresa'} />
    {complaint.expectedOutcomes.length > 0 && <section className="worker-detail-section"><h3>O que você espera</h3><ul>{complaint.expectedOutcomes.map(item => <li key={item}>{item}</li>)}</ul></section>}
   </div><aside className="worker-detail-aside">
+   <ImmediateRiskWorker complaintId={complaint.id} immediateRisk={complaint.immediateRisk} open={open} onChanged={onChanged} />
    <MyComplaintContact complaintId={complaint.id} />
    <section className="worker-detail-section"><h3>Acompanhamento</h3><ol className="worker-timeline">{detail.timeline.map((item, index) => <li key={index} className={item.kind === 'response' ? 'worker-timeline-response' : ''}><strong>{item.kind === 'response' ? 'Resposta da empresa' : statusLabel(eventLabels, item.status ?? 'received')}</strong><span>{dateLabel(item.kind === 'response' ? item.releasedAt ?? item.createdAt : item.createdAt)}</span><p>{item.kind === 'response' ? item.workerSummary ?? item.content : item.content}</p></li>)}</ol></section>
    {open && <section className="worker-detail-section worker-actions"><h3>{preRelease ? 'Retirar manifestação' : 'Encerrar acompanhamento'}</h3>{!preRelease && <label>A resposta ajudou?<select value={feedback} onChange={event => setFeedback(event.target.value as ComplaintFeedback | '')}><option value="">Prefiro não avaliar</option>{Object.entries(feedbackLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>}<button className="btn" disabled={busy} onClick={close}>{preRelease ? 'Retirar manifestação' : 'Encerrar acompanhamento'}</button></section>}

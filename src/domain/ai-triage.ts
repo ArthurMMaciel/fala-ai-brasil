@@ -1,0 +1,60 @@
+// Triagem por IA (ADR-0029, lote 9). A tela fica atrás de aiTriageUiEnabled e tolera as funções ausentes (PGRST202)
+// enquanto o lote 9 não for aplicado. Textos de emergência e avisos: final com o responsável.
+export const aiTriageUiEnabled = true;
+
+// Risco imediato: pergunta da etapa 3 do assistente (substitui a antiga, que não era gravada). "Não tenho certeza" é
+// gravado como sim: na dúvida, o caso fica com a equipe.
+export const immediateRiskQuestion = 'Existe risco imediato à sua segurança ou à de alguém?';
+export const immediateRiskOptions = ['Sim', 'Não', 'Não tenho certeza'] as const;
+export function immediateRiskFromAnswer(answer: unknown): boolean | null {
+  if (answer === 'Não') return false;
+  if (answer === 'Sim' || answer === 'Não tenho certeza') return true;
+  return null;
+}
+export const womenHotline = 'Central de Atendimento à Mulher: 180.';
+export const immediateRiskTeamNotice = 'Sua manifestação será vista pela equipe antes de qualquer envio à empresa.';
+export const immediateRiskButton = 'Estou em risco agora';
+
+export type AiAutomation = 'off' | 'assist' | 'on';
+export const automationLabels: Record<AiAutomation, string> = { off: 'Desligada', assist: 'Assistida (só sugere)', on: 'Ligada (libera sozinha)' };
+export const automationHelp: Record<AiAutomation, string> = {
+  off: 'A IA não classifica nem libera. Tudo fica com a equipe.',
+  assist: 'A IA classifica e sugere; a equipe decide e libera.',
+  on: 'A IA libera sozinha o que passar pelos critérios da ADR-0029; o que ela retém fica com a equipe, na fila da IA.',
+};
+export const automationReasonMin = 10;
+export const automationReasonMax = 500;
+export function validateAutomationChange(state: string, reason: string, minConfidence: string): string | null {
+  if (!Object.prototype.hasOwnProperty.call(automationLabels, state)) return 'Escolha o estado da IA.';
+  const length = reason.trim().length;
+  if (length < automationReasonMin || length > automationReasonMax) return `Explique o motivo (de ${automationReasonMin} a ${automationReasonMax} caracteres).`;
+  if (minConfidence.trim()) {
+    const value = Number(minConfidence.replace(',', '.'));
+    if (!Number.isFinite(value) || value < 0 || value > 1) return 'A confiança mínima vai de 0 a 1 (ex.: 0,70).';
+  }
+  return null;
+}
+
+export const outcomeLabels: Record<string, string> = {
+  released: 'Liberada pela IA', kept_high_risk: 'Retida: possível risco alto', kept_low_confidence: 'Retida: baixa confiança',
+  kept_out_of_scope: 'Retida: fora do escopo', kept_flagged: 'Retida: ponto de atenção', kept_assist: 'Sugestão (modo assistido)',
+  kept_switched_off: 'IA desligada', superseded: 'Decidida pela equipe', error: 'Falha da IA',
+};
+export const priorityLabels: Record<string, string> = { high: 'Alta', medium: 'Média', low: 'Baixa' };
+// Colunas conhecidas da trilha da chave (ops_ai_automation_log); outras aparecem com o nome do banco.
+export const automationLogLabels: Record<string, string> = { state: 'Estado', automation: 'Estado', min_confidence: 'Confiança mínima', reason: 'Motivo', changed_at: 'Quando', created_at: 'Quando', changed_by: 'Quem', actor: 'Quem', actor_name: 'Quem' };
+export const kindLabels: Record<string, string> = { classify_complaint: 'Manifestação', check_response: 'Resposta da empresa' };
+export function localFlagLabel(flag: string): string {
+  if (flag === 'risk_immediate') return 'Risco imediato informado';
+  if (flag === 'no_risk_answer') return 'Sem resposta sobre risco imediato';
+  if (flag.startsWith('pii_')) return 'Dado pessoal no texto';
+  if (flag.startsWith('risk_')) return 'Sinal de risco no texto';
+  return flag;
+}
+// Rótulos únicos, na ordem em que aparecem ("pii_email" e "pii_phone" viram um só "Dado pessoal no texto").
+export function localFlagLabels(flags: string[]): string[] {
+  return [...new Set(flags.map(localFlagLabel))];
+}
+export const immediateRiskQueueLabel = 'Risco imediato informado pelo trabalhador';
+export const rpFactorsTitle = 'Indícios a verificar (fatores de risco psicossociais, Guia MTE 2025)';
+export const aiSummaryLabel = 'Descrição gerada automaticamente';

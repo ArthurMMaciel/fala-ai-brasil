@@ -14,6 +14,7 @@ import { companyFacingTitle, statusLabel } from '../domain/complaint-status';
 import { companyAccessPending, type VerificationStatus } from '../domain/representatives';
 import { brandName } from '../domain/brand';
 import { CompanySurveyResults } from './workplace-survey';
+import { RpFactorsSection } from './ai-triage-ui';
 
 // Portais de empresa e parceiro com dados reais (modelo v3). A empresa lê apenas versões compartilhadas, sem identidade.
 type CompanyView = 'dashboard' | 'complaints' | 'ranking' | 'survey' | 'partners' | 'contracted' | 'profile';
@@ -103,6 +104,7 @@ function CompanyComplaintDetail({ item, companyName, onBack, onChanged }: { item
   <div className="commercial-page-head"><div><span className="editorial-eyebrow">Manifestação {item.protocol}</span><h1>{companyFacingTitle(item.title, item.protocol) ?? item.category}</h1><p>{companyFacingTitle(item.title, item.protocol) ? `${item.category} · ` : ''}recebida em {dateLabel(item.createdAt)} · {statusLabel(companyStatus, item.status)}</p></div>
    <button className="btn" type="button" disabled={timeline === null} onClick={() => print(buildCompanyPrint({ protocol: item.protocol, title: item.title, statusText: statusLabel(companyStatus, item.status), receivedAt: dateLabel(item.createdAt), generatedAt: printDateTime(), companyName, category: item.category, shared: item.shared, timeline: (timeline ?? []).map(entry => ({ title: entry.kind === 'response' ? 'Resposta enviada' : entry.kind === 'response_review' ? 'Revisão da equipe' : statusLabel(companyStatus, entry.status ?? 'shared'), date: dateLabel(entry.createdAt), text: entry.content })), feedbackText: item.feedback ? feedbackLabels[item.feedback] : null }))}>Baixar PDF</button></div>
   {host}
+  <RpFactorsSection complaintId={item.id} />
   <div className="commercial-grid-two"><section className="commercial-panel"><h2>Relato</h2><p>{item.shared}</p><div className="commercial-callout">Texto escrito por quem relatou e liberado pela equipe. A identidade de quem relatou não é compartilhada.</div>{item.feedback && <p><strong>Avaliação do retorno:</strong> {feedbackLabels[item.feedback]}</p>}</section>
    <section className="commercial-panel"><h2>Histórico</h2>{timeline === null ? <p className="muted">Carregando…</p> : <ol className="worker-timeline">{timeline.map((entry, index) => <li key={index} className={entry.kind === 'response' ? 'worker-timeline-response' : entry.kind === 'response_review' ? 'worker-timeline-review' : ''}><strong>{entry.kind === 'response' ? 'Resposta enviada' : entry.kind === 'response_review' ? 'Revisão da equipe' : statusLabel(companyStatus, entry.status ?? 'shared')}</strong><span>{dateLabel(entry.createdAt)}</span><p>{entry.content}</p></li>)}</ol>}</section></div>
   {item.status === 'answer_in_review' && <section className="commercial-panel"><h2>Resposta com a equipe</h2><p className="muted small">A equipe {brandName} revisa a resposta antes de entregá-la a quem relatou. Se precisar de ajuste, o motivo aparece no histórico e você poderá responder de novo.</p></section>}

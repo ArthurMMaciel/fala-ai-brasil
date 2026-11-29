@@ -39,17 +39,19 @@ export function mergeCompanies(directory: DirectoryCompany[], mine: DirectoryCom
 export interface WorkerComplaint {
   id: string; protocol: string; companyId: string; category: string; title: string; status: ComplaintStatusDb;
   feedback: ComplaintFeedback | null; createdAt: string; incidentPeriod: string | null; recurrence: string | null; expectedOutcomes: string[];
+  // Risco imediato informado (ADR-0029, lote 9). Ausente quando o banco ainda não tem a coluna.
+  immediateRisk?: boolean;
 }
 
 export async function listWorkerComplaints(): Promise<WorkerComplaint[]> {
-  const { data } = await supabase()
-    .from("complaints")
-    .select("id, protocol, company_id, category, title, status, worker_feedback, created_at, incident_period, recurrence, expected_outcomes")
-    .order("created_at", { ascending: false });
-  return (data ?? []).map(row => ({ id: row.id, protocol: row.protocol, companyId: row.company_id, category: row.category, title: row.title, status: row.status, feedback: row.worker_feedback, createdAt: row.created_at, incidentPeriod: row.incident_period, recurrence: row.recurrence, expectedOutcomes: row.expected_outcomes ?? [] }));
+  const base = "id, protocol, company_id, category, title, status, worker_feedback, created_at, incident_period, recurrence, expected_outcomes";
+  // immediate_risk vem com o lote 9 (ADR-0029); sem a coluna, a lista sai como antes e o botão de risco não aparece.
+  const withRisk = await supabase().from("complaints").select(`${base}, immediate_risk`).order("created_at", { ascending: false });
+  const rows = withRisk.error && missingColumn(withRisk.error) ? (await supabase().from("complaints").select(base).order("created_at", { ascending: false })).data : withRisk.data;
+  return ((rows ?? []) as Record<string, any>[]).map(row => ({ id: row.id, protocol: row.protocol, companyId: row.company_id, category: row.category, title: row.title, status: row.status, feedback: row.worker_feedback, createdAt: row.created_at, incidentPeriod: row.incident_period, recurrence: row.recurrence, expectedOutcomes: row.expected_outcomes ?? [], ...("immediate_risk" in row ? { immediateRisk: row.immediate_risk === true } : {}) }));
 }
 
-export interface TimelineItem { workerSummary?: string | null; releasedAt?: string | null; summaryCorrectedAt?: string | null; id?: string; kind: "event" | "response" | "response_review"; status: ComplaintStatusDb | null; actor: "worker" | "company" | "platform"; content: string; createdAt: string }
+export interface TimelineItem { summarySource?: "team" | "ai" | null; workerSummary?: string | null; releasedAt?: string | null; summaryCorrectedAt?: string | null; id?: string; kind: "event" | "response" | "response_review"; status: ComplaintStatusDb | null; actor: "worker" | "company" | "platform"; content: string; createdAt: string }
 export interface WorkerComplaintDetail { original: string; shared: string | null; timeline: TimelineItem[] }
 
 export async function loadWorkerComplaintDetail(id: string): Promise<WorkerComplaintDetail> {
@@ -58,13 +60,17 @@ export async function loadWorkerComplaintDetail(id: string): Promise<WorkerCompl
     db.from("complaint_originals").select("original_content").eq("complaint_id", id).maybeSingle(),
     db.from("complaint_shared_versions").select("shared_content").eq("complaint_id", id).maybeSingle(),
     db.from("complaint_events").select("id, status, actor, note, created_at").eq("complaint_id", id),
-    db.from("company_responses").select("id, content, created_at, review_status, worker_summary, released_at, summary_corrected_at").eq("complaint_id", id),
+    db.from("company_responses").select("id, content, created_at, review_status, worker_summary, released_at, summary_corrected_at, summary_source").eq("complaint_id", id),
   ]);
+  // summary_source vem com o lote 9 (ADR-0029); sem a coluna, lê como antes.
+  const responseRows = responses.error && missingColumn(responses.error)
+    ? (await db.from("company_responses").select("id, content, created_at, review_status, worker_summary, released_at, summary_corrected_at").eq("complaint_id", id)).data
+    : responses.data;
   const timeline: TimelineItem[] = [
     ...(events.data ?? []).map(row => ({ id: row.id, kind: "event" as const, status: row.status, actor: row.actor, content: row.note, createdAt: row.created_at })),
     // Só respostas liberadas ao trabalhador (ADR-0013); antes da 20261109180000 todas chegam como released.
     // Para o trabalhador, a resposta entra na linha do tempo quando a equipe libera.
-    ...(responses.data ?? []).filter(row => !row.review_status || row.review_status === "released").map(row => ({ id: row.id, kind: "response" as const, status: null, actor: "company" as const, content: row.content, createdAt: row.released_at ?? row.created_at, workerSummary: row.worker_summary ?? null, releasedAt: row.released_at ?? null, summaryCorrectedAt: row.summary_corrected_at ?? null })),
+    ...((responseRows ?? []) as Record<string, any>[]).filter(row => !row.review_status || row.review_status === "released").map(row => ({ id: row.id, kind: "response" as const, status: null, actor: "company" as const, content: row.content, createdAt: row.released_at ?? row.created_at, workerSummary: row.worker_summary ?? null, releasedAt: row.released_at ?? null, summaryCorrectedAt: row.summary_corrected_at ?? null, summarySource: row.summary_source === "ai" ? "ai" as const : row.summary_source === "team" ? "team" as const : null })),
   ].sort(compareTimeline);
   return { original: original.data?.original_content ?? "", shared: shared.data?.shared_content ?? null, timeline };
 }

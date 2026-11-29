@@ -6,6 +6,8 @@ import { brazilianStates, formatPhone, isValidCnpj, isValidPhone, maskCnpj, mask
 import { companyContactPhoneEnabled, involvementLabels, noticeConsentMissing, noticeConsentQuestion, noticeContactPayload, noticeContactsPayload, noticeTexts, noticeTextsInReview, registeredContactTexts, validateManualCompany, validateNoticeContacts, contactFilled, contactsConsentText, emptyExtraContact, maxNoticeContacts, multipleNoticeContactsEnabled, type ExtraNoticeContact, type Involvement, type NoticeConsent, type NoticeContactInput } from '../domain/company-notice';
 import { brandName } from '../domain/brand';
 import { SurveyOffer } from './workplace-survey';
+import { aiTriageUiEnabled, immediateRiskFromAnswer, immediateRiskOptions, immediateRiskQuestion, immediateRiskTeamNotice, womenHotline } from '../domain/ai-triage';
+import { setComplaintImmediateRisk } from '../services/ai-triage';
 
 // Assistente de nova manifestação em 9 etapas (conteúdo da POC, restaurado em 2026-10-30).
 // ADR-0027 (2026-11-27): a empresa lê o texto que o trabalhador escreveu. Na revisão, o relato fica em modo leitura,
@@ -32,13 +34,15 @@ const contextSteps: { title: string; intro: string; fields: [string, string[]][]
  { title: 'Por que você veio até aqui', intro: 'Situações sensíveis recebem revisão com cuidado adicional.', fields: [
   ['O que melhor descreve o motivo de você estar aqui hoje?', ['Quero relatar algo que aconteceu comigo', 'Presenciei algo acontecendo com outra pessoa', 'É um problema recorrente na equipe', 'Quero registrar um alerta antes que piore', 'Outro']],
   ['Isso ainda está acontecendo?', ['Sim', 'Não', 'Não sei']],
-  ['Você sente que há risco imediato para você ou outra pessoa?', ['Sim', 'Não', 'Não tenho certeza']]] },
+  [immediateRiskQuestion, [...immediateRiskOptions]]] },
  { title: 'Confiança e expectativa', intro: 'Queremos entender o que você espera desse acompanhamento.', fields: [
   ['Se a empresa recebesse uma versão revisada do seu relato, sem seu nome e seus contatos, isso ajudaria?', ['1', '2', '3', '4', '5']],
   ['O que você espera que aconteça depois de enviar um relato?', ['Quero apenas ser ouvido(a)', 'Quero que a empresa dê um retorno', 'Quero que a empresa investigue internamente', 'Quero que o problema não aconteça com outras pessoas', 'Quero acompanhar providências']]] },
 ];
 const themes = ['Sobrecarga / excesso de trabalho', 'Pressão ou cobrança excessiva', 'Assédio / humilhação', 'Conflito com liderança', 'Conflito com colegas', 'Falta de apoio', 'Jornada / disponibilidade', 'Discriminação', 'Insegurança / medo de demissão', 'Outro'];
 const expectations = ['Apenas registrar', 'Receber uma resposta', 'Que a empresa investigue', 'Que alguma prática seja revista', 'Que haja acompanhamento', 'Outro'];
+// Etapa 3 ("Por que você veio até aqui"), pergunta 3: risco imediato (ADR-0029). Resposta em answers['2-2'].
+const riskAnswerKey = '2-2';
 const multiple = (step: number, question: number) => (step === 1 && question === 3) || (step === 3 && question === 1);
 
 export function isBrazilianPhone(value: string): boolean {
@@ -182,6 +186,11 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
   setBusy(false);
   if (!result.ok) return showToast('error', result.message);
   showToast('success', 'Manifestação enviada. A equipe confere e libera para a empresa.');
+  const risk = immediateRiskFromAnswer(answers[riskAnswerKey]);
+  if (aiTriageUiEnabled && risk !== null && typeof result.value === 'string' && result.value) {
+   const first = await setComplaintImmediateRisk(result.value, risk);
+   if (!first.ok && !first.missing) await setComplaintImmediateRisk(result.value, risk);
+  }
   if (typeof result.value === 'string' && result.value) setCreatedId(result.value); else onCreated();
  }
 
@@ -193,7 +202,7 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
   const current = contextSteps[step];
   body = <><span className="eyebrow">Contexto desta manifestação</span><h2>{current.title}</h2><p className="muted">{current.intro} Responda pensando especificamente na empresa selecionada e na situação que você vai relatar.</p>
    {current.fields.map(([label, options], index) => <div className="field" key={label}><label>{label}{multiple(step, index) && <span className="muted small"> (selecione uma ou mais)</span>}</label><OptionGrid label={label} options={options} value={answers[`${step}-${index}`]} onSelect={option => select(index, option)} />
-    {step === 2 && index === 2 && <div className="notice warn small">Se houver risco imediato para você ou outra pessoa, procure agora ajuda: CVV 188 (apoio emocional, 24 horas), SAMU 192 ou Polícia Militar 190. A {brandName} não é canal de emergência e não acompanha casos em tempo real. Nenhum contato com a empresa é feito de forma automática.</div>}</div>)}
+    {step === 2 && index === 2 && immediateRiskFromAnswer(answers[riskAnswerKey]) === true && <div className="notice warn small" role="alert">Se houver risco imediato para você ou outra pessoa, procure agora ajuda: CVV 188 (apoio emocional, 24 horas), SAMU 192 ou Polícia Militar 190. A {brandName} não é canal de emergência e não acompanha casos em tempo real. Nenhum contato com a empresa é feito de forma automática. {womenHotline}<br /><strong>{immediateRiskTeamNotice}</strong></div>}</div>)}
    {errorLine}<div className="nav-actions">{back}<button className="btn primary" type="button" onClick={next}>Continuar</button></div></>;
  } else if (key === 'theme') {
   body = <><h2>O que melhor descreve o que aconteceu?</h2><OptionGrid label="Tema" options={themes} value={draft.category} onSelect={option => { set('category', option); setError(''); }} />

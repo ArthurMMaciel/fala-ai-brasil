@@ -16,15 +16,18 @@ import { noticeTab } from '../domain/company-notice';
 import { formatPhone } from '../domain/account-rules';
 import { brandName } from '../domain/brand';
 import { OpsSurveyComments } from './workplace-survey';
+import { OpsAiQueue, OpsAiSettings, OpsAiTriage } from './ai-triage-ui';
+import { aiTriageUiEnabled } from '../domain/ai-triage';
 
 // Área da equipe (ADR-0010): revisão antes da liberação, acesso ao original só com justificativa, números agregados.
-type OpsView = 'overview' | 'queue' | 'responses' | 'survey-comments' | 'representatives' | 'pending-companies' | 'notices' | 'all' | 'companies' | 'contacts';
+type OpsView = 'overview' | 'queue' | 'responses' | 'survey-comments' | 'ai-queue' | 'ai-settings' | 'representatives' | 'pending-companies' | 'notices' | 'all' | 'companies' | 'contacts';
 // Menu em quatro seções (proposta aprovada em 2026-11-19); as telas de antes viram abas, nenhuma some.
-type OpsSection = 'overview' | 'complaints' | 'companies' | 'contacts';
-const sectionOf: Record<OpsView, OpsSection> = { overview: 'overview', queue: 'complaints', responses: 'complaints', 'survey-comments': 'complaints', all: 'complaints', companies: 'companies', representatives: 'companies', 'pending-companies': 'companies', notices: 'companies', contacts: 'contacts' };
-const firstTab: Record<OpsSection, OpsView> = { overview: 'overview', complaints: 'queue', companies: 'companies', contacts: 'contacts' };
+type OpsSection = 'overview' | 'complaints' | 'ai' | 'companies' | 'contacts';
+const sectionOf: Record<OpsView, OpsSection> = { overview: 'overview', queue: 'complaints', responses: 'complaints', 'survey-comments': 'complaints', 'ai-queue': 'ai', 'ai-settings': 'ai', all: 'complaints', companies: 'companies', representatives: 'companies', 'pending-companies': 'companies', notices: 'companies', contacts: 'contacts' };
+const firstTab: Record<OpsSection, OpsView> = { overview: 'overview', complaints: 'queue', ai: 'ai-queue', companies: 'companies', contacts: 'contacts' };
 const sectionTabs: Partial<Record<OpsSection, [OpsView, string][]>> = {
  complaints: [['queue', 'Revisão do relato'], ['responses', 'Respostas da empresa'], ['survey-comments', 'Comentários da pesquisa'], ['all', 'Todas']],
+ ai: [['ai-queue', 'Fila da IA'], ['ai-settings', 'Chave e trilha']],
  companies: [['companies', 'Todas'], ['representatives', 'Representantes'], ['pending-companies', 'A conferir'], ['notices', 'Avisos']],
 };
 export interface OpsCounts { queue: number; responses: number; all: number; companies: number; representatives: number | null; pendingCompanies: number | null; notices: number | null; contacts: number }
@@ -165,6 +168,7 @@ function ComplaintDetail({ complaint, delivery, onBack, onChanged, onGo }: { com
      originalOpen ? <><label className="field">Justificativa do acesso<textarea rows={2} maxLength={500} value={justification} onChange={event => setJustification(event.target.value)} placeholder="Ex.: conferir um caso antigo com versão separada." /></label><div className="ops-decision-actions"><button className="btn primary" disabled={busy} onClick={openOriginal}>Abrir e registrar acesso</button><button className="btn" onClick={() => setOriginalOpen(false)}>Cancelar</button></div></> :
      <><p className="muted small">Fica fechado por padrão. Abrir exige justificativa e fica registrado na trilha de auditoria.</p><button className="btn" onClick={() => setOriginalOpen(true)}>Ver relato original</button></>}
    </section>
+   <OpsAiTriage complaintId={complaint.id} />
   </div><aside className="worker-detail-aside"><ComplaintContact complaintId={complaint.id} /><section className="worker-detail-section"><h3>Trilha</h3>
    {timeline === null ? <p className="muted">Carregando…</p> : <ol className="worker-timeline">{timeline.map((item, index) => <li key={index}><strong>{item.kind === 'response' ? 'Resposta da empresa' : item.kind === 'review' ? 'Decisão da equipe' : item.kind === 'response_review' ? 'Revisão da resposta' : item.kind === 'access' ? 'Acesso ao original' : statusLabel(eventLabels, item.status ?? 'received')}</strong><span>{when(item.createdAt)}</span><p>{item.content}</p></li>)}</ol>}
   </section></aside></div></>;
@@ -222,6 +226,7 @@ export function OpsPortalLive() {
  const items: [OpsSection, string][] = [
   ['overview', 'Visão geral'],
   ['complaints', `Manifestações${counts.queue + counts.responses ? ` (${counts.queue + counts.responses})` : ''}`],
+  ...(aiTriageUiEnabled ? [['ai', 'IA']] as [OpsSection, string][] : []),
   ['companies', `Empresas${sum(counts.representatives, counts.pendingCompanies, counts.notices) ? ` (${sum(counts.representatives, counts.pendingCompanies, counts.notices)})` : ''}`],
   ['contacts', `Contatos${counts.contacts ? ` (${counts.contacts})` : ''}`],
  ];
@@ -236,6 +241,8 @@ export function OpsPortalLive() {
     <div className="worker-filters"><label>Buscar<input value={search} onChange={event => setSearch(event.target.value)} placeholder="Protocolo, empresa ou assunto" /></label><label>Situação<select value={filter} onChange={event => setFilter(event.target.value as ComplaintStatusDb | '')}><option value="">Todas</option>{(Object.keys(statusLabels) as ComplaintStatusDb[]).map(key => <option key={key} value={key}>{statusLabels[key]}</option>)}</select></label></div>
     {complaints === null ? <p className="muted">Carregando…</p> : <ComplaintList rows={filtered} onOpen={row => setOpenId(row.id)} empty="Nenhuma manifestação com esse filtro." />}</> :
    view === 'responses' ? <OpsResponses onChanged={() => setVersion(value => value + 1)} /> :
+   view === 'ai-queue' ? <>{head('Operação', 'Fila da IA', 'O que a IA deixou para a equipe. Risco imediato e risco alto aparecem primeiro.')}<OpsAiQueue onOpenComplaint={id => setOpenId(id)} /></> :
+   view === 'ai-settings' ? <>{head('Operação', 'Chave da IA', 'Desligada, assistida ou ligada. Toda mudança pede motivo e fica na trilha.')}<OpsAiSettings /></> :
    view === 'survey-comments' ? <>{head('Operação', 'Comentários da pesquisa', 'Comentários da pesquisa de ambiente, com a empresa e o mês. Aprovados, a empresa vê sem data.')}<OpsSurveyComments /></> :
    view === 'representatives' ? <OpsRepresentatives onChanged={() => setVersion(v => v + 1)} /> :
    view === 'pending-companies' ? <OpsPendingCompanies /> :

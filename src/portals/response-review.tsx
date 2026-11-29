@@ -6,6 +6,8 @@ import { correctedLabel, reviewOverdue, validateCorrectionReason, validateRating
 import { rateResponse, type ComplaintFeedback, type ResponseRating, type TimelineItem } from '../services/data';
 import { correctOpsResponseSummary, decideOpsResponse, listOpsResponses, type OpsResponse, type ResponseReviewStatus } from '../services/ops';
 import { brandName } from '../domain/brand';
+import { aiSummaryLabel, aiTriageUiEnabled } from '../domain/ai-triage';
+import { loadAiResponseCheck } from '../services/ai-triage';
 
 // Resposta da empresa revisada pela equipe (ADR-0013, TASK-0035).
 
@@ -43,7 +45,7 @@ export function WorkerResponses({ responses, ratings, onRated }: { responses: Ti
    const corrected = correctedLabel(response.summaryCorrectedAt);
    return <article key={response.id ?? response.createdAt} className="worker-response">
     <p className="muted small">{dateLabel(response.releasedAt ?? response.createdAt)}</p>
-    {response.workerSummary && <div className="commercial-callout worker-response-summary"><strong>Descrição da equipe {brandName}</strong><p>{response.workerSummary}</p>{corrected && <small>{corrected}</small>}</div>}
+    {response.workerSummary && <div className="commercial-callout worker-response-summary"><strong>{response.summarySource === 'ai' ? aiSummaryLabel : `Descrição da equipe ${brandName}`}</strong><p>{response.workerSummary}</p>{corrected && <small>{corrected}</small>}</div>}
     <div className="worker-response-original"><strong>{response.workerSummary ? 'Resposta original da empresa' : 'Resposta da empresa'}</strong><p className="worker-original">{response.content}</p></div>
     {response.id && (rated ? <p className="muted small">Sua avaliação: <strong>{ratingLabels[rated.rating]}</strong></p> : <RateResponse responseId={response.id} onRated={onRated} />)}
    </article>;
@@ -57,6 +59,13 @@ function ResponseDetail({ item, onBack, onChanged }: { item: OpsResponse; onBack
  const [summary, setSummary] = useState(item.workerSummary ?? '');
  const [reason, setReason] = useState('');
  const [busy, setBusy] = useState(false);
+ const [suggested, setSuggested] = useState<string | null>(null);
+ useEffect(() => { if (!aiTriageUiEnabled || item.reviewStatus !== 'in_review') return; let active = true; loadAiResponseCheck(item.id).then(result => { if (active && !result.missing) setSuggested(result.value.suggestedSummary); }).catch(() => undefined); return () => { active = false; }; }, [item.id, item.reviewStatus]);
+ async function useSuggested() {
+  if (!suggested) return;
+  if (summary.trim() && !(await confirmAction({ title: 'Trocar pela descrição sugerida?', text: 'O texto que você escreveu será substituído. Você pode editar depois.', confirmLabel: 'Usar a sugestão' }))) return;
+  setSummary(suggested.slice(0, 1000));
+ }
  async function decide(decision: 'released' | 'returned') {
   const problem = decision === 'released' ? validateWorkerSummary(summary) : validateReturnReason(reason);
   if (problem) return showToast('error', problem, 'Confira os dados');
@@ -78,6 +87,7 @@ function ResponseDetail({ item, onBack, onChanged }: { item: OpsResponse; onBack
    <section className="worker-detail-section"><h3>Resposta da empresa</h3><p className="muted small">O texto da empresa não é editado. O trabalhador recebe a descrição da equipe e, abaixo, este texto.</p><p className="worker-original">{item.content}</p></section>
    {item.reviewStatus !== 'returned' && <section className="worker-detail-section ops-decision"><h3>{item.reviewStatus === 'in_review' ? 'Descrição para o trabalhador' : 'Corrigir a descrição'}</h3>
     <label className="field">Descrição da equipe<textarea rows={5} maxLength={1000} value={summary} onChange={event => setSummary(event.target.value)} placeholder="Explique em linguagem simples o que a empresa respondeu, sem dados que identifiquem pessoas." /><small className="muted">{summary.trim().length}/1.000 · mínimo 30</small></label>
+    {suggested && <div className="ai-suggestion"><p className="muted small">A IA sugeriu uma descrição. Confira antes de liberar.</p><button className="btn" type="button" onClick={useSuggested}>Usar a descrição sugerida pela IA</button></div>}
     <label className="field">{item.reviewStatus === 'in_review' ? 'Motivo da devolução (só para devolver)' : 'Motivo da correção'}<textarea rows={2} maxLength={500} value={reason} onChange={event => setReason(event.target.value)} placeholder={item.reviewStatus === 'in_review' ? 'Ex.: a resposta cita uma pessoa; peça à empresa para retirar.' : 'Ex.: a descrição omitiu o prazo informado pela empresa.'} />{item.reviewStatus === 'in_review' && <small className="muted">Na devolução, o motivo aparece para a empresa.</small>}</label>
     <div className="ops-decision-actions">{item.reviewStatus === 'in_review' ? <><button className="btn primary" disabled={busy} onClick={() => decide('released')}>Liberar ao trabalhador</button><button className="btn" disabled={busy} onClick={() => decide('returned')}>Devolver à empresa</button></> : <button className="btn primary" disabled={busy} onClick={correct}>Salvar correção</button>}</div>
    </section>}

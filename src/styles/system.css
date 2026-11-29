@@ -383,6 +383,16 @@
 .survey-option:has(input:checked) { border-color: var(--deep); background: var(--soft, #eef3f0); font-weight: 600; }
 .survey-option input { margin: 0; }
 .survey-option span { white-space: nowrap; }
+
+/* Triagem por IA (ADR-0029): risco imediato em destaque forte na fila; indícios RP em lista. */
+.ai-queue tr.ai-immediate td { background: #fdecec; }
+.ai-queue tr.ai-immediate td:first-child { box-shadow: inset 4px 0 0 #c62828; }
+.ai-queue tr.ai-high td:first-child { box-shadow: inset 4px 0 0 #e0a100; }
+.ai-queue td small, .ai-queue td .worker-status { display: block; margin-top: 4px; }
+.rp-factor-list { display: grid; gap: 12px; padding-left: 18px; }
+.rp-factor-list p { margin: 4px 0 0; }
+.risk-informed { border-left: 4px solid #c62828; }
+.ai-suggestion { display: grid; gap: 6px; margin: 4px 0 12px; }
 .survey-clear { font-size: 13px; }
 .survey-comment textarea { width: 100%; }
 .survey-form .nav-actions { justify-content: flex-end; }
