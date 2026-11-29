@@ -1,6 +1,6 @@
 # ADR-0029 — Triagem por IA (fatores RP) e liberação automática da manifestação e da resposta
 
-- **Estado:** Aceita pelo responsável em 2026-11-29 ("automação sem operador"), por repasse do Gestor. Numeração RP e risco imediato decididos pelo responsável no mesmo dia (seção "Decisões do responsável"). Migration `20261129180000` (lote 9 do SQL Editor) **aplicada em produção pelo responsável em 2026-11-29**, conferência 12/12 `ok = true`, **chave em `off`**. Secrets, deploy da `ai-triage`, agendamento e ligar a chave são do responsável (LEIA-ME do lote 9); `on` com relatos reais depende de base legal, DPA e textos aprovados.
+- **Estado:** Aceita pelo responsável em 2026-11-29 ("automação sem operador"), por repasse do Gestor. Numeração RP e risco imediato decididos pelo responsável no mesmo dia (seção "Decisões do responsável"). Migration `20261129180000` (lote 9 do SQL Editor) **aplicada em produção pelo responsável em 2026-11-29**, conferência 12/12 `ok = true`, **chave em `off`**. Secrets, deploy da `ai-triage`, agendamento e ligar a chave são do responsável (LEIA-ME do lote 9); `on` com relatos reais depende de base legal, DPA e textos aprovados. **Revisão de 2026-11-29 (aprovada pelo responsável nesta data):** tabela RP interna de 15 códigos ligada ao Guia MTE 2025 e trava de risco sem código RP, na migration `20261129210000` (lote 11), **não aplicada**.
 - **Data:** 2026-11-29
 - **Tarefa:** [TASK-0046](../tasks/TASK-0046-triagem-automatica-por-ia.md)
 - **Muda:** ADR-0010, ADR-0013, ADR-0025, ADR-0027 e a regra do `AGENTS.md` (ver "O que muda nas outras decisões").
@@ -40,7 +40,7 @@ A migration nasce em `off`. Mudança pela equipe (`ops_set_ai_automation`, com m
 
 | Salvaguarda | Como está implementada |
 |---|---|
-| **(a)** Risco alto fica com a equipe | Primeiro, o próprio trabalhador: só a resposta "não" à pergunta de risco imediato permite triagem automática; "sim" nem chega à IA (ver "Risco imediato"). Depois, o caso fica em revisão (sem mudar de estado) se **qualquer** um indicar risco: o modelo (`risco_alto.sim`), o fator RP08 (eventos violentos ou traumáticos) ou os sinais locais da função (expressões de autolesão, ameaça à vida ou à integridade, violência física, assédio ou abuso sexual, risco de vida). Os sinais locais valem mesmo que o modelo diga "sem risco", o que protege contra erro do modelo e contra instrução escondida no relato. A resposta de um caso com risco alto registrado **nunca** sai sozinha, mesmo que a equipe tenha liberado o caso. |
+| **(a)** Risco alto fica com a equipe | Primeiro, o próprio trabalhador: só a resposta "não" à pergunta de risco imediato permite triagem automática; "sim" nem chega à IA (ver "Risco imediato"). Depois, o caso fica em revisão (sem mudar de estado) se **qualquer** um indicar risco: o modelo (`risco_alto.sim`, ou qualquer categoria de risco apontada, mesmo com `sim` falso), a categoria `evento_traumatico` (acidente grave, morte, assalto; no lugar do antigo fator RP08 "eventos violentos ou traumáticos", revisão de 2026-11-29) ou os sinais locais da função (expressões de autolesão, ameaça à vida ou à integridade, violência física, assédio ou abuso sexual, risco de vida). Os sinais locais valem mesmo que o modelo diga "sem risco", o que protege contra erro do modelo e contra instrução escondida no relato. A resposta de um caso com risco alto registrado **nunca** sai sozinha, mesmo que a equipe tenha liberado o caso. Nenhum código RP retém sozinho: assédio moral (RP01) sem violência física nem assédio sexual pode sair, por decisão do responsável em 2026-11-29. |
 | **(b)** Chave geral sem deploy | D7. |
 | **(c)** Falha ou timeout deixa o caso para a equipe | Timeout de 25 s, erro HTTP, recusa, resposta incompleta ou JSON fora do esquema viram `ai_fail` ou `error`, sem nova tentativa. Reserva perdida (função caiu) vence em 10 minutos e vira `error: stale`. Em todos os casos o caso continua onde estava: na fila da equipe. |
 | **(d)** Auditoria de cada decisão | `public.ai_decisions`, imutável: modelo pedido e devolvido, versão e hash sha256 das instruções e do esquema, desfecho, fatores, prioridade, risco e categorias, problemas, sinais locais, confiança, tokens de entrada, cache e saída, tempo e horário. Sem texto do relato ou da resposta. Sem chave estrangeira, de propósito: a trilha sobrevive à exclusão do caso. |
@@ -52,38 +52,38 @@ Retenções adicionais, que não estavam na lista do Gestor:
 - confiança abaixo de `min_confidence` segura;
 - caso que a equipe já decidiu antes do resultado: a IA não faz nada (`superseded`).
 
-## Tabela de fatores RP (fonte e divergência)
+## Tabela de fatores RP (revisão de 2026-11-29)
 
-- **Fonte:** *Guia de informações sobre os Fatores de Riscos Psicossociais Relacionados ao Trabalho*, MTE, Brasília, 2025, **página 7**, "Listagem exemplificativa de fatores de risco psicossociais relacionados ao trabalho". PDF baixado em 2026-11-29 de <https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/guia-nr-01-revisado.pdf> (19 páginas, sha256 `6f713c2b73743516794ec591a7e98daeecbdfc6ca7e19877b682d29b8c21a063`).
-- O guia diz que a listagem é **exemplificativa**. Os códigos RP01 a RP13 são internos, na ordem do guia. Os textos estão como no guia, com uma exceção: o guia imprime "Más relacionamentos no local de trabalho", e a tabela usa "Maus relacionamentos", por concordância.
+**Decisão do responsável (2026-11-29, "Sim, com ligação ao MTE"; modelo aprovado na sessão da IA na mesma data):** a classificação usa a tabela interna de 15 códigos do RH Escuta.Aí ("Tabela de riscos psicossociais", classificação interna das manifestações), no lugar dos 13 fatores do Guia MTE. Cada código é ligado ao fator equivalente do guia, para o relatório da NR-1. Uma manifestação pode ter mais de um fator. Substitui a decisão anterior do mesmo dia (numeração do guia). Os relatórios-exemplo da Michele já usam esta numeração e **não precisam mais ser renumerados**.
 
-| Código | Fator (guia, p. 7) | Possível consequência (guia) |
-|---|---|---|
-| RP01 | Assédio de qualquer natureza no trabalho | Transtorno mental |
-| RP02 | Má gestão de mudanças organizacionais | Transtorno mental; DORT |
-| RP03 | Baixa clareza de papel/função | Transtorno mental |
-| RP04 | Baixas recompensas e reconhecimento | Transtorno mental |
-| RP05 | Falta de suporte/apoio no trabalho | Transtorno mental |
-| RP06 | Baixo controle no trabalho/Falta de autonomia | Transtorno mental; DORT |
-| RP07 | Baixa justiça organizacional | Transtorno mental |
-| RP08 | Eventos violentos ou traumáticos | Transtorno mental |
-| RP09 | Baixa demanda no trabalho (subcarga) | Transtorno mental |
-| RP10 | Excesso de demandas no trabalho (sobrecarga) | Transtorno mental; DORT |
-| RP11 | Maus relacionamentos no local de trabalho | Transtorno mental |
-| RP12 | Trabalho em condições de difícil comunicação | Transtorno mental |
-| RP13 | Trabalho remoto e isolado | Transtorno mental; Fadiga |
+Implementação: migration `20261129210000` (lote 11): `rp_factors` (15 códigos), `mte_factors` (13 fatores do guia) e `rp_factor_mte` (ligação). A ligação fica no banco e não vai ao modelo. A migration recusa rodar se já houver classificação gravada, para nenhum código mudar de significado.
 
-**Divergência com os relatórios-exemplo (não renumerado, como pedido):**
+**Fonte do guia:** *Guia de informações sobre os Fatores de Riscos Psicossociais Relacionados ao Trabalho*, MTE, Brasília, 2025, **página 7**, "Listagem exemplificativa de fatores de risco psicossociais relacionados ao trabalho". PDF baixado em 2026-11-29 de <https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/guia-nr-01-revisado.pdf> (19 páginas, sha256 `6f713c2b73743516794ec591a7e98daeecbdfc6ca7e19877b682d29b8c21a063`). Nomes e consequências como no guia, com uma exceção: o guia imprime "Más relacionamentos", e a tabela usa "Maus relacionamentos", por concordância.
 
-| Código nos relatórios-exemplo | Código na ordem do guia | Onde o tema está no guia |
-|---|---|---|
-| RP03 = metas excessivas e pressão por resultados | RP03 = Baixa clareza de papel/função | não é fator próprio no guia; cabe em RP10 (sobrecarga) |
-| RP04 = jornadas exaustivas | RP04 = Baixas recompensas e reconhecimento | não é fator próprio no guia; cabe em RP10 (sobrecarga). O exemplo prático do guia (p. 14) trata horas extras frequentes como sobrecarga |
-| RP09 = falta de reconhecimento e recompensa | RP09 = Baixa demanda (subcarga) | RP04 |
-| RP10 = injustiça organizacional | RP10 = Excesso de demandas (sobrecarga) | RP07 |
+| Código | Fator interno | Fator do Guia MTE 2025, p. 7 (posição) | Ligação | Base da ligação |
+|---|---|---|---|---|
+| RP01 | Assédio moral, sexual e outras formas de violência | 1 Assédio de qualquer natureza no trabalho; 8 Eventos violentos ou traumáticos | equivalente (1); parcial (8) | nome do fator |
+| RP02 | Sobrecarga de trabalho | 10 Excesso de demandas no trabalho (sobrecarga) | equivalente | nome |
+| RP03 | Metas excessivas e pressão por resultados | 10 | parcial | julgamento nosso (o guia não tem item próprio) |
+| RP04 | Jornadas exaustivas | 10 | parcial | exemplo prático do guia, p. 14 (horas extras frequentes como sobrecarga) |
+| RP05 | Falta de autonomia no trabalho | 6 Baixo controle no trabalho/Falta de autonomia | equivalente | nome |
+| RP06 | Falta de apoio da liderança | 5 Falta de suporte/apoio no trabalho | parcial | nome (o guia não restringe à liderança) |
+| RP07 | Conflitos e deterioração das relações interpessoais | 11 Maus relacionamentos no local de trabalho | equivalente | nome |
+| RP08 | Falta de clareza de papéis e responsabilidades | 3 Baixa clareza de papel/função | equivalente | nome |
+| RP09 | Falta de reconhecimento e recompensa | 4 Baixas recompensas e reconhecimento | equivalente | nome |
+| RP10 | Injustiça organizacional | 7 Baixa justiça organizacional | equivalente | nome |
+| RP11 | Discriminação | 7; 1 | parcial | julgamento nosso, a validar |
+| RP12 | Isolamento e exclusão social | 13 Trabalho remoto e isolado; 11 | parcial | julgamento nosso, a validar |
+| RP13 | Insegurança relacionada ao trabalho | 2 Má gestão de mudanças organizacionais | parcial | julgamento nosso; o guia não tem item de insegurança no emprego |
+| RP14 | Gestão inadequada de mudanças organizacionais | 2 | equivalente | nome |
+| RP15 | Falhas na comunicação organizacional | 12 Trabalho em condições de difícil comunicação | parcial | só nome parecido; a definição do item 12 não foi conferida no guia |
 
-- Os relatórios-exemplo não seguem a ordem nem a lista do guia de 2025. Também conferi o *Manual de interpretação e aplicação do GRO da NR-1* (MTE, 2026), Quadro 2, "Lista referencial de perigos" (p. 45 e 46 impressas): ele tem outra lista, com "Exigência de múltiplas tarefas com alta demanda cognitiva", e também não traz "metas excessivas" nem "jornadas exaustivas" como item próprio. A origem dos códigos dos relatórios-exemplo não foi encontrada.
-- **Decisão do responsável (2026-11-29, repassada pelo Gestor):** vale a numeração do Guia MTE 2025, 13 fatores na ordem oficial (tabela acima). **Os relatórios-exemplo da Michele precisam ser renumerados:** metas excessivas, pressão por resultados e jornadas exaustivas → **RP10**; falta de reconhecimento e recompensa → **RP04**; injustiça organizacional → **RP07**. As instruções da IA já orientam a classificação assim.
+Fatores do guia sem código interno próprio:
+- **9 Baixa demanda no trabalho (subcarga):** nenhum código. Limitação aceita: a IA não aponta subcarga, e o relatório NR-1 deve mostrar o item como "sem indício registrado pela plataforma". Cobrir exige um RP16 numa nova revisão da tabela.
+- **8 Eventos violentos ou traumáticos:** parcial em RP01. O resto (acidente grave, morte, assalto) é sinal de risco (`evento_traumatico`), que retém o caso, e não fator mostrado à empresa.
+- **13 Trabalho remoto e isolado:** parcial em RP12.
+
+Instruções da IA (`rp-2026-11-29.2`): lista de 15 códigos; regra curta para separar fatores próximos (volume → RP02; metas e cobrança → RP03; horário e horas extras → RP04; tratamento desigual por característica pessoal → RP11; injustiça sem esse motivo → RP10); categoria de risco `evento_traumatico`.
 
 ## Risco imediato (decidido e implementado) e outros campos (proposta)
 
@@ -153,14 +153,16 @@ Sugestão de direção, para o jurídico: "Casos com sinal de risco ou dúvida f
 | Risco | Consequência | O que reduz |
 |---|---|---|
 | Dado sensível (saúde, art. 11 da LGPD) e nomes de terceiros enviados a operador nos EUA, sem DPA assinado, sem base legal definida e sem aviso publicado | Tratamento irregular; exposição a sanção e a incidente | `store: false`; nada de cadastro sai; logs sem texto. **Pendente:** base legal, DPA/termos da OpenAI, avaliação da retenção do lado da OpenAI e aviso publicado. Recomendo não ligar `on` com relatos reais antes disso |
-| Falso negativo de risco alto | Caso grave liberado à empresa sem a equipe ver | Três fontes de risco (modelo, RP08, sinais locais); "na dúvida, marque true" nas instruções; campo `immediate_risk` proposto |
+| Falso negativo de risco alto | Caso grave liberado à empresa sem a equipe ver | Fontes de risco independentes (modelo, categorias de risco inclusive `evento_traumatico`, sinais locais, risco imediato do trabalhador); "na dúvida, marque true" nas instruções. Desde 2026-11-29 nenhum código RP retém sozinho: assédio moral sem violência física nem assédio sexual pode sair automaticamente |
 | Classificação errada mostrada à empresa | Empresa age sobre indício errado | Linguagem de indício; a empresa não vê risco, motivo nem confiança |
 | Injeção de instrução no relato ou na resposta | Liberar o que deveria ficar | O texto vai cercado e declarado como dado; o banco revalida; sinais locais independem do modelo |
 | Descrição da IA distorce a resposta da empresa | Trabalhador lê algo que a empresa não disse | 3B da ADR-0013 continua: o trabalhador lê a descrição e, abaixo, a resposta original; `summary_source = 'ai'` para o Front marcar "descrição automática" |
 | Disponibilidade e custo da OpenAI | Fila parada ou gasto inesperado | Falha = caso na fila da equipe; limite de gasto no painel da OpenAI; chave `off` |
 | Viés e erro sem avaliação prévia | Qualidade desconhecida no piloto | Começar em `assist`; ADR-0025 D8 (avaliação com casos fictícios) não foi feita |
 
-## Custo estimado (prompts finais, `rp-2026-11-29.1`)
+## Custo estimado (prompts de `rp-2026-11-29.1`)
+
+Na `rp-2026-11-29.2` a instrução da classificação cresceu cerca de 450 caracteres (15 códigos, regra de desempate e uma categoria a mais): ~100 a 150 tokens a mais por classificação, menos de US$ 0,0003 por chamada. A tabela abaixo não foi refeita.
 
 - **Preço** (informado pelo Gestor como oficial; não conferido nesta sessão): US$ 2,00 por milhão de tokens de entrada, US$ 0,50 com cache e US$ 8,00 por milhão de saída.
 - **Contagem:** não havia tokenizador instalado (instalar exigia download). Medi em caracteres e converti com uma faixa de 3,0 a 4,5 caracteres por token, que é uma suposição. O número real fica gravado a cada chamada em `ai_decisions` (`input_tokens`, `cached_input_tokens`, `output_tokens`); depois das primeiras chamadas, a conta abaixo deve ser refeita com ele.
@@ -197,7 +199,7 @@ Sugestão de direção, para o jurídico: "Casos com sinal de risco ou dúvida f
   - `ops_ai_triage(p_complaint)` → histórico das classificações do caso, com `factors` (`code`, `name`, `reported_situation`, `to_verify`) e `high_risk_reason`;
   - `ops_ai_response_check(p_response)` → conferência da resposta, com `suggested_summary`, que a equipe pode reaproveitar ao liberar à mão.
 - **Desfechos (`outcome`):** `released`, `kept_high_risk`, `kept_low_confidence`, `kept_out_of_scope`, `kept_flagged`, `kept_assist`, `kept_switched_off`, `superseded`, `error`. Rótulos sugeridos: "Liberada pela IA", "Retida: possível risco alto", "Retida: baixa confiança", "Retida: fora do escopo", "Retida: ponto de atenção", "Sugestão (modo assistido)", "IA desligada", "Decidida pela equipe", "Falha da IA".
-- **Empresa:** `get_complaint_rp_factors(p_id)` → `code`, `name`, `reported_situation`, `to_verify`, `classified_at`. Só depois da liberação. Título sugerido: "Indícios a verificar (fatores de risco psicossociais, Guia MTE 2025)". Sem risco, prioridade ou confiança.
+- **Empresa:** `get_complaint_rp_factors(p_id)` → `code`, `name`, `reported_situation`, `to_verify`, `classified_at` e, a partir do lote 11, `mte_factors` (nomes dos fatores do Guia MTE 2025 ligados ao código, o equivalente antes do parcial). Só depois da liberação. Título sugerido: "Indícios a verificar (fatores de risco psicossociais)", com "Guia MTE 2025: ..." abaixo de cada fator. Sem risco, prioridade ou confiança.
 - **Trabalhador, risco imediato (formulário):**
   - uma pergunta só, obrigatória e sem resposta pré-marcada: "Existe risco imediato à sua segurança ou à de alguém?". Ela substitui a pergunta parecida que já existia na etapa 3 do assistente ("Por que você veio até aqui"), que não era gravada, e **fica na etapa 3**, para quem está em perigo ver os canais antes de escrever o relato (combinado com o Front em 2026-11-29);
   - opções: "Sim", "Não" e "Não tenho certeza". **"Não tenho certeza" é gravado como "sim"** (`true`) e também mostra os canais: na dúvida, o caso fica com a equipe. Texto final com o responsável;
@@ -212,12 +214,14 @@ Sugestão de direção, para o jurídico: "Casos com sinal de risco ou dúvida f
 ## Rollback
 
 - Rápido, sem deploy: chave em `off` (`02_chave_da_ia.sql` ou `ops_set_ai_automation`). Os casos pendentes voltam à fila normal da equipe.
-- Completo: `cron.unschedule('ai-triage')`, exportar a trilha e rodar `supabase/tests/rollback/20261129180000_rollback.sql`; revogar a chave na OpenAI.
+- Completo: `cron.unschedule('ai-triage')`, exportar a trilha e rodar `supabase/tests/rollback/20261129210000_rollback.sql` (se o lote 11 estiver aplicado) e depois `supabase/tests/rollback/20261129180000_rollback.sql`; revogar a chave na OpenAI.
+- Só a tabela RP (lote 11): `supabase/tests/rollback/20261129210000_rollback.sql`, com a chave em `off` e a `ai-triage` de volta em `rp-2026-11-29.1`. Recusa rodar se já houver classificação com os códigos novos.
 - O que não volta: o que já foi liberado à empresa ou ao trabalhador.
 
 ## Decisões do responsável (2026-11-29, repassadas pelo Gestor)
 
-- Numeração RP: a do Guia MTE 2025; os relatórios-exemplo da Michele são renumerados (RP10, RP04 e RP07).
+- Numeração RP: a do Guia MTE 2025; os relatórios-exemplo da Michele são renumerados (RP10, RP04 e RP07). **Substituída no mesmo dia** pela tabela interna de 15 códigos ligada ao guia (seção "Tabela de fatores RP"); os relatórios-exemplo não precisam mais de renumeração.
+- Trava de risco (2026-11-29, com a tabela nova): sai a regra pelo código RP08; entra a categoria `evento_traumatico` e a retenção por qualquer categoria apontada. RP01 sozinho não retém.
 - `immediate_risk`: sim, implementado como descrito acima.
 - Base legal e DPA com a OpenAI: **pendência do responsável e do jurídico.** Não bloqueia o código.
 - Ordem de publicação: os lotes 7 e 8 do Back sobem e são aplicados primeiro; este é o **lote 9**. O teste tx só é pedido ao responsável depois do aviso do Gestor.
@@ -228,4 +232,5 @@ Sugestão de direção, para o jurídico: "Casos com sinal de risco ou dúvida f
 2. Ameaça de demissão, sozinha, **não** está como risco alto (as instruções dizem isso). Confirmar ou mudar.
 3. Ligar em `assist` antes de `on`, e por quanto tempo; `min_confidence` (0,70).
 4. Base legal, DPA e retenção da OpenAI, e a publicação dos termos e do aviso, antes de relatos reais em `on`.
-5. Cobertura fora do expediente para casos com risco imediato (o alerta por e-mail está proposto ao Back; quem lê e em quanto tempo é SLA).
+5. Validar as ligações marcadas "julgamento nosso" (RP03, RP11, RP12, RP13) e conferir a definição do item 12 do guia para o RP15. Decidir se a subcarga ganha código (RP16).
+6. Cobertura fora do expediente para casos com risco imediato (o alerta por e-mail está proposto ao Back; quem lê e em quanto tempo é SLA).

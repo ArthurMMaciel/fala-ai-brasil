@@ -85,6 +85,12 @@ const BATCHES = [
     { file: '20261129200000_alerta_risco_imediato.sql', after: '20261129180000', guard: ADMIN_GUARD,
       warn: 'depois deste passo, publique a send-notifications v4; sem ela, os alertas ficam na fila e não saem.' },
   ] },
+  // Lote 11: tabela RP interna de 15 códigos ligada ao Guia MTE 2025 (ADR-0029, revisão aprovada em 2026-11-29).
+  // Sobe depois do lote 10. A própria migration recusa rodar se já houver classificação gravada.
+  { out: 'lote11', plan: [
+    { file: '20261129210000_tabela_rp_interna.sql', after: '20261129200000', guard: ADMIN_GUARD,
+      warn: 'antes de ligar a chave, a ai-triage publicada precisa estar nas instruções rp-2026-11-29.2 (15 códigos).' },
+  ] },
 ];
 
 function source(file) {

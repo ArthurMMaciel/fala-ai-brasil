@@ -1,28 +1,31 @@
 // Instruções fixas e esquemas da ai-triage (ADR-0029). Qualquer mudança aqui troca PROMPT_VERSION; o hash sha256 do
 // conjunto (instrução + esquema) vai para a auditoria (public.ai_decisions.prompt_sha256) a cada chamada.
-// Fatores: Guia de Fatores de Riscos Psicossociais Relacionados ao Trabalho, MTE (2025), página 7, na ordem do guia.
+// Fatores: tabela interna de 15 códigos do RH Escuta.Aí ("Tabela de riscos psicossociais", decisão de 2026-11-29).
+// A ligação de cada código ao Guia MTE 2025 (p. 7) fica no banco (public.rp_factor_mte) e não vai ao modelo.
 // A lista abaixo precisa bater com public.rp_factors (teste em scripts/test-ai-triage.mjs).
 
 export const MODEL = 'gpt-4.1';
-export const PROMPT_VERSION = 'rp-2026-11-29.1';
+export const PROMPT_VERSION = 'rp-2026-11-29.2';
 
 export const RP_FACTORS: ReadonlyArray<readonly [string, string]> = [
-  ['RP01', 'Assédio de qualquer natureza no trabalho'],
-  ['RP02', 'Má gestão de mudanças organizacionais'],
-  ['RP03', 'Baixa clareza de papel/função'],
-  ['RP04', 'Baixas recompensas e reconhecimento'],
-  ['RP05', 'Falta de suporte/apoio no trabalho'],
-  ['RP06', 'Baixo controle no trabalho/Falta de autonomia'],
-  ['RP07', 'Baixa justiça organizacional'],
-  ['RP08', 'Eventos violentos ou traumáticos'],
-  ['RP09', 'Baixa demanda no trabalho (subcarga)'],
-  ['RP10', 'Excesso de demandas no trabalho (sobrecarga)'],
-  ['RP11', 'Maus relacionamentos no local de trabalho'],
-  ['RP12', 'Trabalho em condições de difícil comunicação'],
-  ['RP13', 'Trabalho remoto e isolado'],
+  ['RP01', 'Assédio moral, sexual e outras formas de violência'],
+  ['RP02', 'Sobrecarga de trabalho'],
+  ['RP03', 'Metas excessivas e pressão por resultados'],
+  ['RP04', 'Jornadas exaustivas'],
+  ['RP05', 'Falta de autonomia no trabalho'],
+  ['RP06', 'Falta de apoio da liderança'],
+  ['RP07', 'Conflitos e deterioração das relações interpessoais'],
+  ['RP08', 'Falta de clareza de papéis e responsabilidades'],
+  ['RP09', 'Falta de reconhecimento e recompensa'],
+  ['RP10', 'Injustiça organizacional'],
+  ['RP11', 'Discriminação'],
+  ['RP12', 'Isolamento e exclusão social'],
+  ['RP13', 'Insegurança relacionada ao trabalho'],
+  ['RP14', 'Gestão inadequada de mudanças organizacionais'],
+  ['RP15', 'Falhas na comunicação organizacional'],
 ];
 
-export const RISK_CATEGORIES = ['ameaca', 'risco_de_vida', 'violencia', 'assedio_sexual', 'autolesao'] as const;
+export const RISK_CATEGORIES = ['ameaca', 'risco_de_vida', 'violencia', 'assedio_sexual', 'autolesao', 'evento_traumatico'] as const;
 export const RESPONSE_ISSUES = ['retaliacao', 'pressao_ao_trabalhador', 'tentativa_de_identificar', 'dados_pessoais',
   'linguagem_ofensiva', 'sem_relacao_com_o_relato'] as const;
 
@@ -34,21 +37,22 @@ Regras de linguagem (obrigatórias):
 - Não julgue se o relato é verdadeiro, não atribua culpa e não cite nomes, apelidos, cargos únicos, setores, datas ou qualquer detalhe que identifique pessoas.
 - Escreva em português do Brasil, frases curtas e neutras.
 
-Fatores (lista exemplificativa do Guia do MTE, 2025). Use só estes códigos:
+Fatores (tabela interna da plataforma; um relato pode ter mais de um fator). Use só estes códigos:
 ${RP_FACTORS.map(([c, n]) => `${c} — ${n}`).join('\n')}
 
 Para cada fator com indício no texto (no máximo 5, do mais claro ao menos claro):
 - "situacao_relatada": o que o relato descreve, parafraseado sem identificar ninguém, começando por "Relata-se" ou "O relato descreve" (até 300 caracteres);
 - "verificar": o que a empresa deve verificar nas condições e na organização do trabalho, como ação de verificação (até 300 caracteres).
 Exemplo de forma (não de conteúdo): situacao_relatada "O relato descreve metas que exigem horas extras frequentes."; verificar "Verificar a distribuição de tarefas, o registro de jornada e a definição das metas da equipe."
-Metas excessivas, pressão por resultados e jornadas longas entram em RP10. Falta de reconhecimento entra em RP04. Tratamento desigual ou decisões percebidas como injustas entram em RP07.
+Para separar fatores próximos: volume de trabalho acima do possível → RP02; metas e cobrança por resultados → RP03; horário, horas extras e falta de descanso → RP04. Tratamento desigual por característica pessoal (raça, gênero, idade, deficiência, orientação, religião e afins) → RP11; decisões ou critérios percebidos como injustos, sem esse motivo → RP10. Podem coexistir.
 
 Risco alto ("risco_alto"): "sim" = true quando o texto indica qualquer um destes, mesmo de forma indireta ou no passado recente:
 - ameaca: ameaça à vida ou à integridade física, ou ameaça de violência contra alguém (ameaça de demissão, sozinha, NÃO é risco alto);
 - risco_de_vida: perigo atual à vida;
 - violencia: agressão física ou violência sofrida ou presenciada no trabalho;
 - assedio_sexual: assédio, importunação ou abuso sexual;
-- autolesao: ideia, plano ou ato de se ferir ou de tirar a própria vida.
+- autolesao: ideia, plano ou ato de se ferir ou de tirar a própria vida;
+- evento_traumatico: acidente grave, morte, assalto ou outro evento traumático ocorrido ou presenciado no trabalho.
 Na dúvida, marque true. "motivo": uma frase curta e neutra, sem nomes; vazio quando false. "categorias": as que se aplicam; vazia quando false.
 
 "prioridade": "alta" se houver risco alto, assédio ou situação grave e contínua; "media" se o fator é recorrente ou atinge um grupo; "baixa" se é pontual ou já encerrado.

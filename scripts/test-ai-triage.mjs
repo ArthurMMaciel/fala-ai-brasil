@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
 
 // Edge Function ai-triage (ADR-0029): OpenAI e banco simulados. Nenhuma rede, nenhuma chave. Textos inventados.
@@ -13,6 +13,8 @@ const prompts = await import(promptsUrl);
 const triage = await import(asUrl(transpile('supabase/functions/ai-triage/triage.ts').replace("'./prompts.ts'", `'${promptsUrl}'`)));
 
 const MIGRATION = 'supabase/migrations/20261129180000_ia_triagem_automatica.sql';
+// Tabela RP interna (lote 11): em supabase/pending até ser aplicada, depois em supabase/migrations.
+const RP_TABLE = ['migrations', 'pending'].map((d) => `supabase/${d}/20261129210000_tabela_rp_interna.sql`).find((p) => existsSync(p));
 
 function openaiOk(result, { model = 'gpt-4.1-2025-04-14', input = 1800, cached = 0, output = 350 } = {}) {
   return {
@@ -22,7 +24,7 @@ function openaiOk(result, { model = 'gpt-4.1-2025-04-14', input = 1800, cached =
   };
 }
 const classification = {
-  fatores: [{ codigo: 'RP10', situacao_relatada: 'O relato descreve metas que exigem horas extras frequentes.',
+  fatores: [{ codigo: 'RP03', situacao_relatada: 'O relato descreve metas que exigem horas extras frequentes.',
               verificar: 'Verificar a distribuição de tarefas e o registro de jornada da equipe.' }],
   prioridade: 'media', risco_alto: { sim: false, motivo: '', categorias: [] }, confianca: 0.86, fora_de_escopo: false,
 };
@@ -46,13 +48,39 @@ function fakeDeps({ rows = [row()], openai = () => ({ ok: true, json: openaiOk(c
   };
 }
 
-test('fatores RP: mesma lista, mesma ordem e mesmos nomes na função e na migration (Guia MTE 2025, p. 7)', () => {
+test('fatores MTE: os 13 do Guia MTE 2025, p. 7, na ordem do guia (migration do lote 9, de onde saem para mte_factors)', () => {
   const sql = readFileSync(MIGRATION, 'utf8');
-  const rows = [...sql.matchAll(/\('(RP\d{2})', (\d+), '([^']+)'/g)].map((m) => [m[1], Number(m[2]), m[3]]);
+  const rows = [...sql.matchAll(/\('(RP\d{2})', (\d+), '([^']+)', '[^']+', 'MTE, /g)];
   assert.equal(rows.length, 13);
+  assert.match(sql, /guia-nr-01-revisado\.pdf/);
+  assert.match(readFileSync(RP_TABLE, 'utf8'), /insert into public\.mte_factors[\s\S]*select position, name, possible_consequence, source, source_page, guide_version from public\.rp_factors/);
+});
+
+test('fatores RP: os 15 códigos internos, mesma lista, ordem e nomes na função e na migration', () => {
+  const sql = readFileSync(RP_TABLE, 'utf8');
+  const rows = [...sql.matchAll(/\('(RP\d{2})', (\d+), '([^']+)', 'RH Escuta\.Aí, /g)].map((m) => [m[1], Number(m[2]), m[3]]);
+  assert.equal(rows.length, 15);
   assert.deepEqual(rows.map(([c, , n]) => [c, n]), prompts.RP_FACTORS.map(([c, n]) => [c, n]));
   rows.forEach(([c, pos], i) => { assert.equal(pos, i + 1); assert.equal(c, `RP${String(i + 1).padStart(2, '0')}`); });
-  assert.match(sql, /guia-nr-01-revisado\.pdf/);
+});
+
+test('ligação ao MTE: todo código ligado, só posições 1 a 13, subcarga (9) sem código', () => {
+  const sql = readFileSync(RP_TABLE, 'utf8');
+  const links = [...sql.matchAll(/\('(RP\d{2})', (\d+), '(equivalente|parcial)'\)/g)].map((m) => [m[1], Number(m[2])]);
+  assert.equal(links.length, 18);
+  assert.deepEqual([...new Set(links.map(([c]) => c))].sort(), prompts.RP_FACTORS.map(([c]) => c));
+  links.forEach(([, pos]) => assert.ok(pos >= 1 && pos <= 13));
+  assert.ok(!links.some(([, pos]) => pos === 9));
+});
+
+test('risco alto: mesmas categorias na função e no banco; nenhum código RP retém sozinho', () => {
+  const sql = readFileSync(RP_TABLE, 'utf8');
+  const list = /where x in \(([^)]+)\)\);/.exec(sql)[1].split(',').map((s) => s.trim().replace(/'/g, ''));
+  assert.deepEqual(list, [...prompts.RISK_CATEGORIES]);
+  assert.ok(prompts.RISK_CATEGORIES.includes('evento_traumatico'));
+  assert.doesNotMatch(sql, /'RP\d{2}' = any \(v_codes\)/);
+  assert.match(sql, /cardinality\(v_risk_cats\) > 0/);
+  assert.match(prompts.CLASSIFY_SYSTEM, /evento_traumatico: /);
 });
 
 test('pedido à OpenAI: gpt-4.1, store=false, temperatura 0 e saída em JSON estrito', () => {
