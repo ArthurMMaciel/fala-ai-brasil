@@ -31,6 +31,7 @@ drop function private.ai_enqueue_complaint();
 drop function private.ai_enqueue_response();
 
 drop function public.set_complaint_immediate_risk(uuid, boolean);
+drop function public.ai_automation_mode();
 drop function public.get_complaint_rp_factors(uuid);
 drop function public.ops_ai_automation_log();
 drop function public.ops_ai_response_check(uuid);

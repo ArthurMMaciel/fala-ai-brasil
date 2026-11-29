@@ -513,6 +513,15 @@ revoke all on function public.ai_claim(integer), public.ai_apply_complaint(uuid,
 grant execute on function public.ai_claim(integer), public.ai_apply_complaint(uuid, jsonb, jsonb),
   public.ai_apply_response(uuid, jsonb, jsonb), public.ai_fail(uuid, text, jsonb) to service_role;
 
+-- 7b) Modo público da chave, para os textos do site acompanharem a automação (decisão do responsável, 2026-11-29).
+-- Devolve só 'off', 'assist' ou 'on': sem limite de confiança, sem quem mudou, sem data. Mesmo padrão de pilot_state().
+create function public.ai_automation_mode()
+returns text language sql stable security definer set search_path = '' as $$
+  select automation from private.ai_settings where id;
+$$;
+revoke execute on function public.ai_automation_mode() from public;
+grant execute on function public.ai_automation_mode() to anon, authenticated;
+
 -- 8) Equipe: chave, fila do que a IA reteve e trilha.
 create function public.ops_ai_settings()
 returns table (automation text, min_confidence numeric, updated_at timestamptz)

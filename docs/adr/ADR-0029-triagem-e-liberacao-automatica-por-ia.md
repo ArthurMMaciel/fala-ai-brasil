@@ -141,6 +141,7 @@ Textos das telas que deixam de ser verdade com a chave em `on` (achado do Front 
 - `src/portals/complaint-wizard.tsx:190` e `src/app/main.js:169` e `:267` (legado), aviso da etapa 3, frase auditada pelo jurídico (B1): "Nenhum contato com a empresa é feito de forma automática.". Com `on`, a manifestação pode ser liberada à empresa sem operador. O Front não mexeu, por ser texto auditado;
 - `src/portals/complaint-wizard.tsx:179` (aviso depois do envio) e `:239` (etapa final): "A equipe confere e libera para a empresa.";
 - `src/landing-site/pages/inicio.tsx:18` e `:86`: "equipe confere antes de liberar" e "equipe confere e libera".
+**Decisão do responsável (2026-11-29):** os textos acompanham a chave. Em `on`, aparecem os textos novos; em `off` e `assist`, ficam os de hoje. O site lê o modo por `ai_automation_mode()`, pública (anon e authenticated), que devolve só `'off'`, `'assist'` ou `'on'`. Se ela falhar ou não existir, o Front usa os textos de hoje. Os textos novos continuam dependendo de aprovação.
 Sugestão de direção, para o jurídico: "Casos com sinal de risco ou dúvida ficam com a equipe antes de qualquer envio à empresa; os demais podem ser liberados após triagem automática." Em `off` e `assist`, os textos atuais continuam verdadeiros.
 
 ## Riscos aceitos (pelo responsável, ao decidir a automação)

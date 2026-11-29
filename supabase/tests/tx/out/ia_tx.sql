@@ -13,7 +13,7 @@ begin
     -- cronômetro começa no DO, que é a instrução de topo; um SET aqui dentro não o rearma.)
     execute 'set local lock_timeout = ''3s''';
 
-    -- 20261129180000_ia_triagem_automatica.sql (65 instruções)
+    -- 20261129180000_ia_triagem_automatica.sql (68 instruções)
     if exists (select 1 from supabase_migrations.schema_migrations where version = '20261129180000') then
       res := res || jsonb_build_object('20261129180000', 'já aplicada em produção; pulada');
     else
@@ -511,6 +511,14 @@ $$$s0$;
   public.ai_apply_response(uuid, jsonb, jsonb), public.ai_fail(uuid, text, jsonb) from public, anon, authenticated$s0$;
       execute $s0$grant execute on function public.ai_claim(integer), public.ai_apply_complaint(uuid, jsonb, jsonb),
   public.ai_apply_response(uuid, jsonb, jsonb), public.ai_fail(uuid, text, jsonb) to service_role$s0$;
+      execute $s0$-- 7b) Modo público da chave, para os textos do site acompanharem a automação (decisão do responsável, 2026-11-29).
+-- Devolve só 'off', 'assist' ou 'on': sem limite de confiança, sem quem mudou, sem data. Mesmo padrão de pilot_state().
+create function public.ai_automation_mode()
+returns text language sql stable security definer set search_path = '' as $$
+  select automation from private.ai_settings where id;
+$$$s0$;
+      execute $s0$revoke execute on function public.ai_automation_mode() from public$s0$;
+      execute $s0$grant execute on function public.ai_automation_mode() to anon, authenticated$s0$;
       execute $s0$-- 8) Equipe: chave, fila do que a IA reteve e trilha.
 create function public.ops_ai_settings()
 returns table (automation text, min_confidence numeric, updated_at timestamptz)
@@ -682,6 +690,10 @@ $$$s0$;
       falhas := falhas || jsonb_build_object('fatores RP fora da ordem do guia', true);
     end if;
     if (select automation from private.ai_settings) <> 'off' then falhas := falhas || jsonb_build_object('chave não nasce off', true); end if;
+    -- Modo público (landing, sem login): só o texto do modo.
+    execute 'set local role anon';
+    if public.ai_automation_mode() is distinct from 'off' then falhas := falhas || jsonb_build_object('modo público anon (esperado off)', public.ai_automation_mode()); end if;
+    execute 'reset role';
     execute 'set local role authenticated';
     perform set_config('request.jwt.claims', json_build_object('sub', u_w, 'role', 'authenticated')::text, true);
     cp_k := public.create_complaint(base || jsonb_build_object('company_id', v_co), true);
@@ -698,6 +710,7 @@ $$$s0$;
     perform set_config('request.jwt.claims', json_build_object('sub', u_op, 'role', 'authenticated')::text, true);
     perform public.ops_verify_representative(v_co, u_c, 'verified', 'callback', 'Tx ligação ao telefone do site', null);
     perform public.ops_set_ai_automation('on', 'Tx ligar a triagem automática no teste.');
+    if public.ai_automation_mode() is distinct from 'on' then falhas := falhas || jsonb_build_object('modo público depois de ligar', public.ai_automation_mode()); end if;
     perform set_config('request.jwt.claims', json_build_object('sub', u_w, 'role', 'authenticated')::text, true);
     cp_a := public.create_complaint(base || jsonb_build_object('company_id', v_co), true);
     cp_b := public.create_complaint(base || jsonb_build_object('company_id', v_co), true);
@@ -931,6 +944,7 @@ $$$s0$;
     
     -- 8) Modo assistido: classifica, não libera. Desligado: nada novo e o pendente é descartado.
     perform public.ops_set_ai_automation('assist', 'Tx modo assistido no teste.');
+    if public.ai_automation_mode() is distinct from 'assist' then falhas := falhas || jsonb_build_object('modo público em assist', public.ai_automation_mode()); end if;
     perform set_config('request.jwt.claims', json_build_object('sub', u_w, 'role', 'authenticated')::text, true);
     cp_j := public.create_complaint(base || jsonb_build_object('company_id', v_co), true);
     perform public.set_complaint_immediate_risk(cp_j, false);

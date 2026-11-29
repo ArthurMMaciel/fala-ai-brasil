@@ -19,7 +19,7 @@ begin
   end if;
 end $trava$;
 
--- ======== início da migration 20261129180000_ia_triagem_automatica.sql (65 instruções) ========
+-- ======== início da migration 20261129180000_ia_triagem_automatica.sql (68 instruções) ========
 -- ADR-0029: triagem por IA (OpenAI GPT-4.1) com liberação automática da manifestação e da resposta da empresa.
 -- Decisão do responsável em 2026-11-29. NÃO aplicada. Nasce DESLIGADA (ai_settings.automation = 'off'): aplicar esta
 -- migration não muda nada para trabalhador, empresa ou equipe até alguém ligar a chave.
@@ -534,6 +534,15 @@ revoke all on function public.ai_claim(integer), public.ai_apply_complaint(uuid,
   public.ai_apply_response(uuid, jsonb, jsonb), public.ai_fail(uuid, text, jsonb) from public, anon, authenticated;
 grant execute on function public.ai_claim(integer), public.ai_apply_complaint(uuid, jsonb, jsonb),
   public.ai_apply_response(uuid, jsonb, jsonb), public.ai_fail(uuid, text, jsonb) to service_role;
+
+-- 7b) Modo público da chave, para os textos do site acompanharem a automação (decisão do responsável, 2026-11-29).
+-- Devolve só 'off', 'assist' ou 'on': sem limite de confiança, sem quem mudou, sem data. Mesmo padrão de pilot_state().
+create function public.ai_automation_mode()
+returns text language sql stable security definer set search_path = '' as $$
+  select automation from private.ai_settings where id;
+$$;
+revoke execute on function public.ai_automation_mode() from public;
+grant execute on function public.ai_automation_mode() to anon, authenticated;
 
 -- 8) Equipe: chave, fila do que a IA reteve e trilha.
 create function public.ops_ai_settings()
@@ -1178,6 +1187,14 @@ $s0$revoke all on function public.ai_claim(integer), public.ai_apply_complaint(u
   public.ai_apply_response(uuid, jsonb, jsonb), public.ai_fail(uuid, text, jsonb) from public, anon, authenticated$s0$,
 $s0$grant execute on function public.ai_claim(integer), public.ai_apply_complaint(uuid, jsonb, jsonb),
   public.ai_apply_response(uuid, jsonb, jsonb), public.ai_fail(uuid, text, jsonb) to service_role$s0$,
+$s0$-- 7b) Modo público da chave, para os textos do site acompanharem a automação (decisão do responsável, 2026-11-29).
+-- Devolve só 'off', 'assist' ou 'on': sem limite de confiança, sem quem mudou, sem data. Mesmo padrão de pilot_state().
+create function public.ai_automation_mode()
+returns text language sql stable security definer set search_path = '' as $$
+  select automation from private.ai_settings where id;
+$$$s0$,
+$s0$revoke execute on function public.ai_automation_mode() from public$s0$,
+$s0$grant execute on function public.ai_automation_mode() to anon, authenticated$s0$,
 $s0$-- 8) Equipe: chave, fila do que a IA reteve e trilha.
 create function public.ops_ai_settings()
 returns table (automation text, min_confidence numeric, updated_at timestamptz)

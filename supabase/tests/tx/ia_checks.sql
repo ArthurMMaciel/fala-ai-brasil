@@ -28,6 +28,10 @@ if (select count(*) from public.rp_factors) <> 13 or (select string_agg(code, ',
   falhas := falhas || jsonb_build_object('fatores RP fora da ordem do guia', true);
 end if;
 if (select automation from private.ai_settings) <> 'off' then falhas := falhas || jsonb_build_object('chave não nasce off', true); end if;
+-- Modo público (landing, sem login): só o texto do modo.
+execute 'set local role anon';
+if public.ai_automation_mode() is distinct from 'off' then falhas := falhas || jsonb_build_object('modo público anon (esperado off)', public.ai_automation_mode()); end if;
+execute 'reset role';
 execute 'set local role authenticated';
 perform set_config('request.jwt.claims', json_build_object('sub', u_w, 'role', 'authenticated')::text, true);
 cp_k := public.create_complaint(base || jsonb_build_object('company_id', v_co), true);
@@ -44,6 +48,7 @@ exception when insufficient_privilege then null; end;
 perform set_config('request.jwt.claims', json_build_object('sub', u_op, 'role', 'authenticated')::text, true);
 perform public.ops_verify_representative(v_co, u_c, 'verified', 'callback', 'Tx ligação ao telefone do site', null);
 perform public.ops_set_ai_automation('on', 'Tx ligar a triagem automática no teste.');
+if public.ai_automation_mode() is distinct from 'on' then falhas := falhas || jsonb_build_object('modo público depois de ligar', public.ai_automation_mode()); end if;
 perform set_config('request.jwt.claims', json_build_object('sub', u_w, 'role', 'authenticated')::text, true);
 cp_a := public.create_complaint(base || jsonb_build_object('company_id', v_co), true);
 cp_b := public.create_complaint(base || jsonb_build_object('company_id', v_co), true);
@@ -277,6 +282,7 @@ end if;
 
 -- 8) Modo assistido: classifica, não libera. Desligado: nada novo e o pendente é descartado.
 perform public.ops_set_ai_automation('assist', 'Tx modo assistido no teste.');
+if public.ai_automation_mode() is distinct from 'assist' then falhas := falhas || jsonb_build_object('modo público em assist', public.ai_automation_mode()); end if;
 perform set_config('request.jwt.claims', json_build_object('sub', u_w, 'role', 'authenticated')::text, true);
 cp_j := public.create_complaint(base || jsonb_build_object('company_id', v_co), true);
 perform public.set_complaint_immediate_risk(cp_j, false);

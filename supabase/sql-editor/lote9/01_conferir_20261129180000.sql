@@ -21,7 +21,9 @@ with c(n, verificacao, ok) as (values
   (11, 'risco imediato: coluna vazia nos casos existentes e função do trabalhador',
       not exists (select 1 from public.complaints where immediate_risk is not null)
       and has_function_privilege('authenticated', 'public.set_complaint_immediate_risk(uuid,boolean)', 'execute')
-      and not has_function_privilege('anon', 'public.set_complaint_immediate_risk(uuid,boolean)', 'execute'))
+      and not has_function_privilege('anon', 'public.set_complaint_immediate_risk(uuid,boolean)', 'execute')),
+  (12, 'modo público da chave devolve off', public.ai_automation_mode() = 'off'
+      and has_function_privilege('anon', 'public.ai_automation_mode()', 'execute'))
 )
 select n, verificacao, coalesce(ok, false) as ok from c
 union all select 99, 'RESULTADO GERAL', bool_and(coalesce(ok, false)) from c
