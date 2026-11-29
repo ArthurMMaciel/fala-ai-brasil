@@ -52,10 +52,10 @@ test('textos do aviso: em revisão jurídica, com a frase da ADR-0023 e sem link
   assert.equal(notice.noticeTexts.consent, 'Concordo que a equipe da RH Escuta.Aí use este contato como segundo canal com a empresa nesta manifestação. A empresa não vê este contato.');
   assert.equal(notice.registeredContactTexts.consent, notice.noticeTexts.consent, 'consentimento único para qualquer empresa');
   assert.doesNotMatch(notice.noticeTexts.emailBody, /https?:\/\/|www\.|\.com\b|\.br\b|<a\b/i);
-  // Endereço do site como texto, vindo de um lugar único (decisão do responsável em 2026-11-19).
-  assert.equal(notice.platformAddress, 'fala-ai-brasil.vercel.app');
-  assert.ok(notice.noticeTexts.emailBody.includes(`digite no navegador o endereço ${notice.platformAddress}`));
-  assert.equal(readFileSync('src/domain/company-notice.ts', 'utf8').split('fala-ai-brasil.vercel.app').length - 1, 1, 'endereço escrito uma vez só');
+  // Sem endereço no aviso, só o nome (decisão do responsável em 2026-11-29): nada que o e-mail transforme em link.
+  assert.equal(notice.platformAddress, undefined);
+  assert.ok(notice.noticeTexts.emailBody.includes('Para saber mais, acesse o site oficial da RH Escuta.Aí e cadastre a empresa com o CNPJ.'));
+  assert.doesNotMatch(readFileSync('src/domain/company-notice.ts', 'utf8'), /vercel\.app|rhescutaai/);
   assert.match(readFileSync('src/app/main.js', 'utf8'), /Se a empresa já usa a plataforma, sua conta entra como integrante e a equipe confirma o vínculo\./);
   const wizard = readFileSync('src/portals/complaint-wizard.tsx', 'utf8');
   assert.match(wizard, /noticeTextsInReview && <p className="legal-review-banner">Texto em revisão jurídica\.<\/p>/);
