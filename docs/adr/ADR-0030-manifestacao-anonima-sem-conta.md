@@ -1,6 +1,6 @@
 # ADR-0030: manifestação anônima, sem conta, acompanhada por protocolo e chave
 
-- **Status:** aceita em 2026-11-29. O responsável aprovou as 6 decisões abaixo por escrito, na sessão do Back. Implementação em andamento.
+- **Status:** aceita em 2026-11-29. O responsável aprovou as 6 decisões abaixo por escrito, na sessão do Back. Banco aplicado em produção em 2026-11-29 (lote 12, 20261129220000). Ainda faltam o secret `ANON_IP_SECRET`, o deploy da Edge Function `anon-complaint`, as telas do front e o texto jurídico. A opção anônima continua desligada no site.
 - **Contexto de decisão:**
   - A revisão da Michele, aceita pelo responsável em 2026-11-29, define duas modalidades no site: sigilosa e anônima. O texto da anônima já existe em `src/domain/report-modes.ts`, atrás de `anonymousReportEnabled = false`.
   - Em 2026-11-29 o responsável pediu o desenho para validar antes de implementar.

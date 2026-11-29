@@ -95,7 +95,8 @@ const BATCHES = [
   ] },
   // Lote 12: manifestação anônima sem conta, por protocolo e chave (ADR-0030, 6 decisões aprovadas em 2026-11-29;
   // trava da IA revisada e aprovada pela sessão da IA). Sobe depois do lote 11: a trava exige a 20261129210000.
-  { out: 'lote12', plan: [
+  // Aplicado em 2026-11-29 (conferência ok; hash das instruções conferido pelo Back).
+  { out: 'lote12', applied: true, plan: [
     { file: '20261129220000_manifestacao_anonima.sql', after: '20261129210000', guard: ADMIN_GUARD,
       warn: 'nada muda no site até a Edge Function anon-complaint ser publicada e o front ligar anonymousReportEnabled.' },
   ] },
