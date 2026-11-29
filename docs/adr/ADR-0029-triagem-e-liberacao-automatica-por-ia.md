@@ -96,7 +96,12 @@ Como ficou no banco (mesma migration, sem mudar `create_complaint`, que é do fl
 - a resposta da empresa num caso com "sim" nunca sai sozinha;
 - se a resposta mudar de "não" para "sim" durante a classificação, o banco confere de novo ao aplicar e segura.
 
-**Lacuna conhecida:** não há alerta ativo à equipe (e-mail ou push) quando o trabalhador marca "sim". A equipe vê o caso no topo da fila da Operação. Se o responsável quiser alerta, é tarefa à parte (fila de avisos, ADR-0020).
+**Alerta à equipe (pedido do Gestor em 2026-11-29; proposto ao Back, ainda não implementado):** e-mail interno a cada pessoa de `private.platform_admins` quando o trabalhador marca "sim", só com o protocolo e "risco imediato marcado", sem texto do relato, empresa ou identidade. Depende da fila de avisos e da `send-notifications` (ADR-0020), que são do Back, por isso fica fora do lote 9, que não muda. Desenho proposto, num lote do Back depois do 9:
+- tipo `team_alert` na fila, motivo `immediate_risk`, com `complaint_id`;
+- gatilho `AFTER UPDATE OF immediate_risk` em `complaints`;
+- `notification_claim` com `p_include_team_alerts` (padrão false) e a coluna `protocol`;
+- `send-notifications` v4 com o texto fixo.
+Chega em até ~5 minutos (Cron atual). Até lá, a equipe só vê o caso no topo da fila da Operação. Ressalva: e-mail à noite também pode não ser lido. Cobertura fora do expediente é decisão do responsável (SLA).
 
 Continuam como **proposta** (nada mexido): gravar as respostas que o assistente já pergunta na etapa "Seu contexto" e hoje não grava (PROJECT_MEMORY de 2026-10-30):
 
@@ -211,4 +216,4 @@ Em `src/content/legal/termos-de-uso.md`:
 2. Ameaça de demissão, sozinha, **não** está como risco alto (as instruções dizem isso). Confirmar ou mudar.
 3. Ligar em `assist` antes de `on`, e por quanto tempo; `min_confidence` (0,70).
 4. Base legal, DPA e retenção da OpenAI, e a publicação dos termos e do aviso, antes de relatos reais em `on`.
-5. Alerta ativo à equipe quando o trabalhador marca risco imediato (hoje só a fila).
+5. Cobertura fora do expediente para casos com risco imediato (o alerta por e-mail está proposto ao Back; quem lê e em quanto tempo é SLA).
