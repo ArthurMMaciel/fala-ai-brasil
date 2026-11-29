@@ -1,6 +1,6 @@
 # TASK-0046 — Triagem por IA (fatores RP) e liberação automática
 
-- Status: em-andamento (código pronto no branch `claude/ia-automacao-baaac5`; nada aplicado em produção)
+- Status: em-andamento (lote 9 aplicado em produção em 2026-11-29, conferência 12/12 true, chave em `off`; faltam secrets, deploy, agendamento e ligar a chave)
 - Área: Back (banco e Edge Function), Front (telas depois), jurídico (aviso e termos)
 - Prioridade: P0 (apresentação de 2026-12-01)
 - Estimativa: código 1 dia; produção depende do responsável (SQL, secret, deploy, cron)
@@ -43,7 +43,7 @@ O responsável decidiu, em 2026-11-29, que a manifestação classificada vai soz
 
 0. Ordem: lotes 7 e 8 do Back aplicados antes do lote 9.
 1. ~~Teste tx em produção~~: **feito em 2026-11-29**, com liberação escrita do responsável nesta sessão. Resultado `aprovado: true`, `falhas: []`, 13 casos de teste; contagens de 14 tabelas iguais antes e depois, 20261129180000 não registrada, nenhuma tabela ou coluna nova. Refeito na versão final (com `ai_automation_mode()`), depois dos lotes 7 e 8 aplicados, com nova liberação: aprovado, contagens iguais. Refazer se a migration mudar.
-2. Lote 9 no SQL Editor (aplicar e conferir).
+2. ~~Lote 9 no SQL Editor~~: aplicado e conferido em 2026-11-29 (12/12 true).
 3. Secrets `OPENAI_API_KEY` e `AI_CRON_SECRET`, e Vault `ai_cron_secret`.
 4. Deploy da `ai-triage` e agendamento (LEIA-ME do lote 9).
 5. Ligar `assist` e depois `on`.

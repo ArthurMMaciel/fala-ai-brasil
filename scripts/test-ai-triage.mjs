@@ -12,7 +12,7 @@ const promptsUrl = asUrl(transpile('supabase/functions/ai-triage/prompts.ts'));
 const prompts = await import(promptsUrl);
 const triage = await import(asUrl(transpile('supabase/functions/ai-triage/triage.ts').replace("'./prompts.ts'", `'${promptsUrl}'`)));
 
-const MIGRATION = 'supabase/pending/20261129180000_ia_triagem_automatica.sql';
+const MIGRATION = 'supabase/migrations/20261129180000_ia_triagem_automatica.sql';
 
 function openaiOk(result, { model = 'gpt-4.1-2025-04-14', input = 1800, cached = 0, output = 350 } = {}) {
   return {

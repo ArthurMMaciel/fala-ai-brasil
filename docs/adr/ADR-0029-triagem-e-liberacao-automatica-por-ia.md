@@ -1,6 +1,6 @@
 # ADR-0029 — Triagem por IA (fatores RP) e liberação automática da manifestação e da resposta
 
-- **Estado:** Aceita pelo responsável em 2026-11-29 ("automação sem operador"), por repasse do Gestor. Numeração RP e risco imediato decididos pelo responsável no mesmo dia (seção "Decisões do responsável"). Implementada no branch `claude/ia-automacao-baaac5`, migration `20261129180000`, lote 9 do SQL Editor. **Nada aplicado em produção.** Migration, teste em produção, secret, deploy e agendamento dependem de liberação escrita do responsável na sessão que executa.
+- **Estado:** Aceita pelo responsável em 2026-11-29 ("automação sem operador"), por repasse do Gestor. Numeração RP e risco imediato decididos pelo responsável no mesmo dia (seção "Decisões do responsável"). Migration `20261129180000` (lote 9 do SQL Editor) **aplicada em produção pelo responsável em 2026-11-29**, conferência 12/12 `ok = true`, **chave em `off`**. Secrets, deploy da `ai-triage`, agendamento e ligar a chave são do responsável (LEIA-ME do lote 9); `on` com relatos reais depende de base legal, DPA e textos aprovados.
 - **Data:** 2026-11-29
 - **Tarefa:** [TASK-0046](../tasks/TASK-0046-triagem-automatica-por-ia.md)
 - **Muda:** ADR-0010, ADR-0013, ADR-0025, ADR-0027 e a regra do `AGENTS.md` (ver "O que muda nas outras decisões").
