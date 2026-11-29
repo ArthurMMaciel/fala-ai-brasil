@@ -35,18 +35,20 @@ export function SiteHeader({ page }: { page: SitePage }) {
   );
 }
 
+const footerText = `A NR-1 estabelece a obrigatoriedade da identificação, avaliação e gestão dos fatores de riscos psicossociais relacionados ao trabalho, ampliando a responsabilidade das organizações. O ${brandName} apresenta um ecossistema de escuta pública e gratuita para trabalhadores e empresas, apoiando o atendimento às exigências normativas da Portaria MTE 1.419/2024, contribuindo para a construção de ambientes de trabalho mais saudáveis, seguros e sustentáveis.`;
+
 export function SiteFooter({ page }: { page: SitePage }) {
   return (
     <footer>
       <div className="wrap">
         <div className="f-top">
-          <div><a className="logo" href="/"><FooterLogo /></a><p>A escuta precisa ter continuidade. Plataforma em desenvolvimento pra escuta psicossocial no trabalho.</p></div>
+          <div><a className="logo" href="/"><FooterLogo /></a><p>{footerText}</p></div>
           <div><h4>Plataforma</h4><ul><li><a href="/">Início</a></li><li><a href="/#cadastrar">Relatar uma situação</a></li><li><a href="/#entrar">Acompanhamento</a></li></ul></div>
-          <div><h4>Pra quem</h4><ul>{siteMenu.map(item => <li key={item.id}><a href={sitePages[item.id].path ?? '/'}>{item.label}</a></li>)}</ul></div>
+          <div><h4>Para quem</h4><ul>{siteMenu.map(item => <li key={item.id}><a href={sitePages[item.id].path ?? '/'}>{item.label}</a></li>)}</ul></div>
           <div><h4>Conta</h4><ul><li><a href={page.entrar}>Entrar</a></li><li><a href={page.cadastrar}>Cadastrar</a></li>{page.contato ? <li><a href={page.contato}>Fale com a gente</a></li> : null}</ul></div>
         </div>
         <div className="sos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /><path d="M12 9v4M12 17h.01" /></svg>Não é um serviço de urgência. Em risco imediato, procure os serviços públicos de emergência.</div>
-        <div className="f-bot"><span>© 2026 {brandName}</span><span>Protótipo · Dados fictícios · Evite inserir dados pessoais reais.</span></div>
+        <div className="f-bot"><span>© 2026 {brandName}</span><span>Solução em fase de validação de mercado</span></div>
       </div>
     </footer>
   );
@@ -125,7 +127,15 @@ export function Per() {
 // Formulário de contato: grava pela RPC submit_contact_solicitation, como o formulário do app.
 // Perfis de público oculto ficam fora (contactProfiles).
 
-export function ContactForm({ pagina, perfil, organizacao = false }: { pagina: string; perfil: string; organizacao?: boolean }) {
+export interface ContactCopy { eyebrow: string; title: string; text: string; nome: string; email: string; organizacao: string; nota: string; botao: string }
+const defaultCopy: ContactCopy = {
+  eyebrow: 'Saiba mais', title: 'Vamos conversar?', text: `Preencha seus dados e nossa equipe entrará em contato para apresentar o ${brandName}.`,
+  nome: 'Nome', email: 'E-mail', organizacao: 'Organização (opcional)',
+  nota: 'Usaremos estes dados somente para responder ao seu pedido. Não escreva relatos nem informações sensíveis aqui.', botao: 'Solicitar contato',
+};
+
+export function ContactForm({ pagina, perfil, organizacao = false, copy }: { pagina: string; perfil: string; organizacao?: boolean; copy?: Partial<ContactCopy> }) {
+  const c = { ...defaultCopy, ...copy };
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
@@ -153,19 +163,19 @@ export function ContactForm({ pagina, perfil, organizacao = false }: { pagina: s
     <form className="form" data-pagina={pagina} noValidate onSubmit={submit} onInput={() => { if (error) setError(''); }}>
       {organizacao ? null : <input type="hidden" name="organizacao" defaultValue="" />}
       <p className="hp" aria-hidden="true"><label>Não preencha: <input name="bot-field" tabIndex={-1} autoComplete="off" /></label></p>
-      <span className="eyebrow">Saiba mais</span>
-      <h2>Vamos conversar?</h2>
-      <p style={{ color: 'var(--cinza)' }}>Deixe seus dados e nossa equipe retorna pra apresentar a {brandName} pro seu perfil.</p>
+      <span className="eyebrow">{c.eyebrow}</span>
+      <h2>{c.title}</h2>
+      <p style={{ color: 'var(--cinza)' }}>{c.text}</p>
       <input type="hidden" name="perfil" value={perfil} />
       <div className="campos">
-        <div className="campo full"><label htmlFor="nome">Nome</label><input id="nome" name="nome" required maxLength={120} autoComplete="name" /></div>
-        <div className="campo"><label htmlFor="email">E-mail</label><input id="email" name="email" required maxLength={254} type="email" autoComplete="email" /></div>
+        <div className="campo full"><label htmlFor="nome">{c.nome}</label><input id="nome" name="nome" required maxLength={120} autoComplete="name" /></div>
+        <div className="campo"><label htmlFor="email">{c.email}</label><input id="email" name="email" required maxLength={254} type="email" autoComplete="email" /></div>
         <div className="campo"><label htmlFor="tel">Telefone com DDD</label><input id="tel" name="telefone" required type="tel" inputMode="tel" maxLength={15} placeholder="(00) 00000-0000" autoComplete="tel" onInput={event => { event.currentTarget.value = maskPhone(event.currentTarget.value); }} /></div>
-        {organizacao ? <div className="campo full"><label htmlFor="org">Organização (opcional)</label><input id="org" name="organizacao" maxLength={120} autoComplete="organization" /></div> : null}
+        {organizacao ? <div className="campo full"><label htmlFor="org">{c.organizacao}</label><input id="org" name="organizacao" maxLength={120} autoComplete="organization" /></div> : null}
       </div>
-      <div className="form-nota"><svg {...iconProps}><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Usaremos estes dados somente pra responder ao seu pedido. Não escreva relatos nem informações sensíveis aqui.</div>
+      <div className="form-nota"><svg {...iconProps}><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>{c.nota}</div>
       <p className="form-erro" role="alert" hidden={!error}>{error}</p>
-      <button className="btn btn-pri" type="submit" disabled={sending}>{sending ? 'Enviando…' : 'Solicitar contato'}</button>
+      <button className="btn btn-pri" type="submit" disabled={sending}>{sending ? 'Enviando…' : c.botao}</button>
     </form>
   );
 }

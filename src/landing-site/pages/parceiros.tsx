@@ -1,6 +1,6 @@
-// Gerado a partir de parceiros.html (landing oficial); textos, imagens e classes iguais aos da página estática.
+// Gerado a partir de parceiros.html (landing oficial). Textos revisados pela Michele em 2026-11-29 (Revisão Page RH Escuta Aí).
 import type { CSSProperties } from 'react';
-import { Caminhos, ContactForm, SponsorStrip } from '../site-parts';
+import { Caminhos, ContactForm } from '../site-parts';
 import { brandName } from '../../domain/brand';
 
 export function ParceirosPage() {
@@ -14,7 +14,7 @@ export function ParceirosPage() {
       <span className="eyebrow">Para parceiros</span>
       <h1>Cuidado se faz <em>em rede.</em></h1>
       <p className="lead">Apresente sua especialidade e participe de uma rede dedicada ao contexto psicossocial do trabalho.</p>
-      <div className="hero-ctas"><a className="btn btn-pri" href="#planos">Ver soluções e planos <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a><a className="btn btn-sec" href="#contato">Falar com a equipe</a></div>
+      <div className="hero-ctas"><a className="btn btn-pri" href="#planos">Ver planos <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a><a className="btn btn-sec" href="#contato">Falar com a equipe</a></div>
       <div className="trust"><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></i>Presença regional</div><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg></i>Apareça nas buscas</div><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg></i>Sem acesso a relatos</div></div>
       
     </div>
@@ -39,9 +39,9 @@ export function ParceirosPage() {
     </div>
     <div className="rv">
       <span className="eyebrow">Quem somos · Nosso objetivo</span>
-      <h2>Um espaço pra especialistas se apresentarem.</h2>
-      <p className="lead">O Hub aproxima empresas de profissionais e organizações com competências complementares. Perfil, presença e conexões seguem as regras de cada plano.</p>
-      <div className="valores"><div className="valor"><i style={{ background: "var(--azul)" }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></svg></i><b>Perfil e credenciais</b><p>Sua atuação explicada do seu jeito.</p></div><div className="valor"><i style={{ background: "var(--verde)" }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></i><b>Presença regional</b><p>Apareça onde você atende.</p></div><div className="valor"><i style={{ background: "var(--amarelo)", color: "var(--tinta)" }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.5 3.5 5.2" /></svg></i><b>Contatos consentidos</b><p>Conversa só com interesse mútuo.</p></div><div className="valor"><i style={{ background: "var(--profundo)" }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z" /></svg></i><b>Fronteiras claras</b><p>Nenhum acesso a relatos ou identidades.</p></div></div>
+      <h2>Conectamos especialistas a novas oportunidades de negócios.</h2>
+      <p className="lead">O Hub de Serviços Especializados do {brandName} conecta profissionais e empresas prestadoras de serviços a organizações que demandam soluções para a gestão dos riscos psicossociais, promovendo novas oportunidades comerciais e ampliando seu mercado de atuação.</p>
+      <div className="valores"><div className="valor"><i style={{ background: "var(--azul)" }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></svg></i><b>Visibilidade profissional</b><p>Apresente suas competências, especialidades, credenciais e soluções ao mercado empresarial.</p></div><div className="valor"><i style={{ background: "var(--verde)" }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></i><b>Ampliação de mercado</b><p>Amplie sua presença comercial, de acordo com sua abrangência geográfica e capacidade de atendimento.</p></div><div className="valor"><i style={{ background: "var(--amarelo)", color: "var(--tinta)" }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.5 3.5 5.2" /></svg></i><b>Oportunidades de negócios</b><p>Conecte-se a empresas que demandam soluções alinhadas à sua especialidade.</p></div><div className="valor"><i style={{ background: "var(--profundo)" }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z" /></svg></i><b>Ética e confidencialidade</b><p>Estabeleça relações comerciais pautadas pela ética, segurança e proteção das informações.</p></div></div>
       
     </div>
   </div>
@@ -51,13 +51,13 @@ export function ParceirosPage() {
   <div className="wrap hub">
     <div className="rv">
       <span className="eyebrow">Seu perfil no Hub</span>
-      <h2>Sua especialidade, encontrada por quem precisa.</h2>
-      <p className="lead">Empresas que identificam uma necessidade buscam no Hub profissionais e organizações com competências complementares. Você aparece nas buscas relevantes e conversa quando houver interesse dos 2 lados.</p>
+      <h2>Sua especialidade conectada às necessidades do mercado.</h2>
+      <p className="lead">Ao integrar o Hub de Serviços Especializados do {brandName}, você amplia sua visibilidade junto às empresas que buscam soluções para a gestão dos riscos psicossociais, favorecendo novas conexões comerciais e oportunidades de negócios.</p>
       <div className="principios">
-        <div className="pr"><b>Perfil e credenciais</b><p>Mostre formação, atuação e região.</p></div>
-        <div className="pr"><b>Contatos consentidos</b><p>A conversa só começa com interesse mútuo.</p></div>
-        <div className="pr"><b>Métricas de descoberta</b><p>Saiba quantas vezes seu perfil foi encontrado.</p></div>
-        <div className="pr"><b>Sem acesso a relatos</b><p>Participar do Hub não dá acesso a relatos ou identidades.</p></div>
+        <div className="pr"><b>Perfil profissional</b><p>Divulgue suas qualificações, experiências, especialidades e serviços oferecidos.</p></div>
+        <div className="pr"><b>Conexões comerciais</b><p>Estabeleça contato com empresas interessadas em contratar suas soluções.</p></div>
+        <div className="pr"><b>Indicadores de desempenho</b><p>Acompanhe a visibilidade do seu perfil e os indicadores de interação comercial.</p></div>
+        <div className="pr"><b>Abrangência de atendimento</b><p>Amplie suas oportunidades de negócios em diferentes regiões, com atendimento presencial ou remoto.</p></div>
       </div>
     </div>
     <div className="rv">
@@ -72,32 +72,18 @@ export function ParceirosPage() {
           <a className="btn btn-acc hub-btn" href="#contato">Demonstrar interesse</a>
         </div>
       </div>
-      <span className="ilustr">Perfil ilustrativo</span>
     </div>
   </div>
 </section>
 
 <section className="percurso pad">
   <div className="wrap">
-    <div className="rv"><span className="eyebrow">O percurso</span><h2>Como participar.</h2><p className="lead">3 passos pra sua especialidade chegar a quem precisa.</p></div>
-    <div className="steps"><article className="step rv"><div className="step-img"><img src="/landing/img/photo-1611432579402-7037e3e2c1e4-700x400.jpg" alt="Consultora sorrindo" /><span className="step-n" style={{ background: "var(--azul)", color: "#fff" }}>1</span></div>
-        <div className="step-body"><h3>Apresente-se</h3><p>Mostre sua atuação e região.</p></div><span className="arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span></article><article className="step rv"><div className="step-img"><img src="/landing/img/photo-1604933762021-54a5858c9832-700x400.jpg" alt="Pessoa pesquisando no notebook" /><span className="step-n" style={{ background: "var(--verde)", color: "#fff" }}>2</span></div>
-        <div className="step-body"><h3>Seja encontrado</h3><p>Apareça nas buscas relevantes.</p></div><span className="arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span></article><article className="step rv"><div className="step-img"><img src="/landing/img/photo-1758273241078-8eec353836be-700x400.jpg" alt="Duas pessoas conversando" /><span className="step-n" style={{ background: "var(--amarelo)", color: "var(--tinta)" }}>3</span></div>
-        <div className="step-body"><h3>Conecte-se</h3><p>Converse quando houver interesse.</p></div></article></div>
-  </div>
-</section>
-
-<section className="banner pad" style={{ paddingBottom: "0" }}>
-  <div className="wrap">
-    <div className="banner-box rv">
-      <img src="/landing/img/photo-1555069855-e580a9adbf43-1600xx.jpg" alt="" />
-      <div className="banner-in">
-        <span className="eyebrow">Próximo passo</span>
-        <h2>Faça parte da rede.</h2>
-        <p>Monte seu perfil e comece a ser encontrado por empresas da sua região.</p>
-        <div className="aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>A oferta comercial ainda está em validação. Participar do Hub não concede acesso a relatos ou identidades.</div>
-        <a className="btn btn-ama" href="#planos">Ver soluções e planos <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
-      </div>
+    <div className="rv"><span className="eyebrow">A jornada do parceiro</span><h2>Seja nosso parceiro. Amplie suas oportunidades.</h2><p className="lead">Conheça as etapas para integrar o Hub de Serviços Especializados do {brandName}.</p></div>
+    <div className="jornada">
+      <article className="jornada-card rv"><span className="jornada-n" style={{ color: "var(--azul)" }}>01</span><h3>Torne-se parceiro</h3><p>Conheça nossas condições comerciais e formalize sua parceria com o {brandName}.</p></article>
+      <article className="jornada-card rv"><span className="jornada-n" style={{ color: "var(--verde)" }}>02</span><h3>Posicione-se</h3><p>Apresente suas especialidades, qualificações e soluções no Hub de Serviços Especializados.</p></article>
+      <article className="jornada-card rv"><span className="jornada-n" style={{ color: "var(--amarelo)" }}>03</span><h3>Conecte-se</h3><p>Estabeleça conexões com empresas que demandam soluções alinhadas à sua área de atuação.</p></article>
+      <article className="jornada-card rv"><span className="jornada-n" style={{ color: "var(--azul)" }}>04</span><h3>Expanda seus negócios</h3><p>Desenvolva novas oportunidades comerciais e amplie sua presença no mercado empresarial.</p></article>
     </div>
   </div>
 </section>
@@ -105,11 +91,14 @@ export function ParceirosPage() {
 <section className="planos pad" id="planos">
   <div className="wrap">
     <div className="planos-head rv">
-      <div><span className="eyebrow">Planos para parceiro</span><h2>Soluções, planos e acesso à conta</h2>
-      <p className="trial"><span><b>Valores sob consulta.</b> Fale com a equipe pra montar a participação certa pra sua atuação.</span></p></div>
+      <div><span className="eyebrow">Planos para parceiros</span><h2>Escolha como sua atuação será apresentada no Hub</h2>
+      <p className="trial"><span>Integre o {brandName} como parceiro e selecione o plano mais adequado à visibilidade que deseja dar à sua atuação.</span></p></div>
     </div>
-    <div className="pl-grid" style={{ "--n": "3" } as CSSProperties}><div className="pl rv"><h3>Presença</h3><p className="para">Pra apresentar sua especialidade e região.</p><div className="val sob">Sob consulta</div><ul><li>Perfil e credenciais</li><li>Presença regional</li><li>Métricas de descoberta</li></ul><a className="btn btn-sec" href="/#cadastrar-plano-partner-presence">Escolher Presença</a></div><div className="pl rv dest"><span className="tag">Mais completo</span><h3>Profissional</h3><p className="para">Pra ampliar presença e acompanhar oportunidades.</p><div className="val sob">Sob consulta</div><ul><li>Até 3 regiões</li><li>Conteúdo no perfil</li><li>Contatos consentidos</li></ul><a className="btn btn-acc" href="/#cadastrar-plano-partner-professional">Escolher Profissional</a></div><div className="pl rv"><h3>Nacional</h3><p className="para">Pra consultorias e redes com cobertura ampla.</p><div className="val sob">Sob consulta</div><ul><li>Abrangência nacional</li><li>Múltiplos especialistas</li><li>Leitura agregada de demanda</li></ul><a className="btn btn-sec" href="/#cadastrar-plano-partner-national">Escolher Nacional</a></div></div>
-    <div className="pl-nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>Demonstração comercial: funcionalidades são hipóteses pra validação. Não há cobrança real; valores e escopo são combinados com a equipe.</div>
+    <div className="pl-grid" style={{ "--n": "2" } as CSSProperties}>
+      <div className="pl rv"><h3>Presença no Hub</h3><p className="para">Para integrar o Hub e apresentar sua atuação profissional.</p><div className="val">R$ 65,00</div><div className="per" /><a className="btn btn-sec" href="#contato" style={{ marginTop: "auto" }}>Quero ser parceiro</a></div>
+      <div className="pl rv dest"><h3>Destaque no Hub</h3><p className="para">Para ampliar sua visibilidade e fortalecer sua presença no Hub.</p><div className="val">R$ 99,00</div><div className="per" /><a className="btn btn-acc" href="#contato" style={{ marginTop: "auto" }}>Quero ser parceiro</a></div>
+    </div>
+    <div className="pl-nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>Solução em fase de validação de mercado. Os planos de participação no Hub serão disponibilizados gratuitamente durante os primeiros 90 dias. Após esse período, serão aplicadas as condições comerciais do plano escolhido, conforme contrato de parceria.</div>
   </div>
 </section>
 
@@ -119,14 +108,13 @@ export function ParceirosPage() {
     <div className="contato-box rv">
       <div className="contato-art">
         <img src="/landing/img/photo-1758273240360-76b908e7582a-900x1100.jpg" alt="" />
-        <div className="tag"><b>Quer entrar no Hub?</b><span>A gente te ajuda a escolher o plano certo pra sua atuação.</span></div>
+        <div className="tag"><b>Sua expertise. Novas oportunidades.</b><span>Integre o Hub do {brandName} e amplie sua presença no mercado empresarial. Tenha 90 dias de gratuidade no plano escolhido.</span></div>
       </div>
-      <ContactForm pagina="parceiros" perfil="Parceiro" organizacao />
+      <ContactForm pagina="parceiros" perfil="Parceiro" organizacao copy={{ title: 'Torne-se nosso parceiro.', text: `Preencha seus dados e nossa equipe entrará em contato para apresentar o modelo de parceria comercial e as oportunidades de atuação no Hub de Serviços Especializados do ${brandName}.`, nome: 'Nome completo', email: 'E-mail', organizacao: 'Nome da empresa (quando aplicável)', nota: 'Os dados fornecidos serão utilizados para atendimento à sua solicitação e para a condução do processo de parceria comercial, conforme nossa Política de Privacidade.', botao: 'Quero ser parceiro' }} />
     </div>
   </div>
 </section>
 
-<SponsorStrip />
     </>
   );
 }

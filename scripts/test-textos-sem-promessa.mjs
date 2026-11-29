@@ -36,22 +36,39 @@ test('nome antigo do produto não volta às telas', () => {
   assert.deepEqual(found, []);
 });
 
-// P0 do piloto (2026-11-27): página pública do parceiro sem preço, teste grátis ou desconto; serviços "sob consulta".
-test('parceiros: serviços por nome, sob consulta, sem preço, teste grátis nem desconto', () => {
+// Revisão da Michele (2026-11-29): parceiros voltam a ter preço (Presença no Hub R$ 65,00 e Destaque no Hub R$ 99,00,
+// com 90 dias grátis); a página não leva ao cadastro com os planos internos, que seguem iguais.
+test('parceiros: Presença no Hub e Destaque no Hub com preço e 90 dias grátis, sem mensal/anual', () => {
   const page = readFileSync('src/landing-site/pages/parceiros.tsx', 'utf8');
-  assert.doesNotMatch(page, /R\$|<Price|grátis|desconto|-5%|BillButton/);
-  assert.equal((page.match(/<div className="val sob">Sob consulta<\/div>/g) ?? []).length, 3);
-  for (const name of ['Presença', 'Profissional', 'Nacional']) assert.match(page, new RegExp(`<h3>${name}</h3>`));
+  assert.match(page, /<h3>Presença no Hub<\/h3><p className="para">Para integrar o Hub e apresentar sua atuação profissional\.<\/p><div className="val">R\$ 65,00<\/div>/);
+  assert.match(page, /<h3>Destaque no Hub<\/h3><p className="para">Para ampliar sua visibilidade e fortalecer sua presença no Hub\.<\/p><div className="val">R\$ 99,00<\/div>/);
+  assert.match(page, /Os planos de participação no Hub serão disponibilizados gratuitamente durante os primeiros 90 dias\./);
+  assert.doesNotMatch(page, /<Price|BillButton|-5%|SponsorStrip|cadastrar-plano/);
 });
 
-// P0 do piloto (2026-11-27): página da empresa com conta gratuita e serviços; painel com o aviso discreto, sem botão.
-test('empresa: conta gratuita, Relatório inicial R$ 299 e o resto sob consulta, sem planos, teste grátis ou desconto', () => {
+// Revisão da Michele (2026-11-29): serviços da empresa; o "Solicitar relatório" leva ao contato (sem pagamento).
+test('empresa: Relatório de análise psicossocial R$ 299,00 e três serviços sob consulta', () => {
   const page = readFileSync('src/landing-site/pages/empresa.tsx', 'utf8');
-  assert.doesNotMatch(page, /<Price|BillButton|grátis|desconto|-5%|\/mês|cadastrar-plano/);
-  assert.match(page, /<h3>Relatório inicial<\/h3><div className="val">R\$ 299<\/div><div className="per">por manifestação<\/div>/);
-  for (const name of ['Implantação', 'Apoio especializado']) assert.match(page, new RegExp(`<h3>${name}</h3><div className="val sob">Sob consulta</div>`));
-  assert.match(page, /A conta da empresa é gratuita\./);
+  assert.doesNotMatch(page, /<Price|BillButton|grátis|desconto|-5%|\/mês|cadastrar-plano|SponsorStrip/);
+  assert.match(page, /<h3>Relatório de análise psicossocial<\/h3><div className="val">R\$ 299,00<\/div><div className="per">por manifestação recebida<\/div>/);
+  assert.match(page, /href="#contato" style=\{\{ marginTop: "auto" \}\}>Solicitar relatório<\/a>/);
+  for (const name of ['Implantação do \\{brandName\\}', 'Hub de serviços especializados', 'Gestão continuada de riscos psicossociais']) assert.match(page, new RegExp(`<h3>${name}</h3><div className="val sob">Investimento sob consulta</div>`));
+  assert.match(page, /<h3>Destaque-se<\/h3>/);
   assert.match(readFileSync('src/portals/portal-live.tsx', 'utf8'), /<p className="muted small company-free-account">Conta gratuita\. Relatório inicial por manifestação: R\$ 299, sob pedido à equipe\.<\/p>\s*<button className="btn" onClick=\{\(\) => onView\('profile'\)\}>/);
+});
+
+// Revisão da Michele (2026-11-29): "para" no lugar de "pra", sem vídeo e sem patrocinadores; rodapé com a NR-1.
+test('site: sem "pra", sem link do vídeo nem patrocinadores, rodapé novo, anônima atrás de chave', () => {
+  const files = ['inicio', 'empresa', 'parceiros', 'intelligence', 'patrocinio', '404'].map(name => readFileSync(`src/landing-site/pages/${name}.tsx`, 'utf8'));
+  const parts = readFileSync('src/landing-site/site-parts.tsx', 'utf8');
+  for (const text of [...files, parts, readFileSync('src/domain/site-pages.ts', 'utf8'), readFileSync('index.html', 'utf8')]) assert.doesNotMatch(text, /(?<![\p{L}-])[Pp]ra(?![\p{L}-])/u);
+  assert.doesNotMatch(files[0], /video-link|\.mp4|SponsorStrip|Como tá/);
+  assert.match(parts, /A NR-1 estabelece a obrigatoriedade da identificação, avaliação e gestão dos fatores de riscos psicossociais/);
+  assert.match(parts, /<span>Solução em fase de validação de mercado<\/span>/);
+  assert.match(parts, /<h4>Para quem<\/h4>/);
+  const modes = readFileSync('src/domain/report-modes.ts', 'utf8');
+  assert.match(modes, /export const anonymousReportEnabled = false;/);
+  assert.match(files[0], /visibleReportModes\(\)/);
 });
 
 // ADR-0027 (2026-11-27): o relato vai direto, a equipe só libera e os textos públicos não prometem o que saiu.
