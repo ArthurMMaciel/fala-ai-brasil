@@ -72,3 +72,11 @@ Não salve nenhum destes arquivos com e-mail ou senha preenchidos.
 `05_opt_out_aviso.sql`: preencha o e-mail que pediu a exclusão e/ou o CNPJ, mais o e-mail da sua conta de equipe, e rode o arquivo inteiro. A conferência mostra uma linha por e-mail tratado, sem exibir e-mails. Passo a passo em `docs/runbooks/EMAIL_NOTIFICATIONS.md`, seção "Pedido de exclusão dos avisos (opt-out)".
 
 Testado no banco local em 2026-11-27, numa transação desfeita: por e-mail, por CNPJ (e-mail da Receita), repetido (não duplica) e recusas sem campo preenchido e sem conta de equipe. O caminho "contato já avisado da empresa" depende de aviso aprovado e não foi exercitado no local.
+
+## Incluir os outros 3 sócios na equipe
+
+`06_incluir_socios_equipe.sql`: pedido do responsável em 2026-11-29, para o alerta de risco imediato chegar aos 4 sócios. Cada sócio precisa ter uma conta com o e-mail confirmado. Troque os três marcadores `<email-socio-N>` no seu computador e rode o arquivo inteiro uma vez. Não salve o arquivo preenchido.
+
+- **Entrar na equipe dá acesso a toda a Operação, não só ao alerta.** A pessoa pode ler o relato original (com justificativa e trilha), ver os contatos dos trabalhadores, liberar e devolver casos e respostas, verificar representantes, pausar o piloto, ligar a IA e publicar versão dos termos.
+- **Recusas:** o script recusa marcador não preenchido, conta inexistente, e-mail não confirmado, e-mail repetido e conta com perfil de trabalhador ou de empresa. É tudo ou nada: se um e-mail falhar, nenhum entra.
+- **Conferência:** `equipe` e `equipe_com_email` iguais a 4. O alerta vai a cada e-mail da equipe.
