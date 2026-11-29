@@ -78,4 +78,6 @@ A versão em vigor fica nesta página, identificada no topo. Mudanças relevante
 
 Dúvidas e pedidos: [A DEFINIR: canal de atendimento].
 
+Assuntos de dados pessoais: com os encarregados indicados no Aviso de privacidade (governança: Michele Perez; dados: Arthur Martins Maciel).
+
 Foro e legislação aplicável: [A DEFINIR com o jurídico].

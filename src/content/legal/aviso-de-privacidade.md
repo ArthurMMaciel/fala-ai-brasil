@@ -17,7 +17,12 @@ A RH Escuta.Aí é uma plataforma em que pessoas trabalhadoras registram manifes
 
 Controladora dos dados: [A DEFINIR: razão social, CNPJ e endereço].
 
-Encarregado pelo tratamento de dados pessoais: [A DEFINIR: nome ou função e canal de contato].
+Encarregados pelo tratamento de dados pessoais:
+
+- governança: Michele Perez;
+- dados: Arthur Martins Maciel.
+
+Contato dos encarregados: [A DEFINIR: e-mail privacidade@rhescutaai.com.br, caixa ainda não criada].
 
 ## Quais dados tratamos
 
@@ -108,7 +113,7 @@ Pela Lei Geral de Proteção de Dados (Lei 13.709/2018), você pode pedir:
 
 Você também pode desligar os avisos por e-mail em Meu perfil.
 
-Para exercer esses direitos ou pedir a exclusão da conta: [A DEFINIR: canal de atendimento]. Você também pode reclamar à Autoridade Nacional de Proteção de Dados.
+Para exercer esses direitos ou pedir a exclusão da conta, fale com os encarregados: [A DEFINIR: e-mail privacidade@rhescutaai.com.br, caixa ainda não criada]. Você também pode reclamar à Autoridade Nacional de Proteção de Dados.
 
 ## Mudanças neste aviso
 
