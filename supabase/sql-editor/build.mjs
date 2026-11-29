@@ -93,6 +93,12 @@ const BATCHES = [
     { file: '20261129210000_tabela_rp_interna.sql', after: '20261129200000', guard: ADMIN_GUARD,
       warn: 'antes de ligar a chave, a ai-triage publicada precisa estar nas instruções rp-2026-11-29.2 (15 códigos).' },
   ] },
+  // Lote 12: manifestação anônima sem conta, por protocolo e chave (ADR-0030, 6 decisões aprovadas em 2026-11-29;
+  // trava da IA revisada e aprovada pela sessão da IA). Sobe depois do lote 11: a trava exige a 20261129210000.
+  { out: 'lote12', plan: [
+    { file: '20261129220000_manifestacao_anonima.sql', after: '20261129210000', guard: ADMIN_GUARD,
+      warn: 'nada muda no site até a Edge Function anon-complaint ser publicada e o front ligar anonymousReportEnabled.' },
+  ] },
 ];
 
 function source(file) {
