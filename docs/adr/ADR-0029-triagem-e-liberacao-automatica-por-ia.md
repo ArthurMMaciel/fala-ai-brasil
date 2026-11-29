@@ -142,6 +142,10 @@ Textos das telas que deixam de ser verdade com a chave em `on` (achado do Front 
 - `src/portals/complaint-wizard.tsx:179` (aviso depois do envio) e `:239` (etapa final): "A equipe confere e libera para a empresa.";
 - `src/landing-site/pages/inicio.tsx:18` e `:86`: "equipe confere antes de liberar" e "equipe confere e libera".
 **Decisão do responsável (2026-11-29):** os textos acompanham a chave. Em `on`, aparecem os textos novos; em `off` e `assist`, ficam os de hoje. O site lê o modo por `ai_automation_mode()`, pública (anon e authenticated), que devolve só `'off'`, `'assist'` ou `'on'`. Se ela falhar ou não existir, o Front usa os textos de hoje. Os textos novos continuam dependendo de aprovação.
+Textos novos para `on`, **em revisão jurídica** (propostos pelo Gestor e pelo Front em 2026-11-29; só aparecem com a chave em `on`):
+- fluxo (no lugar de "A equipe confere e libera para a empresa."): "Uma análise automática confere o texto e libera para a empresa. Casos de risco ficam com a equipe.";
+- aviso de risco da etapa 3, só a última frase (no lugar de "Nenhum contato com a empresa é feito de forma automática."): "Se você indicar risco imediato, sua manifestação não vai automaticamente à empresa: nossa equipe analisa antes."
+Nota técnica para a revisão: além de risco, também ficam com a equipe os casos com dúvida da IA (baixa confiança, fora do escopo, dado pessoal no texto) e os casos em que a IA falha. O primeiro texto não promete o contrário, mas o jurídico pode querer dizer "Casos de risco ou de dúvida ficam com a equipe.".
 Sugestão de direção, para o jurídico: "Casos com sinal de risco ou dúvida ficam com a equipe antes de qualquer envio à empresa; os demais podem ser liberados após triagem automática." Em `off` e `assist`, os textos atuais continuam verdadeiros.
 
 ## Riscos aceitos (pelo responsável, ao decidir a automação)
