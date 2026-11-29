@@ -15,15 +15,16 @@ import { listNoticeCandidates, listPendingCompanies, loadComplaintContacts, type
 import { noticeTab } from '../domain/company-notice';
 import { formatPhone } from '../domain/account-rules';
 import { brandName } from '../domain/brand';
+import { OpsSurveyComments } from './workplace-survey';
 
 // Área da equipe (ADR-0010): revisão antes da liberação, acesso ao original só com justificativa, números agregados.
-type OpsView = 'overview' | 'queue' | 'responses' | 'representatives' | 'pending-companies' | 'notices' | 'all' | 'companies' | 'contacts';
+type OpsView = 'overview' | 'queue' | 'responses' | 'survey-comments' | 'representatives' | 'pending-companies' | 'notices' | 'all' | 'companies' | 'contacts';
 // Menu em quatro seções (proposta aprovada em 2026-11-19); as telas de antes viram abas, nenhuma some.
 type OpsSection = 'overview' | 'complaints' | 'companies' | 'contacts';
-const sectionOf: Record<OpsView, OpsSection> = { overview: 'overview', queue: 'complaints', responses: 'complaints', all: 'complaints', companies: 'companies', representatives: 'companies', 'pending-companies': 'companies', notices: 'companies', contacts: 'contacts' };
+const sectionOf: Record<OpsView, OpsSection> = { overview: 'overview', queue: 'complaints', responses: 'complaints', 'survey-comments': 'complaints', all: 'complaints', companies: 'companies', representatives: 'companies', 'pending-companies': 'companies', notices: 'companies', contacts: 'contacts' };
 const firstTab: Record<OpsSection, OpsView> = { overview: 'overview', complaints: 'queue', companies: 'companies', contacts: 'contacts' };
 const sectionTabs: Partial<Record<OpsSection, [OpsView, string][]>> = {
- complaints: [['queue', 'Revisão do relato'], ['responses', 'Respostas da empresa'], ['all', 'Todas']],
+ complaints: [['queue', 'Revisão do relato'], ['responses', 'Respostas da empresa'], ['survey-comments', 'Comentários da pesquisa'], ['all', 'Todas']],
  companies: [['companies', 'Todas'], ['representatives', 'Representantes'], ['pending-companies', 'A conferir'], ['notices', 'Avisos']],
 };
 export interface OpsCounts { queue: number; responses: number; all: number; companies: number; representatives: number | null; pendingCompanies: number | null; notices: number | null; contacts: number }
@@ -235,6 +236,7 @@ export function OpsPortalLive() {
     <div className="worker-filters"><label>Buscar<input value={search} onChange={event => setSearch(event.target.value)} placeholder="Protocolo, empresa ou assunto" /></label><label>Situação<select value={filter} onChange={event => setFilter(event.target.value as ComplaintStatusDb | '')}><option value="">Todas</option>{(Object.keys(statusLabels) as ComplaintStatusDb[]).map(key => <option key={key} value={key}>{statusLabels[key]}</option>)}</select></label></div>
     {complaints === null ? <p className="muted">Carregando…</p> : <ComplaintList rows={filtered} onOpen={row => setOpenId(row.id)} empty="Nenhuma manifestação com esse filtro." />}</> :
    view === 'responses' ? <OpsResponses onChanged={() => setVersion(value => value + 1)} /> :
+   view === 'survey-comments' ? <>{head('Operação', 'Comentários da pesquisa', 'Comentários da pesquisa de ambiente, com a empresa e o mês. Aprovados, a empresa vê sem data.')}<OpsSurveyComments /></> :
    view === 'representatives' ? <OpsRepresentatives onChanged={() => setVersion(v => v + 1)} /> :
    view === 'pending-companies' ? <OpsPendingCompanies /> :
    view === 'notices' ? <OpsNotices /> :

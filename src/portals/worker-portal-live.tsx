@@ -12,6 +12,7 @@ import { WorkerResponses } from './response-review';
 import { loadComplaintContacts, type ComplaintContactItem } from '../services/notices';
 import { formatPhone } from '../domain/account-rules';
 import { brandName } from '../domain/brand';
+import { SurveyOffer } from './workplace-survey';
 
 // Portal do trabalhador com dados reais (modelo v3). ADR-0027: a empresa lê o texto que o trabalhador escreveu, depois
 // que a equipe libera. Casos antigos com versão separada ou em "ajuste solicitado" continuam aparecendo como eram.
@@ -181,6 +182,7 @@ function Detail({ complaint, company, onBack, onChanged }: { complaint: WorkerCo
      <div className="notice warn small" role="note">{directSendWarning}</div><textarea className="worker-share-text" rows={6} value={shareText} onChange={event => setShareText(event.target.value)} aria-label="Texto para a empresa" /><button className="btn primary" disabled={busy} onClick={share}>Enviar manifestação</button></section>
     : detail.shared && !sameText && <section className="worker-detail-section"><h3>{preRelease ? 'Versão em revisão' : 'Versão que a empresa recebeu'}</h3>{preRelease && <p className="muted small">A equipe confere esta versão antes de liberar à empresa. Até lá, a empresa não vê nada.</p>}<p className="worker-original">{detail.shared}</p></section>}
    <WorkerResponses responses={responses} ratings={ratings} onRated={() => setRatingsVersion(value => value + 1)} />
+   <SurveyOffer complaintId={complaint.id} companyName={company?.name ?? 'a empresa'} />
    {complaint.expectedOutcomes.length > 0 && <section className="worker-detail-section"><h3>O que você espera</h3><ul>{complaint.expectedOutcomes.map(item => <li key={item}>{item}</li>)}</ul></section>}
   </div><aside className="worker-detail-aside">
    <MyComplaintContact complaintId={complaint.id} />

@@ -364,6 +364,34 @@
 .pdf-dialog fieldset { display: grid; gap: 10px; margin: 16px 0; padding: 0; border: 0; }
 .pdf-dialog label { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; }
 .pdf-dialog .nav-actions { justify-content: flex-end; margin-top: 16px; }
+
+/* Pesquisa "Escuta sobre o Ambiente de Trabalho" (ADR-0028): modal com rolagem própria; escala que quebra no celular. */
+.survey-dialog { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 0; border-radius: var(--sys-radius); box-shadow: var(--sys-shadow-lift); color: var(--ink); overflow: auto; }
+.survey-dialog::backdrop { background: rgba(14, 53, 39, .45); }
+.survey-form { padding: 24px; display: grid; gap: 14px; }
+.survey-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.survey-head h2 { margin: 2px 0 0; color: var(--deep); }
+.survey-confidential { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--soft, #eef3f0); }
+.survey-scale-help { margin: 6px 0 0; font-weight: 600; }
+.survey-group { display: grid; gap: 10px; }
+.survey-group h3 { margin: 10px 0 0; font-size: 15px; color: var(--deep); }
+.survey-item, .survey-question { margin: 0; padding: 12px 14px; border: 1px solid var(--line, #dfe6e2); border-radius: 12px; }
+.survey-item legend, .survey-question legend { padding: 0 4px; font-weight: 600; }
+.survey-n { color: var(--muted, #5b6b63); }
+.survey-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.survey-option { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line, #dfe6e2); border-radius: 999px; cursor: pointer; font-size: 14px; }
+.survey-option:has(input:checked) { border-color: var(--deep); background: var(--soft, #eef3f0); font-weight: 600; }
+.survey-option input { margin: 0; }
+.survey-option span { white-space: nowrap; }
+.survey-clear { font-size: 13px; }
+.survey-comment textarea { width: 100%; }
+.survey-form .nav-actions { justify-content: flex-end; }
+.survey-quarter h2 { margin: 18px 0 10px; }
+.survey-table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; }
+.survey-table th, .survey-table td { padding: 8px 6px; border-bottom: 1px solid var(--line, #dfe6e2); text-align: left; vertical-align: top; }
+.survey-table .num { text-align: right; white-space: nowrap; }
+.survey-comments { display: grid; gap: 10px; padding-left: 18px; }
+@media (max-width: 520px) { .survey-form { padding: 16px; } .survey-option { font-size: 13px; padding: 6px 9px; } }
 .print-host { display: none; }
 @media print {
   @page { margin: 16mm 14mm; }

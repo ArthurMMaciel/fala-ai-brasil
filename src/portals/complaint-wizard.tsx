@@ -5,6 +5,7 @@ import { showToast } from '../app/toast';
 import { brazilianStates, formatPhone, isValidCnpj, isValidPhone, maskCnpj, maskPhone } from '../domain/account-rules';
 import { companyContactPhoneEnabled, involvementLabels, noticeConsentMissing, noticeConsentQuestion, noticeContactPayload, noticeContactsPayload, noticeTexts, noticeTextsInReview, registeredContactTexts, validateManualCompany, validateNoticeContacts, contactFilled, contactsConsentText, emptyExtraContact, maxNoticeContacts, multipleNoticeContactsEnabled, type ExtraNoticeContact, type Involvement, type NoticeConsent, type NoticeContactInput } from '../domain/company-notice';
 import { brandName } from '../domain/brand';
+import { SurveyOffer } from './workplace-survey';
 
 // Assistente de nova manifestação em 9 etapas (conteúdo da POC, restaurado em 2026-10-30).
 // ADR-0027 (2026-11-27): a empresa lê o texto que o trabalhador escreveu. Na revisão, o relato fica em modo leitura,
@@ -123,6 +124,8 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
  const [extraContacts, setExtraContacts] = useState<ExtraNoticeContact[]>([]);
  const [error, setError] = useState('');
  const [busy, setBusy] = useState(false);
+ // Manifestação já enviada: id para a pesquisa de ambiente opcional (ADR-0028), oferecida na tela final.
+ const [createdId, setCreatedId] = useState<string | null>(null);
  // Edição no lugar, na revisão: rascunho separado até "Salvar alterações".
  const [editing, setEditing] = useState<{ title: string; original: string } | null>(null);
  const set = (key: keyof typeof draft, value: string | string[]) => setDraft(current => ({ ...current, [key]: value }));
@@ -130,6 +133,8 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
 
  if (!chosen && !pending) return <CompanyStep companies={companies} onCancel={onCancel} onChoose={company => { setChosen(company); setStep(0); }} onPending={company => { setPending(company); setStep(0); }} />;
  const companyName = chosen?.name ?? pending?.name ?? '';
+ if (createdId) return <><div className="worker-portal-heading"><div><span className="editorial-eyebrow">Nova manifestação</span><h2>Manifestação enviada</h2><p className="muted">Empresa: <strong>{companyName}</strong>. A equipe confere e libera para a empresa. Você acompanha tudo em Minhas manifestações.</p></div></div>
+  <section className="wizard-box"><SurveyOffer complaintId={createdId} companyName={companyName} /><div className="nav-actions"><button className="btn primary" type="button" onClick={onCreated}>Ver minhas manifestações</button></div></section></>;
  // O e-mail do aviso é oferecido para toda empresa não achada entre as cadastradas, inclusive uma pré-cadastrada que já existe.
  // Contato na empresa em toda manifestação (decisão do responsável, 2026-11-19): aviso para a não cadastrada,
  // segundo canal só da equipe para a cadastrada.
@@ -176,7 +181,8 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
   const result = await createWorkerComplaint({ ...company, category: draft.category, title: draft.title, original: draft.original, shared: draft.original, incidentPeriod: draft.incidentPeriod.slice(0, 80), recurrence: draft.recurrence.slice(0, 80), expectedOutcomes: draft.expectedOutcomes, ...(multipleNoticeContactsEnabled ? { noticeContacts: noticeContactsPayload(notice, extraContacts, registered), noticeContact: null } : { noticeContact: noticeContactPayload(notice, registered) }), noticeConsent: registered ? null : noticeConsent === 'yes' }, true);
   setBusy(false);
   if (!result.ok) return showToast('error', result.message);
-  showToast('success', 'Manifestação enviada. A equipe confere e libera para a empresa.'); onCreated();
+  showToast('success', 'Manifestação enviada. A equipe confere e libera para a empresa.');
+  if (typeof result.value === 'string' && result.value) setCreatedId(result.value); else onCreated();
  }
 
  const errorLine = error && <p className="field-error" role="alert">{error}</p>;

@@ -13,9 +13,10 @@ import { MyResponsivenessPanel, ResponsivenessTable, responsivenessMethod } from
 import { companyFacingTitle, statusLabel } from '../domain/complaint-status';
 import { companyAccessPending, type VerificationStatus } from '../domain/representatives';
 import { brandName } from '../domain/brand';
+import { CompanySurveyResults } from './workplace-survey';
 
 // Portais de empresa e parceiro com dados reais (modelo v3). A empresa lê apenas versões compartilhadas, sem identidade.
-type CompanyView = 'dashboard' | 'complaints' | 'ranking' | 'partners' | 'contracted' | 'profile';
+type CompanyView = 'dashboard' | 'complaints' | 'ranking' | 'survey' | 'partners' | 'contracted' | 'profile';
 type PartnerView = 'dashboard' | 'profile' | 'content' | 'companies' | 'leads' | 'clients';
 
 const companyStatus: Record<ComplaintStatusDb, string> = { received: 'Recebida', in_review: 'Em revisão', adjustment_requested: 'Em revisão', held: 'Em revisão', shared: 'Aguardando resposta', answer_in_review: 'Resposta em revisão', answered: 'Respondida', closed: 'Finalizada', canceled: 'Cancelada' };
@@ -29,7 +30,7 @@ function hours(value: number | null | undefined) { return value === null || valu
 export function Metric({ label, value, note }: { label: string; value: string | number; note?: string }) {
  return <article className="commercial-metric"><span>{label}</span><strong>{value}</strong>{note && <small>{note}</small>}</article>;
 }
-const sidebarIcons: Record<string, IconName> = { overview: 'home', queue: 'inbox', all: 'list', contacts: 'users', dashboard: 'home', complaints: 'inbox', ranking: 'chart', partners: 'users', profile: 'user', content: 'image', companies: 'building', leads: 'star', clients: 'briefcase', contracted: 'contract' };
+const sidebarIcons: Record<string, IconName> = { survey: 'chart', overview: 'home', queue: 'inbox', all: 'list', contacts: 'users', dashboard: 'home', complaints: 'inbox', ranking: 'chart', partners: 'users', profile: 'user', content: 'image', companies: 'building', leads: 'star', clients: 'briefcase', contracted: 'contract' };
 
 export function Sidebar<T extends string>({ eyebrow, name, items, view, onView }: { eyebrow: string; name: string; items: [T, string][]; view: T; onView: (view: T) => void }) {
  return <aside className="commercial-sidebar"><div className="sys-account"><span className="sys-avatar" aria-hidden="true">{initials(name)}</span><span><strong className="commercial-sidebar-name">{name}</strong><small>{eyebrow}</small></span></div>
@@ -183,7 +184,7 @@ export function CompanyPortalLive({ companyId, profileRequest = 0 }: { companyId
  useEffect(() => { let active = true; Promise.all([listCompanyComplaints(), listCompanyResponsiveness(), loadMyCompanyResponsiveness()]).then(([rows, rank, own]) => { if (active) { setComplaints(rows); setRanking(rank); setMyStats(own); } }); loadMyCompanySatisfaction().then(rows => { if (active) setSatisfaction(rows); }).catch(() => undefined); return () => { active = false; }; }, [companyId, version]);
  const mine = useMemo(() => myStats?.find(row => row.companyId === companyId), [myStats, companyId]);
  const open = (id: string | null) => { setOpenId(id); setView('complaints'); };
- const items: [CompanyView, string][] = [['dashboard', 'Dashboard'], ['complaints', 'Manifestações'], ['ranking', 'Responsividade'], ['partners', 'Parceiros'], ['contracted', 'Contratados']];
+ const items: [CompanyView, string][] = [['dashboard', 'Dashboard'], ['complaints', 'Manifestações'], ['ranking', 'Responsividade'], ['survey', 'Ambiente de trabalho'], ['partners', 'Parceiros'], ['contracted', 'Contratados']];
  return <main className="commercial-portal-content"><Sidebar eyebrow="Área da empresa" name={company?.name ?? 'Carregando…'} items={items} view={view} onView={next => { setView(next); setOpenId(null); }} /><section className="commercial-portal-main">
   {company === undefined || complaints === null || verification === undefined ? <p className="muted">Carregando dados da empresa…</p> : company === null ? <section className="commercial-panel"><h2>Não foi possível carregar sua empresa</h2><p>Saia e entre novamente. Se continuar, fale com o suporte.</p></section> :
    companyAccessPending(verification) && view !== 'partners' && view !== 'profile' ? <VerificationPending status={verification as VerificationStatus} companyName={company.name} onView={setView} /> :
@@ -191,6 +192,7 @@ export function CompanyPortalLive({ companyId, profileRequest = 0 }: { companyId
    view === 'complaints' ? <CompanyComplaints complaints={complaints} openId={openId} onOpen={setOpenId} onChanged={() => setVersion(value => value + 1)} companyName={company.name} /> :
    view === 'ranking' ? <CompanyResponsiveness rows={ranking} mine={mine} satisfaction={satisfaction.find(row => row.companyId === companyId)} /> :
    view === 'contracted' ? <ContractedPartners companyId={companyId} /> :
+   view === 'survey' ? <CompanySurveyResults companyId={companyId} /> :
    view === 'profile' ? <CompanyProfile companyId={companyId} onSaved={() => setContextVersion(value => value + 1)} /> : <PartnerDirectoryLive />}
  </section></main>;
 }
