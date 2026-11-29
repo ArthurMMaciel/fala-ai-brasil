@@ -79,6 +79,12 @@ const BATCHES = [
     { file: '20261129180000_ia_triagem_automatica.sql', after: '20261129140000', guard: ADMIN_GUARD,
       warn: 'a chave da IA nasce desligada; ligar só depois do secret, da função e do agendamento (LEIA-ME do lote 9).' },
   ] },
+  // Lote 10: alerta interno à equipe quando o trabalhador marca risco imediato (modelo aprovado em 2026-11-29).
+  // Depende do lote 9 (coluna complaints.immediate_risk vem da 20261129180000).
+  { out: 'lote10', plan: [
+    { file: '20261129200000_alerta_risco_imediato.sql', after: '20261129180000', guard: ADMIN_GUARD,
+      warn: 'depois deste passo, publique a send-notifications v4; sem ela, os alertas ficam na fila e não saem.' },
+  ] },
 ];
 
 function source(file) {
