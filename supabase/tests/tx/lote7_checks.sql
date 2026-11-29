@@ -19,6 +19,11 @@ perform public.submit_contact_solicitation(p_profile => 'company', p_origin => '
 perform public.submit_contact_solicitation(p_profile => 'partner', p_origin => 'partner', p_name => 'Tx Parceiro', p_email => 'tx-l7-c@teste.invalid',
   p_phone => '11999990002', p_subject => 'proposal_request', p_city => 'Recife', p_state => 'PE', p_specialty => 'Psicologia organizacional',
   p_service_mode => 'both', p_plan_interest => 'partner-highlight');
+-- Assuntos acrescentados pelo responsável em 2026-11-29.
+perform public.submit_contact_solicitation(p_profile => 'company', p_origin => 'company', p_name => 'Tx Hub', p_email => 'tx-l7-l@teste.invalid',
+  p_phone => '11999990013', p_subject => 'specialists_hub');
+perform public.submit_contact_solicitation(p_profile => 'company', p_origin => 'company', p_name => 'Tx Gestao', p_email => 'tx-l7-m@teste.invalid',
+  p_phone => '11999990014', p_subject => 'continuous_management');
 -- Armadilha: sucesso aparente, nada gravado.
 perform public.submit_contact_solicitation(p_profile => 'company', p_origin => 'company', p_name => 'Tx Robo', p_email => 'tx-l7-d@teste.invalid',
   p_phone => '11999990003', p_website => 'http://spam.invalid');
@@ -46,6 +51,8 @@ if r.subject is distinct from 'report_request' or r.state is distinct from 'SP' 
 select * into r from public.contact_solicitations where email = 'tx-l7-c@teste.invalid';
 if r.service_mode is distinct from 'both' or r.plan_interest is distinct from 'partner-highlight' or r.specialty is null then
   falhas := falhas || jsonb_build_object('campos do parceiro não gravados', true); end if;
+if (select count(*) from public.contact_solicitations where email in ('tx-l7-l@teste.invalid', 'tx-l7-m@teste.invalid')) <> 2 then
+  falhas := falhas || jsonb_build_object('assuntos hub e gestão não gravados', true); end if;
 if exists (select 1 from public.contact_solicitations where email = 'tx-l7-d@teste.invalid') then
   falhas := falhas || jsonb_build_object('armadilha gravou', true); end if;
 -- Lista da Operação: com campos novos, só para a equipe.

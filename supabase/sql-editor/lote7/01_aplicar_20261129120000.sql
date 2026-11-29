@@ -19,7 +19,7 @@ end $trava$;
 -- Formulário de contato com campos por perfil (decisão do responsável de 2026-11-29, modelo aprovado na sessão do Back).
 -- Empresa: cidade/UF, cargo de quem pede e faixa de colaboradores (opcional). Parceiro: área de especialização,
 -- cidade/UF, modalidade (presencial, remoto, ambos) e plano de interesse (Presença ou Destaque no Hub). Todos: assunto
--- (contato, pedido de relatório, pedido de proposta).
+-- (contato, pedido de relatório, pedido de proposta, hub de especialistas, gestão continuada).
 -- Os campos novos são opcionais no banco e validados quando vierem: o front em produção continua funcionando até o
 -- push do Front, que os torna obrigatórios na tela. Armadilha antispam e 1 pedido por e-mail a cada 15 min mantidos.
 -- Rollback: supabase/tests/rollback/20261129120000_rollback.sql.
@@ -27,7 +27,7 @@ end $trava$;
 set local lock_timeout = '5s';
 
 alter table public.contact_solicitations
-  add column subject text not null default 'contact' check (subject in ('contact', 'report_request', 'proposal_request')),
+  add column subject text not null default 'contact' check (subject in ('contact', 'report_request', 'proposal_request', 'specialists_hub', 'continuous_management')),
   add column city text check (city is null or char_length(city) between 2 and 80),
   add column state text check (state is null or state in ('AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO')),
   add column job_title text check (job_title is null or char_length(job_title) between 2 and 80),
@@ -75,7 +75,7 @@ begin
      or v_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
      or v_phone !~ '^[0-9]{10,11}$'
      or (v_org is not null and char_length(v_org) not between 2 and 120)
-     or v_subject not in ('contact', 'report_request', 'proposal_request')
+     or v_subject not in ('contact', 'report_request', 'proposal_request', 'specialists_hub', 'continuous_management')
      or (v_city is not null and char_length(v_city) not between 2 and 80)
      or (v_state is not null and v_state not in ('AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'))
      or (v_job is not null and char_length(v_job) not between 2 and 80)
@@ -129,14 +129,14 @@ values ('20261129120000', 'formulario_contato_campos', array[
 $s0$-- Formulário de contato com campos por perfil (decisão do responsável de 2026-11-29, modelo aprovado na sessão do Back).
 -- Empresa: cidade/UF, cargo de quem pede e faixa de colaboradores (opcional). Parceiro: área de especialização,
 -- cidade/UF, modalidade (presencial, remoto, ambos) e plano de interesse (Presença ou Destaque no Hub). Todos: assunto
--- (contato, pedido de relatório, pedido de proposta).
+-- (contato, pedido de relatório, pedido de proposta, hub de especialistas, gestão continuada).
 -- Os campos novos são opcionais no banco e validados quando vierem: o front em produção continua funcionando até o
 -- push do Front, que os torna obrigatórios na tela. Armadilha antispam e 1 pedido por e-mail a cada 15 min mantidos.
 -- Rollback: supabase/tests/rollback/20261129120000_rollback.sql.
 
 set local lock_timeout = '5s'$s0$,
 $s0$alter table public.contact_solicitations
-  add column subject text not null default 'contact' check (subject in ('contact', 'report_request', 'proposal_request')),
+  add column subject text not null default 'contact' check (subject in ('contact', 'report_request', 'proposal_request', 'specialists_hub', 'continuous_management')),
   add column city text check (city is null or char_length(city) between 2 and 80),
   add column state text check (state is null or state in ('AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO')),
   add column job_title text check (job_title is null or char_length(job_title) between 2 and 80),
@@ -183,7 +183,7 @@ begin
      or v_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
      or v_phone !~ '^[0-9]{10,11}$'
      or (v_org is not null and char_length(v_org) not between 2 and 120)
-     or v_subject not in ('contact', 'report_request', 'proposal_request')
+     or v_subject not in ('contact', 'report_request', 'proposal_request', 'specialists_hub', 'continuous_management')
      or (v_city is not null and char_length(v_city) not between 2 and 80)
      or (v_state is not null and v_state not in ('AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'))
      or (v_job is not null and char_length(v_job) not between 2 and 80)
