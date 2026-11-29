@@ -5,8 +5,8 @@ import { brandName } from './brand';
 // Textos marcados "em revisão jurídica" até o advogado (prazo 24/11). Mudar aqui muda todas as telas.
 export const noticeTextsInReview = true;
 // Endereço do site no e-mail de aviso, como TEXTO (sem https:// nem link). Decisão do responsável em 2026-11-19;
-// trocar aqui quando houver domínio próprio. Alguns leitores de e-mail transformam texto em link por conta própria.
-export const platformAddress = 'fala-ai-brasil.vercel.app';
+// domínio próprio desde 2026-11-29. Alguns leitores de e-mail transformam texto em link por conta própria.
+export const platformAddress = 'www.rhescutaai.com.br';
 export const noticeTexts = {
   field: 'E-mail da empresa para o aviso (opcional)',
   help: 'Prefira um canal institucional, como RH, ouvidoria ou o contato do site. Não indique o e-mail pessoal de alguém.',

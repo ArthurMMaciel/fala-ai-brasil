@@ -71,7 +71,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      SITE: https://fala-ai-brasil.vercel.app
+      SITE: https://www.rhescutaai.com.br
       # "false" até o primeiro deploy da cnpj-lookup (runbook EDGE_FUNCTION_DEPLOY, passo 11); depois "true".
       CNPJ_LOOKUP_REQUIRED: "false"
     steps:

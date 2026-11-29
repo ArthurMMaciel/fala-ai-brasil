@@ -145,15 +145,15 @@ Seu link de acesso à RH Escuta.Aí
    - Recomendação: **ligado**. A troca de e-mail passa a pedir confirmação no endereço atual e no novo. Sem isso, quem tomar uma sessão aberta troca o e-mail com uma única confirmação, enviada ao endereço novo.
    - O nome exato do menu pode variar com a versão do painel: "a confirmar".
 2. **URL Configuration:** Authentication > **URL Configuration** ([URL Configuration](https://supabase.com/dashboard/project/_/auth/url-configuration)).
-   - **Site URL:** `https://fala-ai-brasil.vercel.app`. É o destino padrão quando o app não manda `redirectTo`. A [documentação](https://supabase.com/docs/guides/auth/redirect-urls) chama essa configuração de crítica para confirmação e redefinição de senha. Não pode ficar `http://localhost:3000`.
-   - **Redirect URLs** (lista de permitidos): deve conter `https://fala-ai-brasil.vercel.app/**`. O app envia como destino `VITE_SITE_URL` ou a origem do site. Um destino fora da lista faz o Supabase cair na Site URL.
+   - **Site URL:** `https://www.rhescutaai.com.br`. É o destino padrão quando o app não manda `redirectTo`. A [documentação](https://supabase.com/docs/guides/auth/redirect-urls) chama essa configuração de crítica para confirmação e redefinição de senha. Não pode ficar `http://localhost:3000`.
+   - **Redirect URLs** (lista de permitidos): deve conter `https://www.rhescutaai.com.br/**` (e, enquanto o endereço antigo responder, `https://fala-ai-brasil.vercel.app/**`). O app envia como destino `VITE_SITE_URL` ou a origem do site. Um destino fora da lista faz o Supabase cair na Site URL.
    - Não incluir os domínios de prévia da Vercel nem `localhost` em produção, salvo decisão do responsável.
 3. **Remetente:** Authentication > **SMTP**. Conferir que o nome do remetente aparece como "RH Escuta.Aí", se esse campo existir, e não o nome pessoal. O endereço continua o Gmail do responsável (ADR-0009).
 
 ## Teste depois de colar
 
 Com uma conta de teste do próprio responsável, nunca com conta de usuário real:
-1. pedir a redefinição de senha na tela de entrada e conferir o assunto e o texto em português, e que o link abre `fala-ai-brasil.vercel.app`;
+1. pedir a redefinição de senha na tela de entrada e conferir o assunto e o texto em português, e que o link abre `www.rhescutaai.com.br`;
 2. criar uma conta de teste e conferir o e-mail de confirmação;
 3. em Meu perfil, trocar o e-mail da conta de teste. Conferir que os dois endereços recebem a mensagem, se o "Secure email change" estiver ligado.
 
