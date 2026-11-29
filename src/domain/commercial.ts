@@ -7,6 +7,8 @@ export interface CommercialPlan {
   audience: CommercialAudience;
   name: string;
   monthlyCents: number | null;
+  // false: plano antigo, fora do cadastro (public.plans.active, lote 7). Continua aqui para mostrar o nome em dados antigos.
+  active?: boolean;
 }
 
 // Valores demonstrativos; estudos/patrocínios não reutilizam ticket avulso como mensalidade.
@@ -14,9 +16,11 @@ export const commercialCatalog: CommercialPlan[] = [
   { id: "company-essential", audience: "company", name: "Essencial", monthlyCents: 150000 },
   { id: "company-management", audience: "company", name: "Gestão", monthlyCents: 390000 },
   { id: "company-multi", audience: "company", name: "Multiunidade", monthlyCents: null },
-  { id: "partner-presence", audience: "partner", name: "Presença", monthlyCents: 24900 },
-  { id: "partner-professional", audience: "partner", name: "Profissional", monthlyCents: 49900 },
-  { id: "partner-national", audience: "partner", name: "Nacional", monthlyCents: 89900 },
+  // Parceiro: 2 planos desde o lote 7 (decisão do responsável em 2026-11-29); Profissional e Nacional saem do cadastro.
+  { id: "partner-presence", audience: "partner", name: "Presença no Hub", monthlyCents: 6500 },
+  { id: "partner-highlight", audience: "partner", name: "Destaque no Hub", monthlyCents: 9900 },
+  { id: "partner-professional", audience: "partner", name: "Profissional", monthlyCents: 49900, active: false },
+  { id: "partner-national", audience: "partner", name: "Nacional", monthlyCents: 89900, active: false },
   { id: "intelligence-radar", audience: "intelligence", name: "Radar", monthlyCents: 250000 },
   { id: "intelligence-benchmark", audience: "intelligence", name: "Benchmark", monthlyCents: 590000 },
   { id: "intelligence-institutional", audience: "intelligence", name: "Institucional", monthlyCents: null },
@@ -31,6 +35,12 @@ export const subscriptionModes: Record<SubscriptionMode, string> = {
   monthly: "Mensal · pagamento imediato",
   annual: "Anual · 5% de desconto",
 };
+
+// Período gratuito do parceiro: 90 dias (lote 7). Os demais públicos seguem com 1 mês de calendário.
+export const partnerTrialDays = 90;
+export function trialModeLabel(audience: CommercialAudience | string): string {
+  return audience === "partner" ? `${partnerTrialDays} dias grátis · mensal depois` : subscriptionModes.trial;
+}
 
 export function annualAmount(monthlyCents: number): number {
   return Math.round(monthlyCents * 12 * 95 / 100);

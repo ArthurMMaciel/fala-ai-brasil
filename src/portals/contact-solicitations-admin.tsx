@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react';
 import { listContactSolicitations, setContactSolicitationStatus, type ContactProfile, type ContactSolicitation, type ContactStatus } from '../services/contact-solicitations';
 import { brandName } from '../domain/brand';
+import { contactSubjectLabels, planInterestLabels, serviceModeLabels } from '../domain/contact-fields';
+
+const labelOf = (labels: Record<string, string>, value: string | null) => value ? labels[value] ?? value : null;
+function contactDetails(item: ContactSolicitation): string[] {
+  return [
+    item.subject && item.subject !== 'contact' ? labelOf(contactSubjectLabels, item.subject) : null,
+    item.jobTitle, item.city ? [item.city, item.state].filter(Boolean).join('/') : null,
+    item.employeeRange ? `${item.employeeRange} colaboradores` : null, item.specialty,
+    labelOf(serviceModeLabels, item.serviceMode), labelOf(planInterestLabels, item.planInterest),
+  ].filter((value): value is string => Boolean(value));
+}
 
 const profileLabels: Record<ContactProfile, string> = { worker: 'Trabalhador', company: 'Empresa', partner: 'Parceiro', sponsor: 'Patrocinador' };
 const statusLabels: Record<ContactStatus, string> = { waiting_contact: 'Aguardando contato', contacted: 'Contatado' };
@@ -39,7 +50,7 @@ export function ContactSolicitationsAdmin() {
     <div className="contact-admin-filters"><label>Status<select value={status} onChange={event => setStatus(event.target.value as ContactStatus | '')}><option value="">Todos</option><option value="waiting_contact">Aguardando contato</option><option value="contacted">Contatado</option></select></label><label>Perfil<select value={profile} onChange={event => setProfile(event.target.value as ContactProfile | '')}><option value="">Todos</option>{Object.entries(profileLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label><button className="btn" onClick={() => setRefresh(value => value + 1)}>Atualizar lista</button></div>
     {error && <p className="field-error" role="alert">{error}</p>}
     {items === null ? <p role="status">Carregando solicitações…</p> : items.length === 0 ? <div className="contact-admin-empty"><h2>Nenhuma solicitação encontrada</h2><p>Revise os filtros ou atualize a lista.</p></div> :
-    <div className="contact-admin-table-wrap"><table className="contact-admin-table"><caption className="sr-only">Solicitações de contato por perfil e status</caption><thead><tr><th>Recebida em</th><th>Contato</th><th>Perfil</th><th>Status</th><th>Último contato</th><th>Ação</th></tr></thead><tbody>{items.map(item => <tr key={item.id}><td>{formatDate(item.createdAt)}</td><td><strong>{item.name}</strong>{item.organization && <span>{item.organization}</span>}<a href={`mailto:${item.email}`}>{item.email}</a><a href={`tel:+55${item.phone}`}>{item.phone}</a></td><td>{profileLabels[item.profile]}{item.landingOrigin === 'intelligence' && <small>Interesse em Intelligence</small>}</td><td><span className={`contact-admin-status ${item.status}`}>{statusLabels[item.status]}</span></td><td>{item.contactedAt ? formatDate(item.contactedAt) : '—'}</td><td><button className="btn" disabled={busyId === item.id} onClick={() => change(item)}>{busyId === item.id ? 'Salvando…' : item.status === 'waiting_contact' ? 'Marcar como contatado' : 'Voltar para aguardando'}</button></td></tr>)}</tbody></table></div>}
+    <div className="contact-admin-table-wrap"><table className="contact-admin-table"><caption className="sr-only">Solicitações de contato por perfil e status</caption><thead><tr><th>Recebida em</th><th>Contato</th><th>Perfil</th><th>Status</th><th>Último contato</th><th>Ação</th></tr></thead><tbody>{items.map(item => <tr key={item.id}><td>{formatDate(item.createdAt)}</td><td><strong>{item.name}</strong>{item.organization && <span>{item.organization}</span>}<a href={`mailto:${item.email}`}>{item.email}</a><a href={`tel:+55${item.phone}`}>{item.phone}</a>{contactDetails(item).map(detail => <small key={detail}>{detail}</small>)}</td><td>{profileLabels[item.profile]}{item.landingOrigin === 'intelligence' && <small>Interesse em Intelligence</small>}</td><td><span className={`contact-admin-status ${item.status}`}>{statusLabels[item.status]}</span></td><td>{item.contactedAt ? formatDate(item.contactedAt) : '—'}</td><td><button className="btn" disabled={busyId === item.id} onClick={() => change(item)}>{busyId === item.id ? 'Salvando…' : item.status === 'waiting_contact' ? 'Marcar como contatado' : 'Voltar para aguardando'}</button></td></tr>)}</tbody></table></div>}
     <p className="small contact-admin-limit">Exibindo até 200 solicitações mais recentes. Use os filtros para organizar a fila; não copie estes dados para sistemas externos sem avaliação.</p>
   </div>;
 }

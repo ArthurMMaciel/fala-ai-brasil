@@ -240,8 +240,11 @@ html:has(#escuta-site){scroll-behavior:smooth}
 #escuta-site .perfis input:focus-visible+span{outline:3px solid var(--amarelo)}
 #escuta-site .campos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 #escuta-site .campo label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
-#escuta-site .campo input{width:100%;font:inherit;font-size:16px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--linha);background:#fff;transition:.2s}
-#escuta-site .campo input:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4px rgba(49,85,166,.12)}
+#escuta-site .campo input,#escuta-site .campo select{width:100%;font:inherit;font-size:16px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--linha);background:#fff;transition:.2s;color:var(--tinta)}
+#escuta-site .campo input:focus,#escuta-site .campo select:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4px rgba(49,85,166,.12)}
+/* Assunto vindo dos botões dos serviços (ex.: "Solicitar relatório"). */
+#escuta-site .form-assunto{background:var(--nevoa);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 16px}
+#escuta-site .form-assunto .link{background:none;border:0;padding:0;color:var(--azul);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
 #escuta-site .campo.full{grid-column:1/-1}
 #escuta-site .form-nota{display:flex;gap:10px;font-size:13px;color:var(--cinza);margin:18px 0 24px;line-height:1.45}
 #escuta-site .form-nota svg{flex:none;width:18px;height:18px;color:var(--azul)}

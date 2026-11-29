@@ -21,7 +21,7 @@ const stories = compile('src/editorial/editorial-landing.tsx', '', name => name 
 const accountRules = compile('src/domain/account-rules.ts');
 const htmlSafety = compile('src/domain/html-safety.ts');
 const userMenu = compile('src/app/user-menu.ts', '', name => name === '../domain/html-safety' ? htmlSafety : require(name));
-const contactService = compile('src/services/contact-solicitations.ts', '', name => name === './account' ? { isAccountServiceConfigured: () => false } : name === '../domain/account-rules' ? accountRules : require(name));
+const contactService = compile('src/services/contact-solicitations.ts', '', name => name === './account' ? { isAccountServiceConfigured: () => false } : name === '../domain/account-rules' ? accountRules : name === '../domain/contact-fields' ? compile('src/domain/contact-fields.ts', '', inner => inner === './account-rules' ? accountRules : require(inner)) : require(name));
 const tracking = compile('src/editorial/editorial-tracking.tsx', '', name => name === './editorial-ui' ? ui : name === './editorial-model' ? model : require(name));
 const legalDocs = compile('src/domain/legal-docs.ts');
 const rawContent = name => name.endsWith('.md?raw') ? { default: readFileSync(new URL(`../src/content/legal/${name.split('/').pop().replace('?raw', '')}`, import.meta.url), 'utf8') } : null;
@@ -46,7 +46,7 @@ function app() {
     querySelectorAll(selector) { return selector === '[data-route]' ? buttons.filter(b => b.dataset.route) : selector === '[data-action]' ? buttons.filter(b => b.dataset.action) : []; },
   };
   const context = vm.createContext({
-    commercialCatalog: catalog,
+    commercialCatalog: catalog, trialModeLabel: compile('src/domain/commercial.ts').trialModeLabel,
     experienceRoutes: experience.experienceRoutes,
     mountExperience() { reactMounted = true; },
     unmountLanding() { reactMounted = false; },
@@ -131,11 +131,17 @@ test('cadastro de Patrocínio ou Intelligence (ocultos) vira o genérico ou o de
 
 test('cada plano abre cadastro da persona correta com seleção preservada', () => {
   const screen = app();
-  for (const plan of catalog.filter(item => !['intelligence', 'sponsor'].includes(item.audience) && accountRules.signupAsksPlan(item.audience))) {
+  // Só planos ativos aparecem no cadastro (lote 7: Profissional e Nacional saem); o teste abaixo confere a ausência.
+  for (const plan of catalog.filter(item => !['intelligence', 'sponsor'].includes(item.audience) && item.active !== false && accountRules.signupAsksPlan(item.audience))) {
     screen.api.route('register', { authAudience: plan.audience, landingAudience: plan.audience, commercialAudience: plan.audience, selectedPlanId: plan.id });
     assert.equal(screen.api.state.authAudience, plan.audience);
     assert.match(screen.html, new RegExp(`value="${plan.id}" selected`));
   }
+  screen.api.route('register', { authAudience: 'partner', landingAudience: 'partner', commercialAudience: 'partner', selectedPlanId: '' });
+  assert.match(screen.html, /value="partner-presence"[^>]*>Presença no Hub · R\$\s65,00\/mês</);
+  assert.match(screen.html, /value="partner-highlight"[^>]*>Destaque no Hub · R\$\s99,00\/mês</);
+  assert.doesNotMatch(screen.html, /partner-professional|partner-national/);
+  assert.match(screen.html, />90 dias grátis · mensal depois</);
 });
 
 test('landing React oficial: o app monta src/landing-site na rota landing e não busca patrocinadores públicos', () => {

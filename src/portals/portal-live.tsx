@@ -255,7 +255,7 @@ function PartnerContents({ partnerId, planId }: { partnerId: string; planId: str
   const result = await deletePartnerContent(content);
   result.ok ? (showToast('success', 'Conteúdo removido.'), setVersion(value => value + 1)) : showToast('error', result.message);
  }
- if (!allowed) return <section className="commercial-panel"><h2>Disponível nos planos Profissional e Nacional</h2><p>Publique fotos e vídeos com descrição para apresentar seu trabalho às empresas. Altere seu plano em "Minha assinatura".</p></section>;
+ if (!allowed) return <section className="commercial-panel"><h2>Disponível no plano Destaque no Hub</h2><p>Publique fotos e vídeos com descrição para apresentar seu trabalho às empresas. Altere seu plano em "Minha assinatura".</p></section>;
  return <div className="commercial-grid-two partner-contents">
   <section className="commercial-panel"><h2>Novo conteúdo</h2><form className="partner-profile-form" onSubmit={publish}>
    <fieldset className="content-kind"><legend>Tipo</legend><label><input type="radio" name="kind" checked={form.kind === 'image'} onChange={() => setForm({ ...form, kind: 'image' })} /> Foto</label><label><input type="radio" name="kind" checked={form.kind === 'video'} onChange={() => setForm({ ...form, kind: 'video' })} /> Vídeo</label></fieldset>

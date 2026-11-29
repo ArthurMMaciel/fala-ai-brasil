@@ -95,8 +95,8 @@ export function ParceirosPage() {
       <p className="trial"><span>Integre o {brandName} como parceiro e selecione o plano mais adequado à visibilidade que deseja dar à sua atuação.</span></p></div>
     </div>
     <div className="pl-grid" style={{ "--n": "2" } as CSSProperties}>
-      <div className="pl rv"><h3>Presença no Hub</h3><p className="para">Para integrar o Hub e apresentar sua atuação profissional.</p><div className="val">R$ 65,00</div><div className="per" /><a className="btn btn-sec" href="#contato" style={{ marginTop: "auto" }}>Quero ser parceiro</a></div>
-      <div className="pl rv dest"><h3>Destaque no Hub</h3><p className="para">Para ampliar sua visibilidade e fortalecer sua presença no Hub.</p><div className="val">R$ 99,00</div><div className="per" /><a className="btn btn-acc" href="#contato" style={{ marginTop: "auto" }}>Quero ser parceiro</a></div>
+      <div className="pl rv"><h3>Presença no Hub</h3><p className="para">Para integrar o Hub e apresentar sua atuação profissional.</p><div className="val">R$ 65,00</div><div className="per">por mês, após 90 dias grátis</div><a className="btn btn-sec" href="/#cadastrar-plano-partner-presence" style={{ marginTop: "auto" }}>Escolher Presença no Hub</a></div>
+      <div className="pl rv dest"><h3>Destaque no Hub</h3><p className="para">Para ampliar sua visibilidade e fortalecer sua presença no Hub.</p><div className="val">R$ 99,00</div><div className="per">por mês, após 90 dias grátis</div><a className="btn btn-acc" href="/#cadastrar-plano-partner-highlight" style={{ marginTop: "auto" }}>Escolher Destaque no Hub</a></div>
     </div>
     <div className="pl-nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>Solução em fase de validação de mercado. Os planos de participação no Hub serão disponibilizados gratuitamente durante os primeiros 90 dias. Após esse período, serão aplicadas as condições comerciais do plano escolhido, conforme contrato de parceria.</div>
   </div>
@@ -110,7 +110,7 @@ export function ParceirosPage() {
         <img src="/landing/img/photo-1758273240360-76b908e7582a-900x1100.jpg" alt="" />
         <div className="tag"><b>Sua expertise. Novas oportunidades.</b><span>Integre o Hub do {brandName} e amplie sua presença no mercado empresarial. Tenha 90 dias de gratuidade no plano escolhido.</span></div>
       </div>
-      <ContactForm pagina="parceiros" perfil="Parceiro" organizacao copy={{ title: 'Torne-se nosso parceiro.', text: `Preencha seus dados e nossa equipe entrará em contato para apresentar o modelo de parceria comercial e as oportunidades de atuação no Hub de Serviços Especializados do ${brandName}.`, nome: 'Nome completo', email: 'E-mail', organizacao: 'Nome da empresa (quando aplicável)', nota: 'Os dados fornecidos serão utilizados para atendimento à sua solicitação e para a condução do processo de parceria comercial, conforme nossa Política de Privacidade.', botao: 'Quero ser parceiro' }} />
+      <ContactForm pagina="parceiros" perfil="Parceiro" organizacao variant="parceiro" copy={{ title: 'Torne-se nosso parceiro.', text: `Preencha seus dados e nossa equipe entrará em contato para apresentar o modelo de parceria comercial e as oportunidades de atuação no Hub de Serviços Especializados do ${brandName}.`, nome: 'Nome completo', email: 'E-mail', organizacao: 'Nome da empresa (quando aplicável)', nota: 'Os dados fornecidos serão utilizados para atendimento à sua solicitação e para a condução do processo de parceria comercial, conforme nossa Política de Privacidade.', botao: 'Quero ser parceiro' }} />
     </div>
   </div>
 </section>

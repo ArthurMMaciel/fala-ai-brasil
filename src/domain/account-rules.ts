@@ -357,7 +357,8 @@ export function validateCampaign(input: CampaignInput, today: string): string | 
 }
 
 // Conteúdos do parceiro (planos Profissional e Nacional): foto no Storage ou vídeo por link do YouTube/Vimeo.
-export const contentPlanIds = ["partner-professional", "partner-national"];
+// Destaque no Hub libera o que Profissional e Nacional liberavam (lote 7); os antigos ficam para dados antigos.
+export const contentPlanIds = ["partner-highlight", "partner-professional", "partner-national"];
 export function planIncludesContent(planId: string | null | undefined): boolean {
   return Boolean(planId && contentPlanIds.includes(planId));
 }

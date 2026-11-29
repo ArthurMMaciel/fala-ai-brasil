@@ -36,7 +36,7 @@ test('cadastro pago aguarda confirmação e confirmação duplicada não altera 
   assert.equal(commercial.hasDemoCommercialAccess(pending, now), false);
   const paid = commercial.confirmDemoPayment(pending, now);
   assert.equal(paid.status, 'active');
-  assert.equal(paid.paidCents, 24900);
+  assert.equal(paid.paidCents, 6500, 'Presença no Hub: R$ 65,00 (lote 7)');
   assert.equal(commercial.hasDemoCommercialAccess(paid, now), true);
   assert.throws(() => commercial.confirmDemoPayment(paid, now), /pagamento pendente/);
 });

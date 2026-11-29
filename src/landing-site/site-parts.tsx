@@ -3,6 +3,8 @@
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useState, type CSSProperties, type FormEvent, type ReactElement, type ReactNode } from 'react';
 import { maskPhone } from '../domain/account-rules';
 import { landingContactInput } from '../domain/landing-contact';
+import { brazilianStates } from '../domain/account-rules';
+import { contactSubjectLabels, employeeRanges, planInterestLabels, serviceModeLabels, type ContactExtra, type ContactSubject } from '../domain/contact-fields';
 import { isVisibleSitePage, siteMenu, sitePages, type SitePage, type SitePageId } from '../domain/site-pages';
 import { submitContactSolicitation, validateContactSolicitation } from '../services/contact-solicitations';
 import { FooterLogo, HeaderLogo } from './site-logos';
@@ -134,8 +136,16 @@ const defaultCopy: ContactCopy = {
   nota: 'Usaremos estes dados somente para responder ao seu pedido. Não escreva relatos nem informações sensíveis aqui.', botao: 'Solicitar contato',
 };
 
-export function ContactForm({ pagina, perfil, organizacao = false, copy }: { pagina: string; perfil: string; organizacao?: boolean; copy?: Partial<ContactCopy> }) {
+// Botões que abrem o formulário com assunto (ex.: "Solicitar relatório"): <a href="#contato" data-contact-subject="report_request">.
+export function ContactForm({ pagina, perfil, organizacao = false, copy, variant }: { pagina: string; perfil: string; organizacao?: boolean; copy?: Partial<ContactCopy>; variant?: 'empresa' | 'parceiro' }) {
   const c = { ...defaultCopy, ...copy };
+  const [subject, setSubject] = useState<ContactSubject>('contact');
+  useEffect(() => {
+    if (variant !== 'empresa') return;
+    const onClick = (event: MouseEvent) => { const target = (event.target as Element | null)?.closest?.('[data-contact-subject]'); const value = target?.getAttribute('data-contact-subject'); if (value && Object.prototype.hasOwnProperty.call(contactSubjectLabels, value)) setSubject(value as ContactSubject); };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [variant]);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
@@ -144,7 +154,9 @@ export function ContactForm({ pagina, perfil, organizacao = false, copy }: { pag
     if (sending) return;
     const data = new FormData(event.currentTarget);
     const field = (name: string) => { const value = data.get(name); return typeof value === 'string' ? value : ''; };
-    const input = landingContactInput({ perfil: field('perfil'), pagina, nome: field('nome'), email: field('email'), telefone: field('telefone'), organizacao: field('organizacao'), botField: field('bot-field') });
+    const extra: ContactExtra | undefined = variant === 'empresa' ? { subject, city: field('cidade'), jobTitle: field('cargo'), employeeRange: field('colaboradores') }
+      : variant === 'parceiro' ? { city: field('cidade'), state: field('uf'), specialty: field('area'), serviceMode: field('modalidade'), planInterest: field('plano') } : undefined;
+    const input = landingContactInput({ perfil: field('perfil'), pagina, nome: field('nome'), email: field('email'), telefone: field('telefone'), organizacao: field('organizacao'), botField: field('bot-field'), extra });
     if (!input) return setError('Não foi possível identificar a página do contato. Recarregue a página.');
     const problem = validateContactSolicitation(input);
     if (problem) return setError(problem);
@@ -167,11 +179,24 @@ export function ContactForm({ pagina, perfil, organizacao = false, copy }: { pag
       <h2>{c.title}</h2>
       <p style={{ color: 'var(--cinza)' }}>{c.text}</p>
       <input type="hidden" name="perfil" value={perfil} />
+      {variant === 'empresa' && subject !== 'contact' ? <p className="form-assunto" role="status">Assunto: {contactSubjectLabels[subject]}. <button type="button" className="link" onClick={() => setSubject('contact')}>Trocar para contato</button></p> : null}
       <div className="campos">
         <div className="campo full"><label htmlFor="nome">{c.nome}</label><input id="nome" name="nome" required maxLength={120} autoComplete="name" /></div>
         <div className="campo"><label htmlFor="email">{c.email}</label><input id="email" name="email" required maxLength={254} type="email" autoComplete="email" /></div>
         <div className="campo"><label htmlFor="tel">Telefone com DDD</label><input id="tel" name="telefone" required type="tel" inputMode="tel" maxLength={15} placeholder="(00) 00000-0000" autoComplete="tel" onInput={event => { event.currentTarget.value = maskPhone(event.currentTarget.value); }} /></div>
-        {organizacao ? <div className="campo full"><label htmlFor="org">{c.organizacao}</label><input id="org" name="organizacao" maxLength={120} autoComplete="organization" /></div> : null}
+        {organizacao ? <div className="campo full"><label htmlFor="org">{c.organizacao}</label><input id="org" name="organizacao" maxLength={120} autoComplete="organization" required={variant === 'empresa'} /></div> : null}
+        {variant === 'empresa' ? <>
+          <div className="campo"><label htmlFor="cidade">Cidade</label><input id="cidade" name="cidade" required maxLength={80} autoComplete="address-level2" /></div>
+          <div className="campo"><label htmlFor="cargo">Cargo ou função</label><input id="cargo" name="cargo" required maxLength={80} autoComplete="organization-title" /></div>
+          <div className="campo full"><label htmlFor="colaboradores">Número de colaboradores (opcional)</label><select id="colaboradores" name="colaboradores" defaultValue=""><option value="">Prefiro não informar</option>{employeeRanges.map(range => <option key={range} value={range}>{range}</option>)}</select></div>
+        </> : null}
+        {variant === 'parceiro' ? <>
+          <div className="campo full"><label htmlFor="area">Área de especialização</label><input id="area" name="area" required maxLength={80} /></div>
+          <div className="campo"><label htmlFor="cidade">Cidade</label><input id="cidade" name="cidade" required maxLength={80} autoComplete="address-level2" /></div>
+          <div className="campo"><label htmlFor="uf">Estado (UF)</label><select id="uf" name="uf" required defaultValue=""><option value="" disabled>Escolha</option>{brazilianStates.map(uf => <option key={uf} value={uf}>{uf}</option>)}</select></div>
+          <div className="campo"><label htmlFor="modalidade">Modalidade de atendimento</label><select id="modalidade" name="modalidade" required defaultValue=""><option value="" disabled>Escolha</option>{Object.entries(serviceModeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+          <div className="campo"><label htmlFor="plano">Plano de interesse</label><select id="plano" name="plano" required defaultValue=""><option value="" disabled>Escolha</option>{Object.entries(planInterestLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+        </> : null}
       </div>
       <div className="form-nota"><svg {...iconProps}><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>{c.nota}</div>
       <p className="form-erro" role="alert" hidden={!error}>{error}</p>
