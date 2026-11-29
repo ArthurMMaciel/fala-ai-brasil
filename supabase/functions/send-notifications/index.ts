@@ -76,9 +76,11 @@ async function connect(): Promise<SmtpConn> {
 
 const deps = {
   async claim(limit: number): Promise<ClaimRow[]> {
-    // Pede também os avisos à empresa não cadastrada (20261126130000). Banco ainda sem a migration (função sem
-    // p_include_notices, PGRST202): cai na chamada antiga, sem avisos, e as contas continuam recebendo.
-    let { data, error } = await service.rpc('notification_claim', { p_limit: limit, p_include_notices: true });
+    // Pede também os avisos à empresa não cadastrada (20261126130000) e o alerta de risco imediato à equipe
+    // (20261129200000). Banco ainda sem a migration do alerta (PGRST202): cai na chamada sem alerta; sem a dos avisos,
+    // na chamada antiga. As contas continuam recebendo em qualquer caso.
+    let { data, error } = await service.rpc('notification_claim', { p_limit: limit, p_include_notices: true, p_include_team_alerts: true });
+    if (error?.code === 'PGRST202') ({ data, error } = await service.rpc('notification_claim', { p_limit: limit, p_include_notices: true }));
     if (error?.code === 'PGRST202') ({ data, error } = await service.rpc('notification_claim', { p_limit: limit }));
     if (error) throw new Error('claim');
     return (data ?? []) as ClaimRow[];

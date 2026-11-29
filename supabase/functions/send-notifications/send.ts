@@ -11,9 +11,10 @@
 // - outro erro num destinatário: as linhas dele vão para nova tentativa (5 min, 30 min, 2 h, 6 h, 24 h; depois 'failed');
 // - log só com id da linha, tipo, resultado e tempo.
 
-export type Kind = 'worker_update' | 'company_update' | 'company_notice';
-export type Reason = 'update' | 'released' | 'closed' | 'response_returned' | 'notice';
-export interface ClaimRow { outbox_id: string; kind: Kind; reason?: Reason | null; email: string; remaining_today: number }
+export type Kind = 'worker_update' | 'company_update' | 'company_notice' | 'team_alert';
+export type Reason = 'update' | 'released' | 'closed' | 'response_returned' | 'notice' | 'immediate_risk';
+// protocol: só no alerta à equipe (team_alert); nulo nos outros tipos.
+export interface ClaimRow { outbox_id: string; kind: Kind; reason?: Reason | null; email: string; remaining_today: number; protocol?: string | null }
 export type MarkResult = 'sent' | 'retry' | 'release';
 
 export interface Mailer {
@@ -52,6 +53,21 @@ const COMPANY_SUBJECTS: Record<string, string> = {
 };
 export const WORKER_SUBJECT = 'Há uma novidade na sua manifestação na RH Escuta.Aí';
 export const NOTICE_SUBJECT = 'Existe uma manifestação sobre a sua empresa na RH Escuta.Aí';
+export const TEAM_LINK = `${SITE_URL}/#entrar`;
+
+// Alerta interno à equipe (risco imediato marcado pelo trabalhador): só o protocolo, sem conteúdo, empresa ou identidade.
+export function teamAlert(protocol: string): { subject: string; body: string } {
+  return {
+    subject: `RH Escuta.Aí: risco imediato marcado (${protocol})`,
+    body: [
+      'Olá.', '',
+      `Uma pessoa trabalhadora marcou risco imediato na manifestação ${protocol}.`,
+      `Abra a Operação e trate o caso com prioridade: ${TEAM_LINK}`, '',
+      'Este e-mail não traz o conteúdo do relato.', '',
+      'Você recebe este alerta porque faz parte da equipe da RH Escuta.Aí.',
+    ].join('\n'),
+  };
+}
 
 // Texto fixo por tipo e motivos, sem protocolo, categoria, empresa, situação nem conteúdo.
 // Trabalhador: com o caminho do opt-out (ADR-0020 D8). Empresa cadastrada: aviso de serviço da conta. Empresa não
@@ -106,12 +122,14 @@ export async function runBatch(deps: Deps, limit = DEFAULT_LIMIT, budgetMs = TIM
   // Estado por linha da fila e agrupamento por destinatário.
   const outbox = new Map<string, { kind: Kind; started: number; delivered: number; failed: string | null; deferred: boolean; deferCode: string }>();
   // Grupo = tipo + endereço; o aviso à empresa não cadastrada sai sempre sozinho (um e-mail por aviso).
-  const byEmail = new Map<string, { email: string; kind: Kind; ids: Set<string>; reasons: Set<string> }>();
+  // O alerta à equipe também sai sozinho (um e-mail por alerta e por pessoa da equipe).
+  const byEmail = new Map<string, { email: string; kind: Kind; ids: Set<string>; reasons: Set<string>; protocol: string | null }>();
   for (const r of rows) {
     if (!outbox.has(r.outbox_id)) outbox.set(r.outbox_id, { kind: r.kind, started: deps.now(), delivered: 0, failed: null, deferred: false, deferCode: 'daily_cap' });
     const email = r.email.trim().toLowerCase();
-    const key = r.kind === 'company_notice' ? `${r.kind}:${r.outbox_id}:${email}` : `${r.kind}:${email}`;
-    const g = byEmail.get(key) ?? { email, kind: r.kind, ids: new Set<string>(), reasons: new Set<string>() };
+    const alone = r.kind === 'company_notice' || r.kind === 'team_alert';
+    const key = alone ? `${r.kind}:${r.outbox_id}:${email}` : `${r.kind}:${email}`;
+    const g = byEmail.get(key) ?? { email, kind: r.kind, ids: new Set<string>(), reasons: new Set<string>(), protocol: r.protocol ?? null };
     g.ids.add(r.outbox_id);
     if (r.reason) g.reasons.add(r.reason);
     byEmail.set(key, g);
@@ -140,7 +158,8 @@ export async function runBatch(deps: Deps, limit = DEFAULT_LIMIT, budgetMs = TIM
       continue;
     }
     try {
-      const m = message(g.kind, g.reasons);
+      if (g.kind === 'team_alert' && !g.protocol) throw new Error('team_alert sem protocolo');
+      const m = g.kind === 'team_alert' ? teamAlert(g.protocol!) : message(g.kind, g.reasons);
       await mailer!.send(g.email, m.subject, m.body);
       summary.emails += 1;
       for (const id of g.ids) outbox.get(id)!.delivered += 1;

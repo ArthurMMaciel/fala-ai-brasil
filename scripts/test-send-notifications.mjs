@@ -206,6 +206,29 @@ test('rodada: aviso à empresa não cadastrada sai sozinho, um por linha, e cont
   assert.deepEqual(markOf(t.calls, 'u'), { id: 'u', result: 'release', code: 'daily_cap', messages: 0 });
 });
 
+test('alerta à equipe: só o protocolo, link da entrada e sem conteúdo', () => {
+  const { subject, body } = send.teamAlert('EAB-2026-1234');
+  assert.equal(subject, 'RH Escuta.Aí: risco imediato marcado (EAB-2026-1234)');
+  assert.match(body, /marcou risco imediato na manifestação EAB-2026-1234\./);
+  assert.match(body, /Abra a Operação e trate o caso com prioridade: https:\/\/[^\s]+\/#entrar\n/);
+  assert.match(body, /Este e-mail não traz o conteúdo do relato\./);
+  assert.doesNotMatch(subject + body, /empresa|CPF|nome|categoria/i);
+});
+
+test('rodada: alerta à equipe sai um por pessoa, sem agrupar; sem protocolo vai para nova tentativa', async () => {
+  const alert = (id, email, protocol) => ({ outbox_id: id, kind: 'team_alert', reason: 'immediate_risk', email, remaining_today: 300, protocol });
+  let t = makeDeps({ rows: [alert('t1', 'a@eq.invalid', 'EAB-1'), alert('t1', 'b@eq.invalid', 'EAB-1'), alert('t2', 'a@eq.invalid', 'EAB-2'),
+    row('w', 'worker_update', 'a@eq.invalid', 300, 'update')] });
+  let s = await send.runBatch(t.deps);
+  assert.equal(s.emails, 4);
+  assert.equal(t.calls.sent.filter((e) => e.subject.includes('risco imediato')).length, 3);
+  assert.deepEqual(markOf(t.calls, 't1'), { id: 't1', result: 'sent', code: null, messages: 2 });
+  t = makeDeps({ rows: [alert('t3', 'a@eq.invalid', null)] });
+  await send.runBatch(t.deps);
+  assert.equal(markOf(t.calls, 't3').result, 'retry');
+  assert.equal(t.calls.sent.length, 0);
+});
+
 test('rodada: teto do dia adia o excedente sem gastar tentativa', async () => {
   const t = makeDeps({ rows: [row('a', 'worker_update', 'a@x.invalid', 1), row('b', 'worker_update', 'b@x.invalid', 1)] });
   await send.runBatch(t.deps);
@@ -286,6 +309,7 @@ test('index.ts: segredo do agendador em tempo constante, sem JWT, só as duas RP
   assert.match(src, /SMTP_PORT = 465/);
   assert.deepEqual([...new Set([...src.matchAll(/rpc\('([a-z_]+)'/g)].map((m) => m[1]))].sort(), ['notification_claim', 'notification_mark']);
   assert.match(src, /p_include_notices: true/);
+  assert.match(src, /p_include_team_alerts: true/);
   assert.match(src, /PGRST202/);
   assert.match(src, /FROM_NAME = 'RH Escuta\.Aí'/);
   assert.equal((src.match(/console\.log/g) ?? []).length, 3);
