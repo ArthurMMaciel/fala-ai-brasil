@@ -5,6 +5,7 @@ import { showToast } from '../app/toast';
 import { brazilianStates, formatPhone, isValidCnpj, isValidPhone, maskCnpj, maskPhone } from '../domain/account-rules';
 import { companyContactPhoneEnabled, involvementLabels, noticeConsentMissing, noticeConsentQuestion, noticeContactPayload, noticeContactsPayload, noticeTexts, noticeTextsInReview, registeredContactTexts, validateManualCompany, validateNoticeContacts, contactFilled, contactsConsentText, emptyExtraContact, maxNoticeContacts, multipleNoticeContactsEnabled, type ExtraNoticeContact, type Involvement, type NoticeConsent, type NoticeContactInput } from '../domain/company-notice';
 import { brandName } from '../domain/brand';
+import { goodFaithDeclaration, goodFaithInReview, goodFaithMissing } from '../domain/good-faith';
 import { SurveyOffer } from './workplace-survey';
 import { aiTriageUiEnabled, flowText, riskNoticeLast, immediateRiskFromAnswer, immediateRiskOptions, immediateRiskQuestion, immediateRiskTeamNotice, womenHotline } from '../domain/ai-triage';
 import { setComplaintImmediateRisk } from '../services/ai-triage';
@@ -139,6 +140,8 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
  const [extraContacts, setExtraContacts] = useState<ExtraNoticeContact[]>([]);
  const [error, setError] = useState('');
  const [busy, setBusy] = useState(false);
+ // Declaração de boa-fé na revisão: obrigatória para enviar; ainda não vai ao banco.
+ const [goodFaith, setGoodFaith] = useState(false);
  // Manifestação já enviada: id para a pesquisa de ambiente opcional (ADR-0028), oferecida na tela final.
  const [createdId, setCreatedId] = useState<string | null>(null);
  // Edição no lugar, na revisão: rascunho separado até "Salvar alterações".
@@ -188,6 +191,7 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
  }
  async function submit() {
   if (editing) return setError('Salve ou cancele a alteração do relato antes de enviar.');
+  if (!goodFaith) return setError(goodFaithMissing);
   if (draft.original.trim().length < 10) return setError('Conte o que aconteceu com pelo menos 10 caracteres.');
   setBusy(true);
   if (anonymous) return submitAnonymous();
@@ -242,7 +246,7 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
  } else if (key === 'notice') {
   const update = (next: Partial<NoticeContactInput>) => { setNotice(current => ({ ...current, ...next })); setError(''); };
   const filled = Boolean(notice.email.trim() || (companyContactPhoneEnabled && (notice.phone ?? '').replace(/\D/g, '')));
-  body = <><h2>{registered ? 'Contato na empresa' : 'Aviso à empresa'}</h2><p className="muted">{registered ? registeredContactTexts.intro : anonymous ? `Na manifestação anônima não consultamos se esta empresa já usa a ${brandName}. Se ainda não usar, diga se autoriza a equipe a avisá-la de que existe um relato. Se quiser, indique também um contato da empresa, como o RH. Sem contato, a equipe pode usar o e-mail público da empresa na Receita Federal, só com a sua autorização.` : `Esta empresa ainda não usa a ${brandName}. Diga se autoriza a equipe a avisar a empresa de que existe um relato. Se quiser, indique também um contato da empresa, como o RH. Sem contato, a equipe pode usar o e-mail público da empresa na Receita Federal, só com a sua autorização.`}</p>
+  body = <><h2>{registered ? 'Contato na empresa' : 'Aviso à empresa'}</h2><p className="muted">{registered ? registeredContactTexts.intro : anonymous ? `Na manifestação anônima não consultamos se esta empresa já usa a ${brandName}. Se ainda não usar, diga se autoriza a equipe a avisá-la de que existe um relato. Indique também pelo menos um contato da empresa, como o RH, com e-mail ou telefone. Se o contato puder estar envolvido, a equipe pode usar o e-mail público da empresa na Receita Federal, só com a sua autorização.` : `Esta empresa ainda não usa a ${brandName}. Diga se autoriza a equipe a avisar a empresa de que existe um relato. Indique também pelo menos um contato da empresa, como o RH, com e-mail ou telefone. Se o contato puder estar envolvido, a equipe pode usar o e-mail público da empresa na Receita Federal, só com a sua autorização.`}</p>
    {noticeTextsInReview && <p className="legal-review-banner">Texto em revisão jurídica.</p>}
    {!registered && <fieldset className="response-rating"><legend>{noticeConsentQuestion}</legend>
     <label className="check-row"><input type="radio" name="notice-consent" value="yes" checked={noticeConsent === 'yes'} onChange={() => { setNoticeConsent('yes'); setError(''); }} /> <span>Sim</span></label>
@@ -289,8 +293,10 @@ export function ComplaintWizard({ companies, initialCompanyId = '', onCancel, on
     <p>{contacts.length > 1 ? 'Os contatos só são guardados' : 'O contato só é guardado'} quando você envia a manifestação.</p></div> : <p className="muted small">{registered ? 'Nenhum contato na empresa indicado.' : 'Nenhum contato indicado.'}</p>}
    {!registered && <p className="muted small">{noticeConsent === 'yes' ? 'Você autorizou o aviso à empresa, que sai só depois da revisão da equipe.' : 'Você não autorizou o aviso: nada será enviado à empresa.'} A autorização só é guardada quando você envia a manifestação.</p>}
    <p className="muted small">As respostas de contexto ficam só nesta tela e não são armazenadas.</p>
+   <label className="check-row good-faith"><input type="checkbox" checked={goodFaith} onChange={event => { setGoodFaith(event.target.checked); setError(''); }} /> <span>{goodFaithDeclaration}</span></label>
+   {goodFaithInReview && <p className="legal-review-banner">Texto em revisão jurídica.</p>}
    <div className="notice warn direct-send-warning" role="note">{directSendWarning}</div>
-   {errorLine}<div className="nav-actions">{back}<button className="btn primary" type="button" disabled={busy || Boolean(editing)} onClick={submit}>{busy ? 'Enviando…' : 'Enviar manifestação'}</button></div></>;
+   {errorLine}<div className="nav-actions">{back}<button className="btn primary" type="button" disabled={busy || Boolean(editing) || !goodFaith} onClick={submit}>{busy ? 'Enviando…' : 'Enviar manifestação'}</button></div></>;
  }
  const stepTitle = key === 'context' ? contextSteps[step].title : titles[key];
  return <><button className="text-action worker-back" onClick={onCancel}>← Voltar</button>

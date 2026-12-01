@@ -8,7 +8,7 @@ export const noticeTextsInReview = true;
 // Endereço em texto vira link no Gmail ("www.", ".com.br"), e a ADR-0023 proíbe link no aviso à empresa não
 // cadastrada, contra phishing. Substitui a decisão de 2026-11-19 (endereço como texto).
 export const noticeTexts = {
-  field: 'E-mail da empresa para o aviso (opcional)',
+  field: 'E-mail da empresa para o aviso',
   help: 'Prefira um canal institucional, como RH, ouvidoria ou o contato do site. Não indique o e-mail pessoal de alguém.',
   question: 'A pessoa desse contato pode estar envolvida no que você relata?',
   // Consentimento do contato: só o uso como segundo canal (contrato do Back 40417ac, em revisão jurídica).
@@ -45,9 +45,10 @@ export const companyContactPhoneEnabled = true;
 
 // Empresa cadastrada: o contato fica só com a equipe, como segundo canal; a empresa não vê.
 export const registeredContactTexts = {
-  intro: `Se quiser, indique um contato da empresa, como o RH. Esse contato fica só com a equipe da ${brandName}, como segundo canal desta manifestação. A empresa não vê o contato que você indicar. É opcional.`,
-  email: 'E-mail de contato na empresa (opcional)',
-  phone: 'Telefone de contato na empresa (opcional)',
+  // Contato obrigatório (decisão do responsável para o piloto de 2026-11-30, repassada pelo Gestor).
+  intro: `Indique pelo menos um contato da empresa, como o RH, com e-mail ou telefone. Esse contato fica só com a equipe da ${brandName}, como segundo canal desta manifestação. A empresa não vê o contato que você indicar.`,
+  email: 'E-mail de contato na empresa',
+  phone: 'Telefone de contato na empresa',
   consent: noticeTexts.consent,
   missingConsent: 'Para indicar um contato, confirme o uso dele pela equipe.',
 };
@@ -147,8 +148,31 @@ export interface ExtraNoticeContact { email: string; phone: string; involvement:
 export const emptyExtraContact = (): ExtraNoticeContact => ({ email: '', phone: '', involvement: '' });
 export const contactFilled = (contact: { email: string; phone?: string }) => Boolean(contact.email.trim() || (companyContactPhoneEnabled && phoneDigits(contact.phone ?? '')));
 
+// Pelo menos 1 contato com e-mail ou telefone (piloto de 2026-11-30). Um contato que "pode estar envolvido" conta:
+// ele fica registrado para a equipe, que não o usa. Exigir um segundo contato não envolvido travaria quem só conhece
+// o canal da pessoa envolvida; nesse caso, a equipe decide pelo e-mail da Receita (com a autorização do aviso).
+export const noticeContactRequired = 'Indique pelo menos um contato da empresa, com e-mail ou telefone.';
+
+// Contatos repetidos entre si: e-mail sem diferença de maiúsculas e espaços; telefone só pelos dígitos.
+export function duplicateNoticeContact(contacts: { email: string; phone?: string }[]): string | null {
+  const seen: { number: number; email: string; phone: string }[] = [];
+  for (const [index, contact] of contacts.entries()) {
+    if (!contactFilled(contact)) continue;
+    const number = index + 1;
+    const email = contact.email.trim().toLowerCase();
+    const phone = companyContactPhoneEnabled ? phoneDigits(contact.phone ?? '') : '';
+    const sameEmail = email ? seen.find(item => item.email === email) : undefined;
+    if (sameEmail) return `Contato ${number}: o e-mail é o mesmo do contato ${sameEmail.number}.`;
+    const samePhone = phone ? seen.find(item => item.phone === phone) : undefined;
+    if (samePhone) return `Contato ${number}: o telefone é o mesmo do contato ${samePhone.number}.`;
+    seen.push({ number, email, phone });
+  }
+  return null;
+}
+
 /** Valida o primeiro contato (regra atual) e os adicionais, com o número do contato na mensagem. */
 export function validateNoticeContacts(first: NoticeContactInput, extras: ExtraNoticeContact[], registered = false): string | null {
+  if (!contactFilled(first) && !extras.some(contactFilled)) return noticeContactRequired;
   const firstProblem = validateNoticeContact(first, registered);
   if (firstProblem) return extras.some(contactFilled) && firstProblem !== registeredContactTexts.missingConsent ? `Contato 1: ${firstProblem}` : firstProblem;
   for (const [index, extra] of extras.entries()) {
@@ -156,7 +180,7 @@ export function validateNoticeContacts(first: NoticeContactInput, extras: ExtraN
     const problem = validateNoticeContact({ ...extra, consent: first.consent }, registered);
     if (problem) return problem === registeredContactTexts.missingConsent ? problem : `Contato ${index + 2}: ${problem}`;
   }
-  return null;
+  return duplicateNoticeContact([first, ...extras]);
 }
 
 /** Lista para p.notice_contacts (contrato futuro): só os contatos preenchidos e válidos, até 3, na ordem da tela. */
