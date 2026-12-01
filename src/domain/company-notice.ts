@@ -44,11 +44,19 @@ export const involvementLabels: Record<Exclude<Involvement, ''>, string> = { yes
 export const companyContactPhoneEnabled = true;
 
 // Empresa cadastrada: o contato fica só com a equipe, como segundo canal; a empresa não vê.
+// Contato utilizável obrigatório (piloto de 2026-11-30, decisão do responsável repassada pelo Gestor): pelo menos 1
+// contato com e-mail ou telefone válido e envolvimento "Não". Para empresa NÃO cadastrada vale sempre (sem contato, a
+// manifestação não tem para onde ir). Para empresa cadastrada, que recebe pela própria conta, a regra depende desta
+// constante, LIGADA até o responsável decidir. Desligada, o contato da cadastrada volta a ser opcional.
+export const usableContactRequiredForRegistered = true;
+export const usableContactRequired = (registered: boolean) => !registered || usableContactRequiredForRegistered;
+
 export const registeredContactTexts = {
-  // Contato obrigatório (decisão do responsável para o piloto de 2026-11-30, repassada pelo Gestor).
-  intro: `Indique pelo menos um contato da empresa, como o RH, com e-mail ou telefone. Esse contato fica só com a equipe da ${brandName}, como segundo canal desta manifestação. A empresa não vê o contato que você indicar.`,
-  email: 'E-mail de contato na empresa',
-  phone: 'Telefone de contato na empresa',
+  intro: usableContactRequiredForRegistered
+    ? `Indique pelo menos um contato da empresa que não esteja envolvido no que você relata, como o RH ou outra área, com e-mail ou telefone. Esse contato fica só com a equipe da ${brandName}, como segundo canal desta manifestação. A empresa não vê o contato que você indicar.`
+    : `Se quiser, indique um contato da empresa, como o RH. Esse contato fica só com a equipe da ${brandName}, como segundo canal desta manifestação. A empresa não vê o contato que você indicar. É opcional.`,
+  email: usableContactRequiredForRegistered ? 'E-mail de contato na empresa' : 'E-mail de contato na empresa (opcional)',
+  phone: usableContactRequiredForRegistered ? 'Telefone de contato na empresa' : 'Telefone de contato na empresa (opcional)',
   consent: noticeTexts.consent,
   missingConsent: 'Para indicar um contato, confirme o uso dele pela equipe.',
 };
@@ -148,10 +156,10 @@ export interface ExtraNoticeContact { email: string; phone: string; involvement:
 export const emptyExtraContact = (): ExtraNoticeContact => ({ email: '', phone: '', involvement: '' });
 export const contactFilled = (contact: { email: string; phone?: string }) => Boolean(contact.email.trim() || (companyContactPhoneEnabled && phoneDigits(contact.phone ?? '')));
 
-// Pelo menos 1 contato com e-mail ou telefone (piloto de 2026-11-30). Um contato que "pode estar envolvido" conta:
-// ele fica registrado para a equipe, que não o usa. Exigir um segundo contato não envolvido travaria quem só conhece
-// o canal da pessoa envolvida; nesse caso, a equipe decide pelo e-mail da Receita (com a autorização do aviso).
+// Mensagens do contato obrigatório. "Sim" e "Não sei" contam como possivelmente envolvido: o contato fica registrado
+// para a equipe, que não o usa, e não conta como o contato utilizável.
 export const noticeContactRequired = 'Indique pelo menos um contato da empresa, com e-mail ou telefone.';
+export const noticeContactUninvolvedRequired = 'Indique ao menos um contato da empresa que não esteja envolvido no que você relata, como o RH ou outra área.';
 
 // Contatos repetidos entre si: e-mail sem diferença de maiúsculas e espaços; telefone só pelos dígitos.
 export function duplicateNoticeContact(contacts: { email: string; phone?: string }[]): string | null {
@@ -172,7 +180,8 @@ export function duplicateNoticeContact(contacts: { email: string; phone?: string
 
 /** Valida o primeiro contato (regra atual) e os adicionais, com o número do contato na mensagem. */
 export function validateNoticeContacts(first: NoticeContactInput, extras: ExtraNoticeContact[], registered = false): string | null {
-  if (!contactFilled(first) && !extras.some(contactFilled)) return noticeContactRequired;
+  const required = usableContactRequired(registered);
+  if (!contactFilled(first) && !extras.some(contactFilled)) return required ? noticeContactRequired : null;
   const firstProblem = validateNoticeContact(first, registered);
   if (firstProblem) return extras.some(contactFilled) && firstProblem !== registeredContactTexts.missingConsent ? `Contato 1: ${firstProblem}` : firstProblem;
   for (const [index, extra] of extras.entries()) {
@@ -180,7 +189,10 @@ export function validateNoticeContacts(first: NoticeContactInput, extras: ExtraN
     const problem = validateNoticeContact({ ...extra, consent: first.consent }, registered);
     if (problem) return problem === registeredContactTexts.missingConsent ? problem : `Contato ${index + 2}: ${problem}`;
   }
-  return duplicateNoticeContact([first, ...extras]);
+  const duplicate = duplicateNoticeContact([first, ...extras]);
+  if (duplicate) return duplicate;
+  if (required && ![first, ...extras].some(contact => contactFilled(contact) && contact.involvement === 'no')) return noticeContactUninvolvedRequired;
+  return null;
 }
 
 /** Lista para p.notice_contacts (contrato futuro): só os contatos preenchidos e válidos, até 3, na ordem da tela. */

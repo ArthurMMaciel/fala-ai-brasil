@@ -34,16 +34,35 @@ test('contato obrigatório: sem e-mail nem telefone não avança, com mensagem c
   assert.equal(notice.validateNoticeContacts(first({ email: '' }), [extra()], false), notice.noticeContactRequired);
   assert.equal(notice.validateNoticeContacts(first(), [], true), null);
   assert.equal(notice.validateNoticeContacts(first({ email: '', phone: '(11) 91234-5678' }), [], true), null, 'telefone sozinho basta');
-  // Um contato que "pode estar envolvido" conta como o contato obrigatório (fica registrado; a equipe não o usa).
-  assert.equal(notice.validateNoticeContacts(first({ involvement: 'yes' }), [], false), null);
-  assert.equal(notice.validateNoticeContacts(first({ involvement: 'unknown' }), [], true), null);
+  // Contato utilizável (complemento do Gestor em 2026-11-30): "Sim" e "Não sei" contam como envolvido e não bastam.
+  const uninvolved = 'Indique ao menos um contato da empresa que não esteja envolvido no que você relata, como o RH ou outra área.';
+  assert.equal(notice.noticeContactUninvolvedRequired, uninvolved);
+  assert.equal(notice.validateNoticeContacts(first({ involvement: 'yes' }), [], false), uninvolved);
+  assert.equal(notice.validateNoticeContacts(first({ involvement: 'unknown' }), [], true), uninvolved);
+  assert.equal(notice.validateNoticeContacts(first({ involvement: 'yes' }), [extra({ email: 'chefe2@empresa-teste.com.br', involvement: 'unknown' })], false), uninvolved, 'todos envolvidos: pede outro');
+  assert.equal(notice.validateNoticeContacts(first({ involvement: 'yes' }), [extra({ email: 'ouvidoria@empresa-teste.com.br', involvement: 'no' })], false), null, 'um não envolvido basta');
+  assert.equal(notice.usableContactRequiredForRegistered, true, 'começa ligado: obrigatório também para empresa cadastrada');
   // Pergunta de envolvimento e consentimento continuam valendo.
   assert.match(notice.validateNoticeContacts(first({ involvement: '' }), [], true), /envolvida/);
   assert.match(notice.validateNoticeContacts(first({ consent: false }), [], true), /confirme/);
   // Textos de tela sem "opcional".
   for (const label of [notice.noticeTexts.field, notice.registeredContactTexts.email, notice.registeredContactTexts.phone, notice.registeredContactTexts.intro]) assert.doesNotMatch(label, /opcional/i, label);
-  assert.match(notice.registeredContactTexts.intro, /pelo menos um contato/);
-  assert.doesNotMatch(wizard, /Se quiser, indique também um contato|Sem contato, a equipe/);
+  assert.match(notice.registeredContactTexts.intro, /pelo menos um contato da empresa que não esteja envolvido/);
+  assert.doesNotMatch(wizard, /Se quiser, indique também um contato|Sem contato, a equipe|Se o contato puder estar envolvido/);
+  assert.equal((wizard.match(/Indique também pelo menos um contato da empresa que não esteja envolvido no que você relata/g) ?? []).length, 2, 'não cadastrada e anônima');
+});
+
+test('constante desligada: empresa cadastrada volta a ter contato opcional; não cadastrada continua obrigatória', async () => {
+  const source = compile('src/domain/company-notice.ts').replace('usableContactRequiredForRegistered = true', 'usableContactRequiredForRegistered = false');
+  const off = await import(asUrl(source.replace(/from ['"]\.\/account-rules['"]/, `from '${rulesUrl}'`).replace(/from ['"]\.\/brand['"]/, `from '${brandUrl}'`)));
+  assert.equal(off.usableContactRequiredForRegistered, false);
+  assert.equal(off.validateNoticeContacts(first({ email: '' }), [], true), null, 'cadastrada sem contato');
+  assert.equal(off.validateNoticeContacts(first({ involvement: 'yes' }), [], true), null, 'cadastrada só com envolvido');
+  assert.equal(off.validateNoticeContacts(first({ email: '' }), [], false), off.noticeContactRequired, 'não cadastrada sem contato');
+  assert.equal(off.validateNoticeContacts(first({ involvement: 'unknown' }), [], false), off.noticeContactUninvolvedRequired, 'não cadastrada só com envolvido');
+  assert.match(off.registeredContactTexts.email, /\(opcional\)/);
+  // Repetição e formato valem nos dois casos.
+  assert.equal(off.validateNoticeContacts(first(), [extra({ email: 'RH@empresa-teste.com.br' })], true), 'Contato 2: o e-mail é o mesmo do contato 1.');
 });
 
 test('contatos repetidos: e-mail sem caixa e espaços, telefone pelos dígitos, apontando qual repete', () => {
