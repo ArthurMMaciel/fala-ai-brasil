@@ -46,9 +46,10 @@ export const companyContactPhoneEnabled = true;
 // Empresa cadastrada: o contato fica só com a equipe, como segundo canal; a empresa não vê.
 // Contato utilizável obrigatório (piloto de 2026-11-30, decisão do responsável repassada pelo Gestor): pelo menos 1
 // contato com e-mail ou telefone válido e envolvimento "Não". Para empresa NÃO cadastrada vale sempre (sem contato, a
-// manifestação não tem para onde ir). Para empresa cadastrada, que recebe pela própria conta, a regra depende desta
-// constante, LIGADA até o responsável decidir. Desligada, o contato da cadastrada volta a ser opcional.
-export const usableContactRequiredForRegistered = true;
+// manifestação não tem para onde ir; no CNPJ preenchido à mão, provavelmente não há e-mail da Receita). Para empresa
+// cadastrada, que recebe pela própria conta, a regra depende desta constante: DESLIGADA por decisão do responsável
+// ("contato obrigatório só para não cadastrada", 2026-11-30). Desligada, o contato da cadastrada é opcional.
+export const usableContactRequiredForRegistered = false;
 export const usableContactRequired = (registered: boolean) => !registered || usableContactRequiredForRegistered;
 
 export const registeredContactTexts = {
