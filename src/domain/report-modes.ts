@@ -8,7 +8,7 @@ export const anonymousReportEnabled = false;
 export const reportModes = {
   confidential: {
     title: 'Manifestação sigilosa',
-    text: `O trabalhador informa seu nome e seus dados pessoais ao ${brandName}, mas sua identidade é protegida e não é compartilhada com a empresa denunciada, ressalvadas as hipóteses legais aplicáveis.`,
+    text: `O trabalhador informa seu nome e seus dados pessoais ao ${brandName}, mas sua identidade é protegida e não é compartilhada com a empresa denunciada, a menos que você deseje se identificar.`,
   },
   anonymous: {
     title: 'Manifestação anônima',
