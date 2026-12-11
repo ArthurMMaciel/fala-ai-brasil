@@ -102,8 +102,8 @@ html:has(#escuta-site){scroll-behavior:smooth}
 #escuta-site .prof:hover img{transform:scale(1.06)}
 #escuta-site .prof:nth-child(odd){border-radius:0 125px 125px 125px}
 #escuta-site .prof:nth-child(even){border-radius:125px 125px 0 125px}
-#escuta-site .prof span{position:absolute;left:16px;bottom:16px;background:#fff;color:var(--azul);font-weight:600;font-size:14px;padding:8px 14px;border-radius:99px}
-#escuta-site .prof:nth-child(even) span{left:auto;right:16px;bottom:auto;top:16px}
+#escuta-site .prof span{position:absolute;left:16px;top:16px;background:#fff;color:var(--azul);font-weight:600;font-size:14px;padding:8px 14px;border-radius:99px}
+#escuta-site .prof:nth-child(even) span{left:auto;top:auto;right:16px;bottom:16px}
 @keyframes scroll{to{transform:translateX(calc(-50% - 11px))}}
 
 /* QUEM SOMOS */
@@ -404,6 +404,7 @@ html:has(#escuta-site){scroll-behavior:smooth}
 #escuta-site .pl-grid{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:20px;margin-top:40px}
 /* Serviços da empresa (4 cartões, revisão de 2026-11-29): 2 colunas em telas médias; valor "sob consulta" menor. */
 #escuta-site .pl-grid.four .val.sob{font-size:24px}
+#escuta-site .pl-grid.four .pl{text-align:center}
 @media (max-width:1180px){#escuta-site .pl-grid.four{grid-template-columns:repeat(2,1fr)}}
 #escuta-site .pl{background:#fff;border-radius:0 28px 28px 28px;padding:32px 28px;display:flex;flex-direction:column;position:relative;border:2px solid transparent}
 #escuta-site .pl:nth-child(even){border-radius:28px 28px 0 28px}
