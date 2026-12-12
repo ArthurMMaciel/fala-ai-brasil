@@ -38,7 +38,8 @@ test('textos por modo: off e assist mantêm os de hoje, on mostra os novos; leit
   assert.match(wizard, /\{riskNoticeLast\(aiMode\)\} \{womenHotline\}/);
   assert.doesNotMatch(wizard, /Nenhum contato com a empresa é feito de forma automática/, 'a frase vem do domínio');
   for (const file of ['src/portals/complaint-wizard.tsx', 'src/portals/worker-portal-live.tsx', 'src/landing-site/pages/inicio.tsx']) assert.doesNotMatch(readFileSync(file, 'utf8'), /A equipe confere e libera para a empresa\./, file);
-  assert.match(readFileSync('src/landing-site/pages/inicio.tsx', 'utf8'), /isAutomaticMode\(aiMode\) \? 'Casos de risco ficam com a equipe' : 'A equipe confere antes de liberar'/);
+  // Revisão Page RH 02 (2026-12-11): o selo "A equipe confere antes de liberar" saiu do topo da página do trabalhador.
+  assert.doesNotMatch(readFileSync('src/landing-site/pages/inicio.tsx', 'utf8'), /A equipe confere antes de liberar/);
 });
 
 test('chave da IA: estados, motivo de 10 a 500 e confiança de 0 a 1', () => {

@@ -18,7 +18,7 @@ export function InicioPage() {
       <h1>Sua voz merece <em>espaço.</em></h1>
       <p className="lead">Conte sua experiência no trabalho e acompanhe os próximos passos.</p>
       <div className="hero-ctas"><a className="btn btn-pri" href="/#cadastrar">Relatar uma situação <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a><a className="btn btn-sec" href="/#entrar">Acompanhar meu relato</a></div>
-      <div className="trust"><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg></i>Sigiloso</div><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.3 5 1.4 5 3.4-2.2 3.3-5 3.3-5-1.2-5-3" /></svg></i>Gratuito</div><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3 8-8" /><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" /></svg></i>{isAutomaticMode(aiMode) ? 'Casos de risco ficam com a equipe' : 'A equipe confere antes de liberar'}</div></div>
+      <div className="trust"><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg></i>Sigiloso</div><div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.3 5 1.4 5 3.4-2.2 3.3-5 3.3-5-1.2-5-3" /></svg></i>Gratuito</div></div>
       
     </div>
     <div className="hero-art rv" aria-hidden="true">
@@ -49,8 +49,8 @@ export function InicioPage() {
     </div>
     <div className="rv">
       <span className="eyebrow">Quem somos · Nosso objetivo</span>
-      <h2>Um relato não pode terminar no envio.</h2>
-      <p className="lead">A {brandName} está construindo um percurso de escuta psicossocial para que relatos não terminem no envio. O acesso de quem trabalha é gratuito.</p>
+      <h2>Um relato não pode parar no tempo.</h2>
+      <p className="lead">O {brandName} está construindo um percurso de escuta psicossocial para que a voz de cada trabalhador seja ouvida e suas manifestações recebam a devida atenção.</p>
       <div className="valores"><div className="valor"><i style={{ background: "var(--azul)" }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9h8M8 12h5" /></svg></i><b>Escuta de verdade</b><p>Atenção e respeito, sem julgamento.</p></div><div className="valor"><i style={{ background: "var(--verde)" }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg></i><b>Sigilo como regra</b><p>Seus dados de identificação não vão para empresa.</p></div><div className="valor"><i style={{ background: "var(--amarelo)", color: "var(--tinta)" }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /><path d="M12 12l6-6" /></svg></i><b>Prevenção</b><p>Sinais vistos cedo, antes de virar problema.</p></div><div className="valor"><i style={{ background: "var(--profundo)" }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z" /></svg></i><b>Independência</b><p>Ninguém compra influência sobre a escuta.</p></div></div>
     </div>
   </div>
@@ -62,12 +62,11 @@ export function InicioPage() {
       <span className="preco-sel">Sempre gratuito</span>
       <span className="eyebrow">Seu acesso</span>
       <div className="preco-v"><small>R$</small><span>0</span></div>
-      <p>para relatar e acompanhar. Sem plano, sem cartão.</p>
+      <p>para relatar e acompanhar.</p>
       <ul className="check">
         <li>Relatar e acompanhar sem custo</li>
         <li>Seu nome não vai para a empresa</li>
         <li>Acompanhamento de cada etapa</li>
-        <li>O pagamento não define prioridade de atendimento</li>
       </ul>
       <dl className="modalidades">{visibleReportModes().map(mode => <div key={mode.title}><dt>{mode.title}</dt><dd>{mode.text}</dd></div>)}</dl>
       <a className="btn btn-pri" href="/#cadastrar">Criar conta gratuita</a>
@@ -77,7 +76,7 @@ export function InicioPage() {
     <div className="gratis-art rv">
       <span className="eyebrow">Seu acesso</span>
       <h2>Para você, o acesso é gratuito.</h2>
-      <p className="lead" style={{ marginBottom: "30px" }}>Você não precisa contratar um plano para relatar e acompanhar. Empresas, parceiros e patrocinadores não têm acesso ao seu relato nem à sua identidade.</p>
+      <p className="lead" style={{ marginBottom: "30px" }}>Sua voz merece ser ouvida. Registre e acompanhe suas manifestações de forma gratuita, com respeito à sua privacidade e à confidencialidade das informações.</p>
       <img src="/landing/img/photo-1538688423619-a81d3f23454b-1000x800.jpg" alt="Colegas de trabalho conversando e sorrindo" />
     </div>
   </div>
@@ -88,7 +87,7 @@ export function InicioPage() {
     <div className="rv"><span className="eyebrow">O percurso</span><h2>Do relato ao retorno.</h2><p className="lead">3 passos. Você no controle do começo ao fim.</p></div>
     <div className="steps"><article className="step rv"><div className="step-img"><img src="/landing/img/photo-1766066014237-00645c74e9c6-700x400.jpg" alt="Pessoa usando computador" /><span className="step-n" style={{ background: "var(--azul)", color: "#fff" }}>1</span></div>
         <div className="step-body"><h3>Conte</h3><p>Descreva o que aconteceu com as suas palavras.</p></div><span className="arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span></article><article className="step rv"><div className="step-img"><img src="/landing/img/photo-1742203103007-8b79bdede0f8-700x400.jpg" alt="Mulher revisando informações" /><span className="step-n" style={{ background: "var(--verde)", color: "#fff" }}>2</span></div>
-        <div className="step-body"><h3>Revise</h3><p>Releia o seu relato antes de enviar. {flowText(aiMode)}</p></div><span className="arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span></article><article className="step rv"><div className="step-img"><img src="/landing/img/photo-1761839258605-d1b118266ccc-700x400.jpg" alt="Homem conversando e sendo ouvido" /><span className="step-n" style={{ background: "var(--amarelo)", color: "var(--tinta)" }}>3</span></div>
+        <div className="step-body"><h3>Revise</h3><p>Antes de enviar, certifique-se de que seu relato está claro, completo e corresponde à situação vivenciada.</p></div><span className="arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span></article><article className="step rv"><div className="step-img"><img src="/landing/img/photo-1761839258605-d1b118266ccc-700x400.jpg" alt="Homem conversando e sendo ouvido" /><span className="step-n" style={{ background: "var(--amarelo)", color: "var(--tinta)" }}>3</span></div>
         <div className="step-body"><h3>Acompanhe</h3><p>Volte para ver registros e respostas.</p></div></article></div>
   </div>
 </section>
@@ -101,7 +100,7 @@ export function InicioPage() {
         <span className="eyebrow">Próximo passo</span>
         <h2>Você decide quando começar.</h2>
         <p>Quando se sentir pronto, é só começar. E você volta para acompanhar quando quiser.</p>
-        <div className="aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>Esta é uma demonstração: use somente dados fictícios. A plataforma não substitui serviços de saúde, orientação jurídica ou atendimento de urgência.</div>
+        <div className="aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>O {brandName} é uma empresa pública de escuta ao trabalhador. Este serviço não substitui serviços de saúde, orientação jurídica ou atendimento de urgência.</div>
         <a className="btn btn-ama" href="/#cadastrar">Relatar uma situação <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
       </div>
     </div>

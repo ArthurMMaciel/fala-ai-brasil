@@ -38,23 +38,26 @@ test('nome antigo do produto não volta às telas', () => {
 
 // Revisão da Michele (2026-11-29): parceiros voltam a ter preço (Presença no Hub R$ 65,00 e Destaque no Hub R$ 99,00,
 // com 90 dias grátis). Desde o lote 7 do Back os botões levam ao cadastro com o plano (partner-presence e partner-highlight).
-test('parceiros: Presença no Hub e Destaque no Hub com preço e 90 dias grátis, sem mensal/anual', () => {
+// Revisão Page RH 02 (2026-12-11): R$ 109,00 e R$ 149,00, com 60 dias grátis.
+test('parceiros: Presença no Hub e Destaque no Hub com preço e 60 dias grátis, sem mensal/anual', () => {
   const page = readFileSync('src/landing-site/pages/parceiros.tsx', 'utf8');
-  assert.match(page, /<h3>Presença no Hub<\/h3><p className="para">Para integrar o Hub e apresentar sua atuação profissional\.<\/p><div className="val">R\$ 65,00<\/div>/);
-  assert.match(page, /<h3>Destaque no Hub<\/h3><p className="para">Para ampliar sua visibilidade e fortalecer sua presença no Hub\.<\/p><div className="val">R\$ 99,00<\/div>/);
-  assert.match(page, /Os planos de participação no Hub serão disponibilizados gratuitamente durante os primeiros 90 dias\./);
+  assert.match(page, /<h3>Presença no Hub<\/h3><p className="para">Para integrar o Hub e apresentar sua atuação profissional\.<\/p><div className="val">R\$ 109,00<\/div>/);
+  assert.match(page, /<h3>Destaque no Hub<\/h3><p className="para">Para ampliar sua visibilidade e fortalecer sua presença no Hub\.<\/p><div className="val">R\$ 149,00<\/div>/);
+  assert.match(page, /Experimente os benefícios de integrar nossa rede de especialistas com 60 dias de participação gratuita\./);
   assert.doesNotMatch(page, /<Price|BillButton|-5%|SponsorStrip|cadastrar-plano-partner-(professional|national)/);
   assert.match(page, /href="\/#cadastrar-plano-partner-presence"/);
   assert.match(page, /href="\/#cadastrar-plano-partner-highlight"/);
 });
 
 // Revisão da Michele (2026-11-29): serviços da empresa; o "Solicitar relatório" leva ao contato (sem pagamento).
-test('empresa: Relatório de análise psicossocial R$ 299,00 e três serviços sob consulta', () => {
+// Revisão Page RH 02 (2026-12-11): os três serviços ficam sem a linha "Investimento sob consulta".
+test('empresa: Relatório de análise psicossocial R$ 299,00 e três serviços sem preço', () => {
   const page = readFileSync('src/landing-site/pages/empresa.tsx', 'utf8');
   assert.doesNotMatch(page, /<Price|BillButton|grátis|desconto|-5%|\/mês|cadastrar-plano|SponsorStrip/);
   assert.match(page, /<h3>Relatório de análise psicossocial<\/h3><div className="val">R\$ 299,00<\/div><div className="per">por manifestação recebida<\/div>/);
   assert.match(page, /href="#contato" data-contact-subject="report_request" style=\{\{ marginTop: "auto" \}\}>Solicitar relatório<\/a>/);
-  for (const name of ['Implantação do \\{brandName\\}', 'Hub de serviços especializados', 'Gestão continuada de riscos psicossociais']) assert.match(page, new RegExp(`<h3>${name}</h3><div className="val sob">Investimento sob consulta</div>`));
+  for (const name of ['Implantação do \\{brandName\\}', 'Hub de serviços especializados', 'Gestão continuada de riscos psicossociais']) assert.match(page, new RegExp(`<h3>${name}</h3><p className="para">`));
+  assert.doesNotMatch(page, /Investimento sob consulta/);
   assert.match(page, /<h3>Destaque-se<\/h3>/);
   assert.match(readFileSync('src/portals/portal-live.tsx', 'utf8'), /<p className="muted small company-free-account">Conta gratuita\. Relatório inicial por manifestação: R\$ 299, sob pedido à equipe\.<\/p>\s*<button className="btn" onClick=\{\(\) => onView\('profile'\)\}>/);
 });

@@ -75,7 +75,7 @@ export function EmpresaPage() {
 <section className="banner pad" style={{ paddingBottom: "0" }}>
   <div className="wrap">
     <div className="banner-box rv">
-      <img src="/landing/img/photo-1538688423619-a81d3f23454b-1600xx.jpg" alt="" />
+      <img src="/landing/img/photo-1555069855-e580a9adbf43-1600xx.jpg" alt="" />
       <div className="banner-in">
         <span className="eyebrow">Próximo passo</span>
         <h2>Construa ambientes de trabalho mais saudáveis com o {brandName}.</h2>
@@ -95,9 +95,9 @@ export function EmpresaPage() {
     </div>
     <div className="pl-grid four" style={{ "--n": "4" } as CSSProperties}>
       <div className="pl rv"><h3>Relatório de análise psicossocial</h3><div className="val">R$ 299,00</div><div className="per">por manifestação recebida</div><p className="para">Relatório estruturado com mapeamento completo dos riscos psicossociais e orientações de conduta.</p><a className="btn btn-sec" href="#contato" data-contact-subject="report_request" style={{ marginTop: "auto" }}>Solicitar relatório</a></div>
-      <div className="pl rv"><h3>Implantação do {brandName}</h3><div className="val sob">Investimento sob consulta</div><div className="per" /><p className="para">Apoio à implantação e divulgação do canal de escuta na empresa, com materiais de comunicação e campanhas de sensibilização dos trabalhadores.</p><a className="btn btn-sec" href="#contato" data-contact-subject="proposal_request" style={{ marginTop: "auto" }}>Solicitar proposta</a></div>
-      <div className="pl rv"><h3>Hub de serviços especializados</h3><div className="val sob">Investimento sob consulta</div><div className="per" /><p className="para">Acesso a profissionais especializados nas áreas de Psicologia, Recursos Humanos, Assessoria jurídica, Tecnologia, Comunicação, Segurança e Saúde no Trabalho.</p><a className="btn btn-sec" href="#contato" data-contact-subject="specialists_hub" style={{ marginTop: "auto" }}>Conheça os especialistas</a></div>
-      <div className="pl rv"><h3>Gestão continuada de riscos psicossociais</h3><div className="val sob">Investimento sob consulta</div><div className="per" /><p className="para">Acompanhamento contínuo das manifestações, indicadores, relatórios gerenciais e suporte especializado à gestão dos fatores de riscos psicossociais.</p><a className="btn btn-sec" href="#contato" data-contact-subject="continuous_management" style={{ marginTop: "auto" }}>Fale com o {brandName}</a></div>
+      <div className="pl rv"><h3>Implantação do {brandName}</h3><p className="para">Apoio à implantação e divulgação do canal de escuta na empresa, com materiais de comunicação e campanhas de sensibilização dos trabalhadores.</p><a className="btn btn-sec" href="#contato" data-contact-subject="proposal_request" style={{ marginTop: "auto" }}>Solicitar proposta</a></div>
+      <div className="pl rv"><h3>Hub de serviços especializados</h3><p className="para">Acesso a profissionais especializados nas áreas de Psicologia, Recursos Humanos, Assessoria jurídica, Tecnologia, Comunicação, Segurança e Saúde no Trabalho.</p><a className="btn btn-sec" href="#contato" data-contact-subject="specialists_hub" style={{ marginTop: "auto" }}>Conheça os especialistas</a></div>
+      <div className="pl rv"><h3>Gestão continuada de riscos psicossociais</h3><p className="para">Acompanhamento contínuo das manifestações, indicadores, relatórios gerenciais e suporte especializado à gestão dos fatores de riscos psicossociais.</p><a className="btn btn-sec" href="#contato" data-contact-subject="continuous_management" style={{ marginTop: "auto" }}>Fale com o {brandName}</a></div>
     </div>
     <div className="pl-nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>O cadastro à plataforma, o recebimento e leitura das manifestações e o registro das devolutivas são gratuitos.</div>
   </div>
