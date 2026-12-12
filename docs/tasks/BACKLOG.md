@@ -35,6 +35,7 @@
 | 31 | [TASK-0031](TASK-0031-triagem-humana-e-liberacao-segura.md) Triagem humana e liberação segura ([ClickUp](https://app.clickup.com/t/17tu7rpb56w)) | P0 | em-andamento |
 | 32 | [TASK-0032](TASK-0032-orientacao-especializada-avulsa.md) Orientação especializada avulsa ([ClickUp](https://app.clickup.com/t/17tu7rpb56x)) | P1 | proposta |
 | 33 | [TASK-0033](TASK-0033-gate-tecnico-piloto-fechado.md) Gate técnico do piloto fechado ([ClickUp](https://app.clickup.com/t/17tu7rpb56y)) | P0 | proposta |
+| 34 | [TASK-0047](TASK-0047-alinhar-precos-e-trial-do-parceiro.md) Alinhar cadastro e banco do parceiro aos valores do site ([ClickUp](https://app.clickup.com/t/17tu7rpnykf)) | P1 | pronta |
 
 ## Ordem de execução do piloto de novembro de 2026
 

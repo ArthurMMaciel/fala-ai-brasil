@@ -38,7 +38,7 @@ test('nome antigo do produto não volta às telas', () => {
 
 // Revisão da Michele (2026-11-29): parceiros voltam a ter preço (Presença no Hub R$ 65,00 e Destaque no Hub R$ 99,00,
 // com 90 dias grátis). Desde o lote 7 do Back os botões levam ao cadastro com o plano (partner-presence e partner-highlight).
-// Revisão Page RH 02 (2026-12-11): R$ 109,00 e R$ 149,00, com 60 dias grátis.
+// Revisão Page RH 02 (2026-12-11): R$ 109,00 e R$ 149,00, com 60 dias grátis. Cadastro e banco alinhados na TASK-0047.
 test('parceiros: Presença no Hub e Destaque no Hub com preço e 60 dias grátis, sem mensal/anual', () => {
   const page = readFileSync('src/landing-site/pages/parceiros.tsx', 'utf8');
   assert.match(page, /<h3>Presença no Hub<\/h3><p className="para">Para integrar o Hub e apresentar sua atuação profissional\.<\/p><div className="val">R\$ 109,00<\/div>/);

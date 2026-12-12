@@ -17,8 +17,9 @@ export const commercialCatalog: CommercialPlan[] = [
   { id: "company-management", audience: "company", name: "Gestão", monthlyCents: 390000 },
   { id: "company-multi", audience: "company", name: "Multiunidade", monthlyCents: null },
   // Parceiro: 2 planos desde o lote 7 (decisão do responsável em 2026-11-29); Profissional e Nacional saem do cadastro.
-  { id: "partner-presence", audience: "partner", name: "Presença no Hub", monthlyCents: 6500 },
-  { id: "partner-highlight", audience: "partner", name: "Destaque no Hub", monthlyCents: 9900 },
+  // Valores de 2026-12-12 (TASK-0047), iguais aos da página Parceiros: R$ 109,00 e R$ 149,00.
+  { id: "partner-presence", audience: "partner", name: "Presença no Hub", monthlyCents: 10900 },
+  { id: "partner-highlight", audience: "partner", name: "Destaque no Hub", monthlyCents: 14900 },
   { id: "partner-professional", audience: "partner", name: "Profissional", monthlyCents: 49900, active: false },
   { id: "partner-national", audience: "partner", name: "Nacional", monthlyCents: 89900, active: false },
   { id: "intelligence-radar", audience: "intelligence", name: "Radar", monthlyCents: 250000 },
@@ -36,8 +37,9 @@ export const subscriptionModes: Record<SubscriptionMode, string> = {
   annual: "Anual · 5% de desconto",
 };
 
-// Período gratuito do parceiro: 90 dias (lote 7). Os demais públicos seguem com 1 mês de calendário.
-export const partnerTrialDays = 90;
+// Período gratuito do parceiro: 60 dias desde 2026-12-12 (TASK-0047; eram 90 no lote 7). Os demais públicos seguem com 1 mês
+// de calendário. O banco usa o mesmo prazo em private.create_subscription (migration 20261212120000).
+export const partnerTrialDays = 60;
 export function trialModeLabel(audience: CommercialAudience | string): string {
   return audience === "partner" ? `${partnerTrialDays} dias grátis · mensal depois` : subscriptionModes.trial;
 }

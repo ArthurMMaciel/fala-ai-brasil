@@ -100,6 +100,12 @@ const BATCHES = [
     { file: '20261129220000_manifestacao_anonima.sql', after: '20261129210000', guard: ADMIN_GUARD,
       warn: 'nada muda no site até a Edge Function anon-complaint ser publicada e o front ligar anonymousReportEnabled.' },
   ] },
+  // Lote 13: preços e trial do parceiro iguais aos da página Parceiros (TASK-0047, 2026-12-12). Sobe ANTES do push do
+  // front com R$ 109,00, R$ 149,00 e 60 dias. Não aplicado.
+  { out: 'lote13', applied: false, plan: [
+    { file: '20261212120000_precos_parceiro_dezembro.sql', after: '20261129220000',
+      warn: 'a partir deste passo, parceiro novo em trial ganha 60 dias e os planos custam R$ 109,00 e R$ 149,00; faça o push do front em seguida.' },
+  ] },
 ];
 
 function source(file) {

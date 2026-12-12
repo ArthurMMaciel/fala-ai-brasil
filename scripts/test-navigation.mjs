@@ -47,6 +47,7 @@ function app() {
   };
   const context = vm.createContext({
     commercialCatalog: catalog, trialModeLabel: compile('src/domain/commercial.ts').trialModeLabel, subscriptionModesFor: compile('src/domain/commercial.ts').subscriptionModesFor,
+    partnerTrialDays: compile('src/domain/commercial.ts').partnerTrialDays,
     experienceRoutes: experience.experienceRoutes,
     mountExperience() { reactMounted = true; },
     unmountLanding() { reactMounted = false; },
@@ -138,10 +139,11 @@ test('cada plano abre cadastro da persona correta com seleção preservada', () 
     assert.match(screen.html, new RegExp(`value="${plan.id}" selected`));
   }
   screen.api.route('register', { authAudience: 'partner', landingAudience: 'partner', commercialAudience: 'partner', selectedPlanId: '' });
-  assert.match(screen.html, /value="partner-presence"[^>]*>Presença no Hub · R\$\s65,00\/mês</);
-  assert.match(screen.html, /value="partner-highlight"[^>]*>Destaque no Hub · R\$\s99,00\/mês</);
+  assert.match(screen.html, /value="partner-presence"[^>]*>Presença no Hub · R\$\s109,00\/mês</);
+  assert.match(screen.html, /value="partner-highlight"[^>]*>Destaque no Hub · R\$\s149,00\/mês</);
   assert.doesNotMatch(screen.html, /partner-professional|partner-national/);
-  assert.match(screen.html, />90 dias grátis · mensal depois</);
+  // TASK-0047 (2026-12-12): valores e prazo iguais aos da página Parceiros.
+  assert.match(screen.html, />60 dias grátis · mensal depois</);
   // Parceiro sem anual nem desconto (Gestor, 2026-11-29): só a modalidade grátis no cadastro.
   assert.doesNotMatch(screen.html, /value="annual"|value="monthly"|5% de desconto/);
 });
