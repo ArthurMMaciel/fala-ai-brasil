@@ -121,3 +121,15 @@ test('glossário: manifestação para o caso, relato para o texto; sobretítulos
   assert.match(legal, /existe um relato sobre a sua empresa/);
   assert.match(readFileSync('src/domain/site-pages.ts', 'utf8'), /description: 'Receba manifestações de quem trabalha, organize a atuação e dê retorno\.'/);
 });
+
+// Correção jurídica de 2026-12-14 (aprovada pelo responsável, repassada pelo Gestor): "empresa pública" é empresa do
+// Estado (Lei 13.303/2016), e a sigilosa não tem a opção de se identificar à empresa nem proteção sem exceções.
+test('sem "empresa pública" e sem "a menos que você deseje se identificar"; textos corrigidos no lugar', () => {
+  for (const file of sourceFiles('src')) {
+    const text = readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /empresa pública/i, file);
+    assert.doesNotMatch(text, /a menos que você deseje se identificar/i, file);
+  }
+  assert.match(readFileSync('src/landing-site/pages/inicio.tsx', 'utf8'), /O \{brandName\} é um serviço independente de escuta ao trabalhador\. Este serviço não substitui serviços de saúde, orientação jurídica ou atendimento de urgência\./);
+  assert.match(readFileSync('src/domain/report-modes.ts', 'utf8'), /mas sua identidade é protegida e não é compartilhada com a empresa denunciada, ressalvadas as hipóteses legais aplicáveis\.\`/);
+});

@@ -100,7 +100,7 @@ export function InicioPage() {
         <span className="eyebrow">Próximo passo</span>
         <h2>Você decide quando começar.</h2>
         <p>Quando se sentir pronto, é só começar. E você volta para acompanhar quando quiser.</p>
-        <div className="aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>O {brandName} é uma empresa pública de escuta ao trabalhador. Este serviço não substitui serviços de saúde, orientação jurídica ou atendimento de urgência.</div>
+        <div className="aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>O {brandName} é um serviço independente de escuta ao trabalhador. Este serviço não substitui serviços de saúde, orientação jurídica ou atendimento de urgência.</div>
         <a className="btn btn-ama" href="/#cadastrar">Relatar uma situação <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
       </div>
     </div>
