@@ -1,6 +1,6 @@
 # TASK-0047 — Alinhar cadastro e banco do parceiro aos valores do site
 
-- Status: pronta (código, migration e rollback prontos; decisões confirmadas em 2026-12-14; aguarda a liberação escrita do responsável para o teste tx, o lote 13 e o push)
+- Status: em-andamento (migration aplicada em produção em 2026-12-14; falta o push do front na main, que depende de liberação escrita)
 - Área: Back (migration) e Front (cadastro e textos)
 - Prioridade: P1 (o site anuncia um valor e a conta mostra outro)
 - Estimativa: 0,5 dia, já feita; aplicação em produção leva minutos
@@ -26,7 +26,15 @@ O PR 31 (merge `8bde474`, 2026-12-12) mudou a página Parceiros para Presença n
 1. **Trials de parceiro já em curso mantêm os 90 dias?** Resposta: "Sim, continuam". A migration já faz isso: o `next_billing_at` gravado não muda. O teste tx informa quantos trials de parceiro passam de 60 dias.
 2. **Assinaturas existentes passam a ver R$ 109,00 e R$ 149,00?** Resposta: "Isso, sim". O preço não é guardado na assinatura: vem de `public.plans`, então a migration já dá esse resultado. Pagamento continua simulado (ADR-0005).
 
-Nenhuma mudança de código foi necessária. As decisões não liberam a execução: o teste tx, o lote 13 e o push continuam esperando a liberação escrita do responsável.
+Nenhuma mudança de código foi necessária.
+
+## Execução em produção (2026-12-14, liberação escrita do responsável para o teste tx e o lote 13)
+
+- Contagem antes: 40 migrations (última `20261129220000`), 29 usuários, 5 parceiros, 6 patrocinadores, 18 assinaturas, 28 endereços, preços 6500/9900, função com 90 dias.
+- Teste tx `precos_parceiro_tx.sql`: `aprovado: true`, `falhas: []`. Contagem depois igual à de antes; `20261212120000` não registrada.
+- Os 5 trials de parceiro em curso têm 31 dias (criados antes do lote 7). Não havia trial de 90 dias ativo; a decisão 1 vale para o caso de haver algum criado até a aplicação.
+- Lote 13 aplicado: conferência 5/5 `true`. Depois: 41 migrations, preços 10900/14900, função com 60 dias, 18 assinaturas (nenhuma alterada).
+- Pendente: push do front na main. Até lá, o site em produção mostra R$ 65,00, R$ 99,00 e 90 dias no cadastro, enquanto o banco já grava 60 dias.
 
 ## Fora de escopo
 

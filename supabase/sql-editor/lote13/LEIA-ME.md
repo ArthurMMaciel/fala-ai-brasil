@@ -6,7 +6,8 @@ Mesmo formato dos lotes anteriores. Não há backup. Tarefa: `docs/tasks/TASK-00
   - Presença no Hub passa de R$ 65,00 para R$ 109,00. Destaque no Hub passa de R$ 99,00 para R$ 149,00.
   - O trial do parceiro novo passa de 90 para 60 dias. Patrocinador e empresa não mudam.
   - Nenhuma assinatura é tocada: trials em curso mantêm a data gravada. Quem já assina passa a ver o valor novo, porque o preço vem do plano.
-- **Teste:** `supabase/tests/tx/out/precos_parceiro_tx.sql`, em transação desfeita. Ainda não rodado em produção.
+- **Teste:** `supabase/tests/tx/out/precos_parceiro_tx.sql`, em transação desfeita. Aprovado em produção em 2026-12-14 (`falhas: []`), com contagens iguais antes e depois.
+- **Aplicado em produção em 2026-12-14**, com liberação escrita do responsável: conferência 5/5 `true`, 41 migrations, nenhuma assinatura alterada.
 
 | Passo | Arquivo | Esperado |
 |---|---|---|
