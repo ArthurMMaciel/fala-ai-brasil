@@ -2,7 +2,7 @@
 
 > Nota (2026-11-29): desde 2026-11-27 o produto se chama RH Escuta.Aí. Este registro mantém o nome usado na época.
 
-- Estado: **Aceita em parte** em 2026-11-23 (ver "Revisão de 2026-11-23"): escopo das notificações por mudança de situação e teste da porta 465. Os lembretes de 7 e 15 dias (D5) continuam como proposta. **Envio ligado em produção em 2026-11-24:** fila `20261123130000` aplicada, `send-notifications` publicada e agendamento a cada 5 minutos ativo (ver "Envio ligado em 2026-11-24"). **Revisão de 2026-11-26 aceita pelo responsável em 2026-11-27** (texto por evento, aviso automático depois da aprovação, flexibilização da D7); migration `20261126130000` aplicada em produção em 2026-11-27 (lote 5, passo 02).
+- Estado: **Aceita em parte** em 2026-11-23 (ver "Revisão de 2026-11-23"): escopo das notificações por mudança de situação e teste da porta 465. Os lembretes de 7 e 15 dias (D5) continuam como proposta. **Envio ligado em produção em 2026-11-24:** fila `20261123130000` aplicada, `send-notifications` publicada e agendamento a cada 5 minutos ativo (ver "Envio ligado em 2026-11-24"). **Revisão de 2026-11-26 aceita pelo responsável em 2026-11-27** (texto por evento, aviso automático depois da aprovação, flexibilização da D7); migration `20261126130000` aplicada em produção em 2026-11-27 (lote 5, passo 02). **Revisão de 2026-12-14 aceita pelo responsável** ("Sim, pede", na sessão do Gestor): os avisos saem pelo Resend, com domínio próprio, no lugar do Gmail (ver "Revisão de 2026-12-14").
 - Data: 2026-11-09
 - Tarefa: [TASK-0042](../tasks/TASK-0042-avisos-por-email.md)
 - Relacionadas: ADR-0010 (revisão humana), ADR-0012 (representante verificado, D7 risco e D12 marcos de 7 e 15 dias), TASK-0023 (SMTP do Gmail), TASK-0007 (base legal e retenção), parecer de plataforma (seção 2 e R4.2, fora do Git)
@@ -129,7 +129,7 @@ Feito pelo responsável em produção (lote 4 do SQL Editor e runbook EMAIL_NOTI
 - **Desligar já:** `supabase/sql-editor/lote4/02_desligar_envio.sql` (`cron.unschedule`).
 
 ## Alternativas consideradas
-- **Provedor transacional (Resend, SES):** tem domínio próprio e idempotência, mas foi descartado pela decisão de custo e pela transferência internacional. Fica na Revisão 3 do parecer como evolução.
+- **Provedor transacional (Resend, SES):** tem domínio próprio e idempotência. Foi descartado em 2026-11 pela decisão de custo e pela transferência internacional. **Escolhido em 2026-12-14** (Resend, plano gratuito): ver "Revisão de 2026-12-14".
 - **Gatilho com `pg_net` chamando o SMTP ou a API direto:** rejeitado. A fila do `pg_net` é *unlogged*, se perde numa queda e não tem nova tentativa, e a credencial ficaria no banco.
 - **Front chama a função depois da decisão:** rejeitado. Se a aba fechar, o aviso se perde, e a decisão e o aviso não ficam na mesma transação.
 - **`pgmq`:** viável, mas para dezenas de envios por dia uma tabela é mais simples de auditar.
@@ -214,3 +214,42 @@ Pedido do Gestor em 2026-11-26. Migration `20261126130000`, não aplicada (lote 
    - A versão nova pede `true` e, se o banco ainda não tiver a migration, cai na chamada antiga.
    - Ordem: aplicar o passo 02 e depois publicar a função.
    - Rollback: `supabase/tests/rollback/20261126130000_rollback.sql`.
+
+## Revisão de 2026-12-14: troca do Gmail pelo Resend (aceita)
+
+- **Decisão do responsável:** "Sim, pede", em 2026-12-14, na sessão do Gestor. Ele criou a conta no Resend e adicionou o domínio `rhescutaai.com.br`.
+- **Por que mudou:** a proposta de 2026-11-27 (rascunho R1 a R7, sem commit, resumido aqui) apontava a entrega a partir de um Gmail pessoal como causa provável de os e-mails só chegarem ao responsável. Com domínio próprio, SPF e DKIM, o remetente deixa de ser pessoal. Custo e transferência internacional, que tinham descartado o Resend, ficam assim:
+  - **custo:** plano gratuito, sem cobrança;
+  - **transferência internacional:** os servidores do Resend ficam fora do Brasil. Ele passa a ser operador dos e-mails dos destinatários e do texto dos avisos, que nunca levam conteúdo de relato, empresa ou identidade além do endereço. O aviso de privacidade precisa citar o Resend no trecho de transferência internacional, que já está em revisão jurídica. **Pendente:** jurídico.
+
+### Decisões
+
+1. **Provedor:** Resend, com o domínio verificado (SPF e DKIM; DMARC recomendado). O responsável escolhe o remetente no domínio, por exemplo `nao-responda@rhescutaai.com.br`, e o nome que aparece continua "RH Escuta.Aí".
+2. **Função `send-notifications`:** o cliente SMTP continua o mesmo, com TLS direto. Servidor, porta, usuário, senha e remetente passam a vir dos secrets `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` e `MAIL_FROM` (`config.ts`). Valores do Resend, conferidos na [página de SMTP](https://resend.com/docs/send-with-smtp) em 2026-12-14:
+   - host `smtp.resend.com`;
+   - porta 465 (ou 2465), as de TLS direto; as Edge Functions bloqueiam 25 e 587;
+   - usuário `resend`;
+   - senha = chave de API.
+   O remetente do envelope (`MAIL FROM`) passa a ser `MAIL_FROM`, porque no Resend o usuário de login não é um endereço.
+3. **Compatibilidade:** sem `SMTP_PASSWORD`, a função continua no Gmail com `GMAIL_USER` e `GMAIL_APP_PASSWORD`. Com `SMTP_PASSWORD` e o resto incompleto ou inválido, ela não cai no Gmail: responde `not_configured` e não envia, para o erro aparecer em vez de mandar pelo canal antigo sem ninguém saber.
+4. **Chaves separadas:** uma chave de API para o Auth e outra para a função, cada uma só com permissão de envio. Revogar uma não derruba a outra.
+5. **Teto diário** (migration `20261214120000`, lote 14). O plano gratuito permite 100 e-mails por dia e 3.000 por mês, contando enviados e recebidos, com o dia virando à meia-noite UTC ([cotas](https://resend.com/docs/knowledge-base/account-quotas-and-limits), conferido em 2026-12-14). Por isso:
+   - a fila passa de 300 para **60 por dia**, e sobram 40 para os e-mails do Auth (confirmação, senha, troca de e-mail) e para respostas recebidas;
+   - o dia do teto passa a ser o **dia UTC**, igual ao do Resend.
+   Cada destinatário conta como um e-mail, inclusive o alerta de risco imediato, que vai a cada pessoa da equipe. Se o volume passar disso, a decisão é contratar o plano pago, e não subir o teto.
+6. **Respostas ao aviso** (proposta R6 de 2026-11-27): o aviso à empresa não cadastrada pede resposta para exclusão. Um `Reply-To` para uma caixa da equipe fica **pendente**, porque essa caixa ainda não existe. Até lá, as respostas vão para o remetente e contam na cota do Resend.
+7. **Limite atingido:** a documentação do Resend descreve o erro de cota só para a API (429 `daily_quota_exceeded`) e não diz qual resposta SMTP sai. Com o teto de 60 na fila, a função não deve chegar ao limite. Se chegar, o envio falha e a linha volta para nova tentativa, como qualquer erro SMTP.
+
+### Ordem de troca
+
+Detalhada no [EMAIL_NOTIFICATIONS](../runbooks/EMAIL_NOTIFICATIONS.md#troca-para-o-resend-2026-12-14):
+1. aplicar o lote 14 (teto);
+2. gravar os secrets do Resend;
+3. publicar a função;
+4. testar o envio;
+5. depois de uma semana sem falha, remover os secrets `GMAIL_*` e revogar a senha de app.
+
+### Rollback
+
+- Remover `SMTP_PASSWORD` dos secrets: a função volta ao Gmail na próxima rodada, sem novo deploy, enquanto os `GMAIL_*` existirem.
+- Teto: `supabase/tests/rollback/20261214120000_rollback.sql` volta a 300 no dia de Brasília. Só faz sentido de volta ao Gmail.

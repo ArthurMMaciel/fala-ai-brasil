@@ -107,6 +107,12 @@ const BATCHES = [
     { file: '20261212120000_precos_parceiro_dezembro.sql', after: '20261129220000',
       warn: 'a partir deste passo, parceiro novo em trial ganha 60 dias e os planos custam R$ 109,00 e R$ 149,00; faça o push do front em seguida.' },
   ] },
+  // Lote 14: teto da fila de avisos em 60 por dia UTC, para o plano gratuito do Resend (ADR-0020, revisão de 2026-12-14).
+  // Sobe ANTES do deploy da send-notifications com os secrets do Resend.
+  { out: 'lote14', plan: [
+    { file: '20261214120000_teto_avisos_resend.sql', after: '20261212120000',
+      warn: 'a partir deste passo, a fila envia no máximo 60 avisos por dia (dia UTC); o que passar espera o dia seguinte.' },
+  ] },
 ];
 
 function source(file) {

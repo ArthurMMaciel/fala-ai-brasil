@@ -62,7 +62,7 @@ Se o `production-smoke` rodar durante o teste, nada muda: ele não chama a `smtp
 |---|---|---|
 | Fila `private.notification_outbox` e gatilho em `complaint_events` | migration do Back, pelo SQL Editor | Back escreve, responsável aplica |
 | Função `send-notifications` | Edge Function | Back escreve, DevOps revisa, responsável publica |
-| Senha de app do Gmail | secret da função (`GMAIL_APP_PASSWORD`, mais `GMAIL_USER`) | **responsável**, com `secrets set` no próprio terminal |
+| Servidor de envio | secrets da função: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` (Resend, desde a revisão de 2026-12-14). Sem `SMTP_PASSWORD`, a função usa `GMAIL_USER` e `GMAIL_APP_PASSWORD` | **responsável**, no painel ou com `secrets set` no próprio terminal |
 | Segredo do agendador | Vault (`notify_cron_secret`) e secret da função (`NOTIFY_CRON_SECRET`), com o mesmo valor | **responsável**, gerado por ele |
 | URL do projeto | Vault (`project_url`), valor público | responsável |
 | Agendamento | `cron.schedule` a cada 5 minutos, que chama a função por `net.http_post` | migration do Back, pelo SQL Editor |
@@ -89,7 +89,7 @@ Se o `production-smoke` rodar durante o teste, nada muda: ele não chama a `smtp
 - **Agrupamento:** um e-mail por destinatário por rodada, com todas as pendências dele.
 - **Texto fixo por tipo e motivo** (revisão de 2026-11-26, ADR-0020): trabalhador, liberação, resposta devolvida, encerramento e aviso à empresa não cadastrada. Os textos estão em `supabase/functions/send-notifications/send.ts` (`message`). O link vai em texto, sem token, protocolo ou conteúdo. Os textos finais passam por produto e jurídico.
 - **Ordem com a migration 20261126130000:** aplicar o lote 5, passo 02, e só depois publicar a função nova (mesmo comando de deploy abaixo). A função nova também roda no banco antigo, sem os avisos à empresa não cadastrada.
-- **Teto diário:** 300 envios, contados pelos `sent` do dia, para deixar folga ao Auth dentro do limite do Gmail. O limite exato do SMTP é "a confirmar" (ADR-0009). O excedente fica para o dia seguinte.
+- **Teto diário:** 60 envios por dia UTC (lote 14, `20261214120000`), contados pelos `sent` do dia. O plano gratuito do Resend tem 100 por dia, e os outros 40 ficam para o Auth e as respostas. Antes do lote 14 eram 300 por dia de Brasília (Gmail). O excedente fica para o dia seguinte.
 - **Novas tentativas:** 5 min, 30 min, 2 h, 6 h e 24 h. Na **sexta** falha, a linha fica `failed` (decisão de 2026-11-24, que segue o código do Back: as cinco esperas são usadas, num total de cerca de 32 h, o que cobre um bloqueio do Gmail de até 24 h). Mostrar as linhas `failed` na Operação ainda está pendente.
 - **Erro de autenticação SMTP** (senha de app revogada ou conta bloqueada): o lote para sem gastar tentativas e o caso é tratado como incidente ([conta bloqueada](PILOT_SUSPENSION.md#conta-gmail-do-auth-bloqueada)).
 - **Reserva de linhas:** `for update skip locked` para duas rodadas não pegarem a mesma linha. Uma queda entre o envio e a marcação pode gerar uma duplicata rara, aceitável com texto genérico.
@@ -209,3 +209,27 @@ Decisão do responsável em 2026-11-27: ele mesmo atende os pedidos ("Eu mesmo")
 - **Efeito:** grava só o hash do e-mail (`private.notice_opt_outs`), o mesmo que `ops_add_opt_out` faz na Operação. A equipe não consegue mais aprovar aviso para esse e-mail, e um aviso aprovado e ainda não enviado não sai, porque a fila confere o opt-out na hora do envio.
 - **Responder a quem pediu:** opcional. Se responder, não cite manifestação nem empresa além do que o aviso já dizia.
 - **Escopo:** vale para o aviso à empresa não cadastrada. O trabalhador desliga os próprios avisos em Meu perfil.
+
+## Troca para o Resend (2026-12-14)
+
+ADR-0020, revisão de 2026-12-14. Valores do Resend conferidos em https://resend.com/docs/send-with-smtp. Os valores dos secrets nunca vão para chat, Git ou log.
+
+1. **Responsável:** no Resend, conferir o domínio `rhescutaai.com.br` como *verified* (SPF e DKIM) e criar uma chave de API **só de envio**, própria da função e diferente da do Auth.
+2. **Responsável, com liberação na sessão do Back:** aplicar o lote 14 no SQL Editor (`supabase/sql-editor/lote14/`), com o teto de 60 por dia UTC. A conferência deve dar todas as linhas `ok = true`.
+3. **Responsável:** em Edge Functions > Secrets, gravar:
+   - `SMTP_HOST` = `smtp.resend.com`;
+   - `SMTP_PORT` = `465`;
+   - `SMTP_USER` = `resend`;
+   - `SMTP_PASSWORD` = a chave do passo 1;
+   - `MAIL_FROM` = o remetente no domínio, por exemplo `nao-responda@rhescutaai.com.br`.
+   Não apagar ainda `GMAIL_USER` e `GMAIL_APP_PASSWORD`.
+4. **Back, com liberação escrita do responsável:** publicar a função (`npx supabase functions deploy send-notifications --project-ref <ref-de-producao> --use-api --no-verify-jwt`).
+5. **Teste de envio, com liberação do responsável e dados fictícios:**
+   - conferir a próxima rodada do Cron em `net._http_response` (status 200, sem `not_configured`);
+   - gerar um aviso de teste para um e-mail de fora do Gmail (Outlook ou corporativo) e conferir a caixa de entrada e o spam;
+   - conferir o envio no painel do Resend (Emails).
+6. **Responsável, depois de uma semana sem falha:** remover `GMAIL_USER` e `GMAIL_APP_PASSWORD` dos secrets e revogar a senha de app na conta Google.
+
+- **Se a rodada responder `not_configured`:** algum secret genérico falta ou está inválido (porta diferente de 465 ou 2465, `MAIL_FROM` sem `@`, host com porta). A função não cai no Gmail nesse caso. Corrigir o secret, ou remover `SMTP_PASSWORD` para voltar ao Gmail.
+- **Erro de autenticação** (`batch_stopped` com `smtp_auth`): chave revogada ou errada. Gerar outra no Resend e regravar `SMTP_PASSWORD`.
+- **Voltar ao Gmail:** remover `SMTP_PASSWORD`. Vale na rodada seguinte, sem deploy.

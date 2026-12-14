@@ -10,6 +10,7 @@ const load = async (path) => {
 };
 const smtp = await load('supabase/functions/send-notifications/smtp.ts');
 const send = await load('supabase/functions/send-notifications/send.ts');
+const config = await load('supabase/functions/send-notifications/config.ts');
 
 // Servidor SMTP simulado: responde por regra a cada linha recebida e registra o que o cliente mandou.
 function fakeServer({ authCode = 235, rcptCode = 250 } = {}) {
@@ -306,8 +307,9 @@ test('index.ts: segredo do agendador em tempo constante, sem JWT, só as duas RP
   assert.match(src, /x-cron-secret/);
   assert.match(src, /sameSecret\(/);
   assert.match(src, /status: 401/);
-  assert.match(src, /smtp\.gmail\.com/);
-  assert.match(src, /SMTP_PORT = 465/);
+  assert.match(src, /mailConfig\(\(name\) => Deno\.env\.get\(name\)\)/);  // servidor vindo dos secrets (config.ts)
+  assert.match(src, /connectTls\(\{ hostname: mail!\.host, port: mail!\.port \}\)/);
+  assert.doesNotMatch(src, /GMAIL_USER'\)|GMAIL_APP_PASSWORD'\)/);  // a leitura dos secrets fica só no config.ts
   assert.deepEqual([...new Set([...src.matchAll(/rpc\('([a-z_]+)'/g)].map((m) => m[1]))].sort(), ['notification_claim', 'notification_mark']);
   assert.match(src, /p_include_notices: true/);
   assert.match(src, /p_include_team_alerts: true/);
@@ -318,4 +320,40 @@ test('index.ts: segredo do agendador em tempo constante, sem JWT, só as duas RP
   assert.match(src, /clearTimeout\(timer\)/);
   assert.match(src, /runBatch\(deps, DEFAULT_LIMIT\)/);
   assert.match(src, /pickKey\('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY'\)/);
+});
+
+// Revisão de 2026-12-14 da ADR-0020: secrets genéricos (Resend) com o Gmail como reserva.
+const envOf = (vars) => (name) => vars[name];
+
+test('configuração: secrets genéricos (Resend) valem quando SMTP_PASSWORD existe', () => {
+  const c = config.mailConfig(envOf({ SMTP_HOST: 'smtp.resend.com', SMTP_PORT: '465', SMTP_USER: 'resend', SMTP_PASSWORD: 'chave-de-teste',
+    MAIL_FROM: 'nao-responda@dominio.invalid', GMAIL_USER: 'conta@gmail.invalid', GMAIL_APP_PASSWORD: 'x' }));
+  assert.deepEqual(c, { host: 'smtp.resend.com', port: 465, user: 'resend', password: 'chave-de-teste', from: 'nao-responda@dominio.invalid', source: 'smtp' });
+  assert.equal(config.mailConfig(envOf({ SMTP_HOST: 'smtp.resend.com', SMTP_USER: 'resend', SMTP_PASSWORD: 'k', MAIL_FROM: 'a@b.invalid' })).port, 465);
+  assert.equal(config.mailConfig(envOf({ SMTP_HOST: 'smtp.resend.com', SMTP_PORT: '2465', SMTP_USER: 'resend', SMTP_PASSWORD: 'k', MAIL_FROM: 'a@b.invalid' })).port, 2465);
+});
+
+test('configuração: sem SMTP_PASSWORD, continua no Gmail com os secrets antigos', () => {
+  assert.deepEqual(config.mailConfig(envOf({ GMAIL_USER: 'conta@gmail.invalid', GMAIL_APP_PASSWORD: 'senha' })),
+    { host: 'smtp.gmail.com', port: 465, user: 'conta@gmail.invalid', password: 'senha', from: 'conta@gmail.invalid', source: 'gmail' });
+  assert.equal(config.mailConfig(envOf({})), null);
+  assert.equal(config.mailConfig(envOf({ GMAIL_USER: 'conta@gmail.invalid' })), null);
+});
+
+test('configuração: genérica incompleta ou inválida não cai no Gmail (not_configured)', () => {
+  const ok = { SMTP_HOST: 'smtp.resend.com', SMTP_USER: 'resend', SMTP_PASSWORD: 'k', MAIL_FROM: 'a@b.invalid', GMAIL_USER: 'conta@gmail.invalid', GMAIL_APP_PASSWORD: 'x' };
+  for (const bad of [{ MAIL_FROM: '' }, { MAIL_FROM: 'resend' }, { MAIL_FROM: 'a@b.invalid\r\nBcc: x@y.invalid' }, { SMTP_HOST: '' },
+                     { SMTP_HOST: 'smtp.resend.com:465' }, { SMTP_PORT: '587' }, { SMTP_PORT: '25' }, { SMTP_USER: '' }]) {
+    assert.equal(config.mailConfig(envOf({ ...ok, ...bad })), null, JSON.stringify(bad));
+  }
+});
+
+test('SMTP: no Resend, o login é "resend" e o envelope sai do remetente configurado', async () => {
+  const s = fakeServer();
+  const c = await smtp.SmtpClient.open(s.conn, 'resend', 'chave-de-teste', undefined, 'nao-responda@dominio.invalid');
+  await c.send('pessoa@empresa.invalid', smtp.buildMessage('nao-responda@dominio.invalid', 'RH Escuta.Aí', 'pessoa@empresa.invalid', 'Assunto', 'Corpo', new Date(0), 'id1'));
+  await c.quit();
+  assert.equal(Buffer.from(s.sent[2], 'base64').toString(), 'resend');
+  assert.equal(s.sent[4], 'MAIL FROM:<nao-responda@dominio.invalid>');
+  assert.match(s.sent[7], /^From: =\?UTF-8\?B\?[^?]+\?= <nao-responda@dominio\.invalid>\r\n/);
 });

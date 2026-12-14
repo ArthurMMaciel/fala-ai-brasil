@@ -3,15 +3,15 @@
 // cadastrada (company_notice), com o destino resolvido pelo banco no envio.
 // Chamada só pelo Cron (pg_cron + pg_net), a cada 5 minutos, com o cabeçalho x-cron-secret. Publicada com
 // --no-verify-jwt: a proteção é o segredo do agendador, comparado em tempo constante com NOTIFY_CRON_SECRET.
-// Secrets (definidos pelo responsável): GMAIL_USER, GMAIL_APP_PASSWORD, NOTIFY_CRON_SECRET. Banco: só as RPCs
+// Secrets (definidos pelo responsável): SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, MAIL_FROM (Resend, revisão de
+// 2026-12-14 da ADR-0020) ou, enquanto eles não existirem, GMAIL_USER e GMAIL_APP_PASSWORD; e NOTIFY_CRON_SECRET. Banco: só as RPCs
 // notification_claim e notification_mark, com a chave de serviço injetada pelo Supabase (nova ou, na falta, a legada).
 // Logs: só id da linha, tipo, resultado e tempo. Resposta: só contagens.
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { DEFAULT_LIMIT, runBatch, type ClaimRow, type MarkResult } from './send.ts';
 import { buildMessage, SmtpClient, SmtpError, stopCode, type SmtpConn } from './smtp.ts';
+import { mailConfig } from './config.ts';
 
-const SMTP_HOST = 'smtp.gmail.com';
-const SMTP_PORT = 465;
 const SMTP_TIMEOUT_MS = 15000;
 const FROM_NAME = 'RH Escuta.Aí';
 
@@ -28,8 +28,7 @@ function pickKey(dictVar: string, legacyVar: string): string {
 
 const service = createClient(Deno.env.get('SUPABASE_URL') ?? '', pickKey('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY'),
   { auth: { persistSession: false, autoRefreshToken: false } });
-const gmailUser = Deno.env.get('GMAIL_USER') ?? '';
-const gmailPassword = Deno.env.get('GMAIL_APP_PASSWORD') ?? '';
+const mail = mailConfig((name) => Deno.env.get(name));
 const cronSecret = Deno.env.get('NOTIFY_CRON_SECRET') ?? '';
 
 function sameSecret(a: string, b: string): boolean {
@@ -42,7 +41,7 @@ function sameSecret(a: string, b: string): boolean {
 
 // Conexão TLS direta (465) com leitura por linha e prazo por operação.
 async function connect(): Promise<SmtpConn> {
-  const conn = await Deno.connectTls({ hostname: SMTP_HOST, port: SMTP_PORT });
+  const conn = await Deno.connectTls({ hostname: mail!.host, port: mail!.port });
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
   let buffer = '';
@@ -90,10 +89,10 @@ const deps = {
     if (error) throw new Error('mark');
   },
   async openMailer() {
-    const client = await SmtpClient.open(await connect(), gmailUser, gmailPassword);
+    const client = await SmtpClient.open(await connect(), mail!.user, mail!.password, undefined, mail!.from);
     return {
       send: (to: string, subject: string, body: string) =>
-        client.send(to, buildMessage(gmailUser, FROM_NAME, to, subject, body, new Date(), crypto.randomUUID())),
+        client.send(to, buildMessage(mail!.from, FROM_NAME, to, subject, body, new Date(), crypto.randomUUID())),
       quit: () => client.quit(),
     };
   },
@@ -108,7 +107,7 @@ const deps = {
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response(null, { status: 405 });
   if (!cronSecret || !sameSecret(req.headers.get('x-cron-secret') ?? '', cronSecret)) return new Response(null, { status: 401 });
-  if (!gmailUser || !gmailPassword) return Response.json({ status: 'not_configured' }, { status: 500 });
+  if (!mail) return Response.json({ status: 'not_configured' }, { status: 500 });
   try {
     const summary = await runBatch(deps, DEFAULT_LIMIT);
     if (summary.stopped) console.log(JSON.stringify({ result: 'batch_stopped', code: summary.stopped }));  // smtp_auth: incidente (PILOT_SUSPENSION)

@@ -1,4 +1,4 @@
-// Cliente SMTP mínimo para o Gmail na porta 465 (TLS direto), sem dependência externa (ADR-0020).
+// Cliente SMTP mínimo com TLS direto (465 ou 2465), sem dependência externa (ADR-0020). Serve ao Gmail e ao Resend.
 // A conexão é injetada: o index.ts usa Deno.connectTls; scripts/test-send-notifications.mjs usa um servidor simulado.
 // Nada daqui registra log: e-mail, senha e texto do servidor nunca saem da função.
 
@@ -82,10 +82,12 @@ export function buildMessage(from: string, fromName: string, to: string, subject
 const SAFE_ADDRESS = /^[^\s<>@,;:"]+@[^\s<>@,;:"]+\.[^\s<>@,;:"]+$/;
 
 export class SmtpClient {
-  private constructor(private conn: SmtpConn, private user: string) {}
+  private constructor(private conn: SmtpConn, private envelopeFrom: string) {}
 
   // Saudação, EHLO e AUTH LOGIN. Falha de autenticação vira SmtpAuthError (o lote para sem gastar tentativa).
-  static async open(conn: SmtpConn, user: string, password: string, heloName = 'rhescutaai.invalid'): Promise<SmtpClient> {
+  // envelopeFrom: remetente do MAIL FROM. No Gmail é o próprio usuário; no Resend o usuário é "resend" e o remetente
+  // é o endereço do domínio verificado (MAIL_FROM).
+  static async open(conn: SmtpConn, user: string, password: string, heloName = 'rhescutaai.invalid', envelopeFrom = user): Promise<SmtpClient> {
     try {
       await command(conn, null, [220]);
       await command(conn, `EHLO ${heloName}`, [250]);
@@ -97,7 +99,7 @@ export class SmtpClient {
         if ([530, 534, 535].includes(reply.code)) throw new SmtpAuthError();
         throw new SmtpError(String(reply.code), enhancedOf(reply));
       }
-      return new SmtpClient(conn, user);
+      return new SmtpClient(conn, envelopeFrom);
     } catch (e) {
       conn.close();
       throw e;
@@ -106,7 +108,7 @@ export class SmtpClient {
 
   async send(to: string, message: string): Promise<void> {
     if (!SAFE_ADDRESS.test(to)) throw new SmtpError('bad_address');
-    await command(this.conn, `MAIL FROM:<${this.user}>`, [250]);
+    await command(this.conn, `MAIL FROM:<${this.envelopeFrom}>`, [250]);
     try {
       await command(this.conn, `RCPT TO:<${to}>`, [250, 251]);
       await command(this.conn, 'DATA', [354]);
