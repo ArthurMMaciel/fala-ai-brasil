@@ -1,6 +1,6 @@
 # TASK-0047 — Alinhar cadastro e banco do parceiro aos valores do site
 
-- Status: pronta (código, migration e rollback prontos; aguardam as duas decisões abaixo e a liberação do responsável para aplicar em produção e fazer o push)
+- Status: pronta (código, migration e rollback prontos; decisões confirmadas em 2026-12-14; aguarda a liberação escrita do responsável para o teste tx, o lote 13 e o push)
 - Área: Back (migration) e Front (cadastro e textos)
 - Prioridade: P1 (o site anuncia um valor e a conta mostra outro)
 - Estimativa: 0,5 dia, já feita; aplicação em produção leva minutos
@@ -21,10 +21,12 @@ O PR 31 (merge `8bde474`, 2026-12-12) mudou a página Parceiros para Presença n
 6. Teste em transação desfeita: `supabase/tests/tx/precos_parceiro_checks.sql`, gerado em `supabase/tests/tx/out/precos_parceiro_tx.sql`. **Não executado** (exige liberação escrita do responsável).
 7. Testes de front atualizados: `scripts/test-navigation.mjs`, `scripts/test-commercial-address.mjs`, comentário em `scripts/test-textos-sem-promessa.mjs`.
 
-## Decisões do responsável (pendentes)
+## Decisões do responsável (confirmadas em 2026-12-14, na sessão do Gestor)
 
-1. **Trials de parceiro já em curso mantêm os 90 dias?** Recomendação: sim, não mexer. A migration já faz isso: o `next_billing_at` gravado não muda. O teste tx informa quantos trials de parceiro passam de 60 dias.
-2. **Assinaturas existentes mudam de preço?** O preço não é guardado na assinatura: vem de `public.plans`. Com a migration, quem já assina passa a ver R$ 109,00 ou R$ 149,00. Manter o valor antigo exigiria uma coluna de preço por assinatura (mudança de modelo, fora deste escopo). Como o pagamento é simulado (ADR-0005) e não há cobrança, a recomendação é aceitar o valor novo para todos e avisar os parceiros que já assinam, se houver.
+1. **Trials de parceiro já em curso mantêm os 90 dias?** Resposta: "Sim, continuam". A migration já faz isso: o `next_billing_at` gravado não muda. O teste tx informa quantos trials de parceiro passam de 60 dias.
+2. **Assinaturas existentes passam a ver R$ 109,00 e R$ 149,00?** Resposta: "Isso, sim". O preço não é guardado na assinatura: vem de `public.plans`, então a migration já dá esse resultado. Pagamento continua simulado (ADR-0005).
+
+Nenhuma mudança de código foi necessária. As decisões não liberam a execução: o teste tx, o lote 13 e o push continuam esperando a liberação escrita do responsável.
 
 ## Fora de escopo
 
