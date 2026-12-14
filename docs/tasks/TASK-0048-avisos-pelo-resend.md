@@ -1,6 +1,6 @@
 # TASK-0048 — Avisos da plataforma pelo Resend, no lugar do Gmail
 
-- Status: em-andamento (código e migration prontos, sem push; lote 14, secrets, deploy e teste de envio pendentes)
+- Status: em-andamento (código na main e lote 14 aplicado; secrets, deploy e teste de envio pendentes)
 - Área: Back (Edge Function `send-notifications` e migration do teto)
 - Prioridade: P1 (os avisos saem de um Gmail pessoal e, pela hipótese de 2026-11-27, chegam só ao responsável)
 - Estimativa: 0,5 dia de código, já feito; a troca em produção leva minutos por passo
@@ -32,7 +32,7 @@ A `send-notifications` tinha o servidor fixo no código (`smtp.gmail.com`) e usa
 - [x] Porta fora de 465 e 2465, host com porta, `MAIL_FROM` inválido ou com quebra de linha: `not_configured`, sem cair no Gmail (teste).
 - [x] Teto de 60 no dia UTC, com teste em transação desfeita escrito (`supabase/tests/tx/teto_checks.sql`).
 - [x] Teste tx do lote 14 em produção, com liberação escrita do responsável (2026-12-14: `falhas: []`, contagens iguais antes e depois).
-- [ ] Lote 14 aplicado e conferido.
+- [x] Lote 14 aplicado em produção em 2026-12-14 e conferido pelo Back (só leitura: versão registrada, hash igual ao arquivo, teto 60 no dia UTC, reserva só para service_role).
 - [ ] Secrets do Resend gravados pelo responsável; função publicada com liberação; rodada do Cron com 200.
 - [ ] Um aviso de teste entregue fora do Gmail.
 - [ ] Uma semana sem falha: `GMAIL_*` removidos e senha de app revogada.

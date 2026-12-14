@@ -109,7 +109,8 @@ const BATCHES = [
   ] },
   // Lote 14: teto da fila de avisos em 60 por dia UTC, para o plano gratuito do Resend (ADR-0020, revisão de 2026-12-14).
   // Sobe ANTES do deploy da send-notifications com os secrets do Resend.
-  { out: 'lote14', plan: [
+  // Aplicado em 2026-12-14 pelo responsável; hash das instruções conferido pelo Back.
+  { out: 'lote14', applied: true, plan: [
     { file: '20261214120000_teto_avisos_resend.sql', after: '20261212120000',
       warn: 'a partir deste passo, a fila envia no máximo 60 avisos por dia (dia UTC); o que passar espera o dia seguinte.' },
   ] },
